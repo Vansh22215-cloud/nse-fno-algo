@@ -1,0 +1,43 @@
+# Download index history from Kite. Start it from GitHub: Actions -> download -> Run workflow,
+# and paste the Kite login link (or just its request_token). The request_token works once and only for minutes.
+name: download
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_token:
+        description: "Kite login link after you logged in (or only the request_token)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kite
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Download from Kite
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          REQ: ${{ github.event.inputs.request_token }}
+        run: |
+          echo "::add-mask::$(python -c 'import os,sys; sys.path.insert(0,"."); from algo.kite import extract_token; print(extract_token(os.environ["REQ"]))')"
+          python -m algo.download "$REQ"
+      - name: Save data
+        run: |
+          git config user.name "algo-bot"
+          git config user.email "algo-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "data: Kite download $(date -u +%F)"
+          git push
