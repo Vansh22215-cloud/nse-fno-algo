@@ -24,6 +24,7 @@ import pandas as pd
 from scipy.special import ndtr
 
 from . import options as O
+from . import smile
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, RESULTS = ROOT / "data", ROOT / "results"
@@ -66,6 +67,13 @@ def bs_vec(spot, strike, t, iv, call):
         p = spot * ndtr(d1) - strike * ndtr(d2) if call else strike * ndtr(-d2) - spot * ndtr(-d1)
     p = np.where(s > 1e-6, p, intrinsic)
     return np.maximum(p, intrinsic)
+
+
+def leg_iv(index, year, days_after, spot, k, t, vix):
+    """IV of one strike along the day: live VIX x the smile fitted on real prices of earlier years."""
+    v = np.asarray(vix, float) / 100
+    z = np.log(k / np.asarray(spot, float)) / (v * np.sqrt(np.maximum(np.asarray(t, float), 1e-6)))
+    return v * smile.ratio(index, year, "open" if days_after == 0 else "close", z)
 
 
 def mins_left(ts):
@@ -113,8 +121,8 @@ def trend_day(index, bars, f, exp_day, days_after, or_min, flt):
         return None
     lot, step = O.LOT[index], O.STEP[index]
     k = round(c / step) * step
-    iv = bars["vix"].to_numpy()[i:] / 100 * O.IV_X[index]
     t = (mins_left(tt[i:]) + O.MIN_DAY * days_after) / (O.MIN_DAY * 252)
+    iv = leg_iv(index, tt[i].year, days_after, closes[i:], k, t, bars["vix"].to_numpy()[i:])
     prem = bs_vec(closes[i:], k, t, iv, call)
     e = prem[0]
     if e < 5:
@@ -162,10 +170,13 @@ def condor_day(index, bars, f, exp_day, days_after, dte_max, at, m, s, flt):
     kp = math.floor((S - m * em) / step) * step
     w = 4 * step
     closes = bars["close"].to_numpy()[i:]
-    iv = bars["vix"].to_numpy()[i:] / 100 * O.IV_X[index]
+    vx = bars["vix"].to_numpy()[i:]
     t = (mins_left(tt[i:]) + O.MIN_DAY * days_after) / (O.MIN_DAY * 252)
-    sc, sp = bs_vec(closes, kc, t, iv, True), bs_vec(closes, kp, t, iv, False)
-    lc, lp = bs_vec(closes, kc + w, t, iv, True), bs_vec(closes, kp - w, t, iv, False)
+    y = tt[i].year
+    sc = bs_vec(closes, kc, t, leg_iv(index, y, days_after, closes, kc, t, vx), True)
+    sp = bs_vec(closes, kp, t, leg_iv(index, y, days_after, closes, kp, t, vx), False)
+    lc = bs_vec(closes, kc + w, t, leg_iv(index, y, days_after, closes, kc + w, t, vx), True)
+    lp = bs_vec(closes, kp - w, t, leg_iv(index, y, days_after, closes, kp - w, t, vx), False)
     credit = (sc[0] - O.slip(sc[0])) + (sp[0] - O.slip(sp[0])) - (lc[0] + O.slip(lc[0])) - (lp[0] + O.slip(lp[0]))
     if credit < 3:
         return None
