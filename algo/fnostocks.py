@@ -1,0 +1,146 @@
+"""F&O STOCK FUTURES BOOK - the two stock setups that survived the backtest, traded through stock FUTURES.
+
+  GAP & GO (gapgo:g0.4-c0.6-eod)  gap >= 0.4%, the first 30 min hold the gap, first-30-min volume >= 1.5x its
+      20-day average, quiet 9:45-10:15 consolidation (<= 0.6x the first-30-min range), 5-min close beyond it in
+      the gap direction (10:15-13:00). Stop: other side of the consolidation. Exit: stop or 15:15.
+  S3 INSTITUTIONAL MOMENTUM (3R)  see stockscan.py.
+Book: the FIRST 3 signals of the day (by time), one per stock. Costs 0.08% a trade (futures cost less).
+
+  python -m algo.fnostocks report   -> results/fno_stocks_book.md (backtest, from the saved trade files)
+  python -m algo.fnostocks paper    -> today's signals on live Kite candles, paper-recorded per futures lot
+No real orders are ever placed."""
+import io
+import json
+import math
+import os
+import sys
+from datetime import timedelta
+
+import pandas as pd
+import requests
+
+from . import stockscan as ss
+from .research import RESULTS
+from .setups import scan_frame
+from .stocks import stock_cost, universe
+
+GAPGO = "gapgo:g0.4-c0.6-eod"
+N_DAY = 3
+PAPER_F = RESULTS / "stock_paper.json"
+NOTIONAL = 1_000_000            # backtest rupee scale: about one stock-futures lot
+
+
+def tstat(x):
+    return x.mean() / (x.std() + 1e-9) * math.sqrt(len(x))
+
+
+def book(gap, s3, n=N_DAY):
+    """gap: setups trades (gapgo variant), s3: stockscan trades. First n a day by entry time, one per stock."""
+    cols = ["sym", "day", "year", "t_in", "side", "pct", "px_in", "stop", "px_out", "why"]
+    g = gap[gap.variant == GAPGO].rename(columns={"index": "sym"}) if len(gap) else pd.DataFrame(columns=cols)
+    g = g.assign(strat="gap & go")
+    s = s3[s3.strat.str.startswith("S3") & (s3.rr == 3)] if len(s3) else pd.DataFrame(columns=cols)
+    s = s.assign(strat="S3 institutional")
+    b = pd.concat([g.reindex(columns=cols + ["strat"]), s.reindex(columns=cols + ["strat"])])
+    if b.empty:
+        return b
+    return b.sort_values("t_in").drop_duplicates(["sym", "day"]).groupby("day").head(n).reset_index(drop=True)
+
+
+def signals(frames, nifty, sect):
+    """Run both setups on 5-minute frames {sym: df}; nifty = NIFTY 5-minute (+ 'day')."""
+    gap = []
+    for sym, df in frames.items():
+        df = df.copy()
+        df["day"] = df.index.date
+        gap += [r for r in scan_frame(sym, df, stock_cost, vol=True) if r["setup"] == "gapgo"]
+    gap = pd.DataFrame(gap)
+    snap = ss.snapshot_table(frames, sect)
+    n30 = {d: g["close"].iloc[5] / g["open"].iloc[0] - 1 for d, g in nifty.groupby("day") if len(g) > 12}
+    s3 = []
+    for sym, df in frames.items():
+        for d, b in ss.by_day(df).items():
+            if (sym, d) in snap.index and len(b) >= 70 and d in n30:
+                s3 += [r for r in ss.s3_institutional(sym, d, b, snap.loc[(sym, d)], n30[d]) if r["rr"] == 3]
+    return book(gap, pd.DataFrame(s3))
+
+
+def report():
+    gap = pd.read_parquet(RESULTS / "stock_setups_trades.parquet")
+    s3 = pd.read_parquet(RESULTS / "stock_scanner_trades.parquet")
+    b = book(gap, s3)
+    b["rs"] = b.pct / 100 * NOTIONAL
+    daily = b.groupby("day").rs.sum()
+    eq = daily.cumsum()
+    L = ["# F&O stock futures book - backtest (218 F&O stocks, Kite 5-minute, 2015 - Nov 2026)", "",
+         __doc__.split("\n\n", 1)[1].split("\n  python")[0], "",
+         f"Trades {len(b)} on {b.day.nunique()} days ({len(b) / b.day.nunique():.1f} a signal day), "
+         f"avg {b.pct.mean():+.3f}% a trade after costs, t = {tstat(b.pct):+.1f}, win days {100 * (daily > 0).mean():.0f}%.", "",
+         "| Part | Trades | Win % | Avg % | t | Years + |", "|---|---|---|---|---|---|"]
+    for name, g in [("all", b)] + [(k, g) for k, g in b.groupby("strat")] + \
+            [("longs", b[b.side > 0]), ("shorts", b[b.side < 0])]:
+        yp = g.groupby("year").pct.sum()
+        L.append(f"| {name} | {len(g)} | {100 * (g.pct > 0).mean():.0f} | {g.pct.mean():+.3f} | {tstat(g.pct):+.1f} | "
+                 f"{(yp > 0).sum()}/{len(yp)} |")
+    y = b.groupby("year").agg(n=("pct", "size"), avg=("pct", "mean"), rs=("rs", "sum"))
+    L += ["", f"Per year, rupees at about Rs {NOTIONAL / 1e5:.0f} lakh of futures per trade (about 1 lot):", "",
+          "| Year | Trades | Avg % | Rs |", "|---|---|---|---|"]
+    L += [f"| {yr} | {int(r.n)} | {r.avg:+.3f} | {r.rs:+,.0f} |" for yr, r in y.iterrows()]
+    L += ["", f"Worst day Rs {daily.min():+,.0f}, best day Rs {daily.max():+,.0f}, "
+              f"max drawdown Rs {(eq - eq.cummax()).min():+,.0f}.", "",
+          "Caveats: the universe is TODAY's F&O list (survivorship) - but shorts earn more than longs, the opposite",
+          "of what survivorship would cause. Fills at the 5-min close; real slippage on breakouts can be higher.",
+          "2025 and 2026 are weaker than earlier years (S3 was flat-to-negative in 2025-26)."]
+    (RESULTS / "fno_stocks_book.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+def paper():
+    from .live import kite, now, tell
+    k = kite()
+    today = now().date()
+    nfo = pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
+    fut = nfo[nfo.segment == "NFO-FUT"].copy()
+    fut["expiry"] = pd.to_datetime(fut["expiry"]).dt.date
+    fut = fut[fut.expiry >= today].sort_values("expiry").drop_duplicates("name")
+    lots = dict(zip(fut.name, fut.lot_size))
+    contract = dict(zip(fut.name, fut.tradingsymbol))
+    frames = {}
+    for sym, tok in universe(k).items():
+        try:
+            df = k.candles(tok, "5minute", today - timedelta(days=45), today)
+        except Exception as e:
+            print(sym, "failed", str(e)[:60], flush=True)
+            continue
+        df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
+        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
+        if len(df) > 300 and df.index[-1].date() == today:
+            frames[sym] = df
+    nifty = k.candles(256265, "5minute", today - timedelta(days=10), today)
+    nifty["day"] = nifty.index.date
+    b = signals(frames, nifty, ss.sectors())
+    b = b[b.day == today] if len(b) else b
+    rows = []
+    for r in b.itertuples():
+        lot = int(lots.get(r.sym, 0))
+        rs = r.pct / 100 * r.px_in * lot
+        rows.append(dict(day=str(today), strat=r.strat, sym=r.sym, contract=contract.get(r.sym), lot=lot,
+                         side="LONG" if r.side > 0 else "SHORT", t_in=str(r.t_in), px_in=round(r.px_in, 2),
+                         stop=round(r.stop, 2), px_out=round(r.px_out, 2), exit=r.why, pct=round(r.pct, 3),
+                         rupees=round(rs)))
+    try:
+        old = json.loads(PAPER_F.read_text())
+    except Exception:
+        old = []
+    old = [x for x in old if x["day"] != str(today)] + rows
+    PAPER_F.write_text(json.dumps(old, indent=1))
+    tot = sum(x["rupees"] for x in rows)
+    lines = [f"{x['strat']}: {x['side']} {x['contract']} x{x['lot']} in {x['px_in']} @ {x['t_in'][11:16]}, "
+             f"stop {x['stop']}, out {x['px_out']} ({x['exit']}) -> Rs {x['rupees']:+,}" for x in rows]
+    alltime = sum(x["rupees"] for x in old)
+    tell(f"F&O stock futures (paper) {today}: {len(rows)} trade(s), Rs {tot:+,} today, Rs {alltime:+,} since start "
+         f"({len(frames)} stocks scanned)\n" + ("\n".join(lines) if lines else "no signal today"))
+
+
+if __name__ == "__main__":
+    {"report": report, "paper": paper}[sys.argv[1]]()

@@ -75,7 +75,7 @@ def mk(strat, sym, d, b, i, side, stop, score, h, l, c, end):
         x, why = exit_at(side, i, stop, tgt, h, l, c, end)
         pct = side * (x - px) / px * 100 - COST * 100
         out.append(dict(strat=strat, sym=sym, day=d, year=d.year, t_in=b.index[i], side=side, score=score,
-                        rr=rr, pct=pct, R=pct / (risk / px * 100), why=why))
+                        rr=rr, pct=pct, R=pct / (risk / px * 100), why=why, px_in=px, stop=stop, px_out=x))
     return out
 
 

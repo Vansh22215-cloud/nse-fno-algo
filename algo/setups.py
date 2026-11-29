@@ -78,7 +78,7 @@ def scan_frame(index, df, cost, vol=False):
             px, why, j = exit_trade(side, i, stop, tgt, h, l, c, end)
             pts = side * (px - c[i]) - cost(c[i])
             out.append(dict(index=index, setup=setup, variant=f"{setup}:{variant}", day=d, year=d.year,
-                            t_in=b.index[i], t_out=b.index[j], side=side, px_in=c[i], px_out=px, why=why,
+                            t_in=b.index[i], t_out=b.index[j], side=side, px_in=c[i], px_out=px, why=why, stop=stop,
                             pts=pts, pct=pts / c[i] * 100, R=pts / risk))
 
         # ---- 4 gap & go

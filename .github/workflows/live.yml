@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "condor | trend | close | capture | demand"
+        description: "condor | trend | close | capture | demand | stocks"
         required: true
         default: capture
 
@@ -66,7 +66,8 @@ jobs:
           export KITE_ACCESS_TOKEN="$(openssl enc -d -aes-256-cbc -pbkdf2 -in .kite/token.enc -pass env:KITE_API_SECRET)"
           echo "::add-mask::$KITE_ACCESS_TOKEN"
           case "${{ steps.t.outputs.task }}" in
-            closecap) python -m algo.live close; python -m algo.live capture ;;
+            closecap) python -m algo.live close; python -m algo.fnostocks paper || echo 'stock book failed'; python -m algo.live capture ;;
+            stocks) python -m algo.fnostocks paper ;;
             *) python -m algo.live "${{ steps.t.outputs.task }}" ;;
           esac
       - name: Save results
