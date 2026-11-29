@@ -17,3 +17,11 @@ def test_nearest_expiry_and_symbol():
 
 def test_next_trading_day_skips_weekend():
     assert live.next_trading_day(date(2026, 11, 27)) == date(2026, 11, 30)
+
+
+def test_demand_scan_accepts_live_frame():
+    import numpy as np
+    from algo.demand import bars, scan
+    h = bars("NIFTY", "60minute").tail(400)
+    out = scan("NIFTY", "60minute", df=h.copy(), up=np.ones(len(h), bool))
+    assert isinstance(out, list)

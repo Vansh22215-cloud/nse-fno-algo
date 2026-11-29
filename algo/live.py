@@ -4,6 +4,7 @@
   python -m algo.live trend      13:30-15:15 on expiry day / day before: afternoon-trend signal, stop watch, exit
   python -m algo.live close      15:26: close open paper trades at live prices, write the day's summary
   python -m algo.live capture    15:35: save today's 1-minute candles of near-expiry NIFTY/BANKNIFTY options
+  python -m algo.live demand     hourly 10:16-15:16: NIFTY 60-min demand-zone reversal (multi-day call option)
 
 The Kite access token comes from KITE_ACCESS_TOKEN (the login workflow stores it, encrypted, for the day)."""
 import io
@@ -220,6 +221,59 @@ def exit_trend(k, t, why):
     tell(f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}) · paper P&L ₹{t.get('pnl', 0):+,.0f}/lot")
 
 
+# ----------------------------------------------------------------------------- strategy 3: 60-min demand reversal
+DEMAND_VARIANT = "60m-any-2R-rr0-htfnone"
+DEMAND_MAX_BARS = 35
+
+
+def demand(k=None):
+    """Hourly (10:16 .. 15:16): new NIFTY 60-min demand-zone reversal -> paper-buy 1-ITM CALL (expiry >= 5 trading
+    days away); open trades: exit on the index stop / target (2R) or after 35 hourly candles."""
+    from .demand import scan
+    k = k or kite()
+    today = now().date()
+    h = k.candles(INDICES["NIFTY"], "60minute", today - timedelta(days=120), today)
+    h = h[h.index + timedelta(minutes=60) <= now()]                  # completed candles only
+    h = h[(h.index.time >= time(9, 15)) & (h.index.time <= time(15, 25))]
+    book = load_book()
+    lvl = k.ltp([QUOTE_SYM["NIFTY"]])[QUOTE_SYM["NIFTY"]]
+    for t in [x for x in book if x["strat"] == "demand" and x["status"] == "open"]:
+        bars_held = int((h.index > pd.Timestamp(t["bar"])).sum())
+        why = "stop" if lvl <= t["index_stop"] else "target" if lvl >= t["index_target"] else \
+            "35 hours" if bars_held >= DEMAND_MAX_BARS else None
+        if why:
+            px = k.ltp([t["sym"]])[t["sym"]]
+            buy, sell = t["entry"] * t["lot"], px * t["lot"]
+            t.update(status="closed", exit=px, why=why, closed=str(now()),
+                     pnl=round(sell - buy - O.charges(buy, sell, 2), 0))
+            tell(f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}, NIFTY {lvl:,.0f}) · paper P&L ₹{t['pnl']:+,.0f}/lot")
+    save_book(book)
+    if len(h) < 60:
+        return
+    sig = [x for x in scan("NIFTY", "60minute", df=h.copy(), up=np.ones(len(h), bool))
+           if x["variant"] == DEMAND_VARIANT and x["t_in"] == h.index[-1]]
+    if not sig or any(x["strat"] == "demand" and x.get("bar") == str(h.index[-1]) for x in book):
+        return
+    s_ = sig[0]
+    inst = k.instruments()
+    exps = sorted(x for x in inst[inst["name"] == "NIFTY"]["expiry"].unique() if np.busday_count(today, x) >= 5)
+    if not exps:
+        return
+    step, lot = O.STEP["NIFTY"], O.LOT["NIFTY"]
+    strike = round(lvl / step) * step - step
+    sym = symbol(inst, "NIFTY", exps[0], float(strike), "CE")
+    if not sym:
+        return
+    px = k.ltp([sym])[sym]
+    t = dict(day=str(today), strat="demand", index="NIFTY", lots=1, lot=lot, sym=sym, entry=px, bar=str(h.index[-1]),
+             index_entry=lvl, index_stop=s_["stop"], index_target=s_["target"], status="open", opened=str(now()))
+    book.append(t)
+    save_book(book)
+    tell(f"🟩 <b>NIFTY demand-zone reversal (60-min)</b>: dropped into demand, reversed, retested, broke higher\n"
+         f"BUY {sym[4:]} @ ₹{px:.1f} (₹{px * lot:,.0f}/lot)\nExit if NIFTY &lt; {s_['stop']:,.0f} (below the zone) "
+         f"or &gt; {s_['target']:,.0f} (target 2R), else after ~5 trading days. Multi-day trade.")
+
+
 # ----------------------------------------------------------------------------- close + summary
 def close(k=None):
     k = k or kite()
@@ -271,4 +325,4 @@ def capture(k=None, width=15):
 
 
 if __name__ == "__main__":
-    {"condor": condor, "trend": trend, "close": close, "capture": capture}[sys.argv[1]]()
+    {"condor": condor, "trend": trend, "close": close, "capture": capture, "demand": demand}[sys.argv[1]]()
