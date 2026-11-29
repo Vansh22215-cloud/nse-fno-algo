@@ -5,7 +5,7 @@ import math
 from datetime import date, timedelta
 
 STEP = {"NIFTY": 50, "BANKNIFTY": 100}
-LOT = {"NIFTY": 75, "BANKNIFTY": 35}          # rupee figures use these lot sizes
+LOT = {"NIFTY": 65, "BANKNIFTY": 30}          # NSE lot sizes (Dec 2026); rupee figures use these
 IV_X = {"NIFTY": 1.0, "BANKNIFTY": 1.25}      # BANKNIFTY options trade at ~1.25x VIX
 MIN_DAY = 375                                  # trading minutes 9:15-15:30
 

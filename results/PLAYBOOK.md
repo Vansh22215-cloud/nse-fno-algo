@@ -12,5 +12,7 @@ Together: on the condor's worst days the trend trade usually wins (correlation -
 Rejected by the data (lose after costs over 11 years): opening-range option buying, gap fade / gap go, fading the day's
 high after a 1% rally, VWAP reversion, last-half-hour momentum, VIX-spike buying, 20-day breakout swing.
 
+Lot sizes: NIFTY 65, BANKNIFTY 30 (NSE, Dec 2026) - all rupee results recomputed.
+
 Honest size of the edge: tens of thousands of rupees a YEAR on Rs 50,800 - not Rs 10,000 a day.
 Next: paper-trade both live, collect real intraday option prices every day, re-test with them.
