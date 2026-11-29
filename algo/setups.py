@@ -29,6 +29,16 @@ from .directional import cost_pts
 from .research import RESULTS, day_features, load
 
 
+def day_end(times):
+    """Index of the 15:15 exit bar; if the data stops earlier (since Aug 2026 most stock candles end at 15:10)
+    the last bar, provided it is >= 15:00. None for short sessions (e.g. Muhurat trading)."""
+    times = list(times)
+    i = next((i for i, x in enumerate(times) if x >= time(15, 15)), None)
+    if i is None and times and times[-1] >= time(15, 0):
+        i = len(times) - 1
+    return i
+
+
 def exit_trade(side, i, stop, tgt, h, l, c, end):
     for j in range(i + 1, end + 1):
         if (side > 0 and l[j] <= stop) or (side < 0 and h[j] >= stop):
@@ -62,7 +72,7 @@ def scan_frame(index, df, cost, vol=False):
         o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
         tt = [x.time() for x in b.index]
         vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
-        end = next((i for i, x in enumerate(tt) if x >= time(15, 15)), None)
+        end = day_end(tt)
         if end is None or not (c > 0).all():
             continue
         o0, pc = o[0], prev.loc[d, "close"]

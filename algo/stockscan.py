@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from .research import RESULTS, load
+from .setups import day_end
 
 ROOT = Path(__file__).resolve().parent.parent
 SDIR = ROOT / "data" / "stocks"
@@ -105,7 +106,7 @@ def snapshot_table(frames, sect):
 def s1_sector_rs(sym, d, b, row, rank, nifty60):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    end = day_end(b.index.time)
     if end is None:
         return []
     vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
@@ -151,7 +152,7 @@ def s2_trap(sym, d, b, row):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
     v = b["volume"].to_numpy(float)
-    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    end = day_end(b.index.time)
     if end is None:
         return []
     avgv = row.avg_vbar if row.avg_vbar and row.avg_vbar > 0 else None
@@ -190,7 +191,7 @@ def s2_trap(sym, d, b, row):
 def s3_institutional(sym, d, b, row, nifty30):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    end = day_end(b.index.time)
     if end is None:
         return []
     vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
