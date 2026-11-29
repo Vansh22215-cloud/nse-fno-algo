@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "condor | trend | close | capture | demand | stocks"
+        description: "condor | trend | close | capture | demand | stocks | stocks-YYYY-MM-DD (replay)"
         required: true
         default: capture
 
@@ -68,6 +68,7 @@ jobs:
           case "${{ steps.t.outputs.task }}" in
             closecap) python -m algo.live close; python -m algo.fnostocks paper || echo 'stock book failed'; python -m algo.live capture ;;
             stocks) python -m algo.fnostocks paper ;;
+            stocks-*) T="${{ steps.t.outputs.task }}"; D="${T#stocks-}"; [[ "$D" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && python -m algo.fnostocks paper "$D" ;;
             *) python -m algo.live "${{ steps.t.outputs.task }}" ;;
           esac
       - name: Save results

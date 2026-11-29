@@ -49,6 +49,8 @@ def book(gap, s3, n=N_DAY):
 
 def signals(frames, nifty, sect):
     """Run both setups on 5-minute frames {sym: df}; nifty = NIFTY 5-minute (+ 'day')."""
+    if not frames:
+        return book(pd.DataFrame(), pd.DataFrame())
     gap = []
     for sym, df in frames.items():
         df = df.copy()
@@ -95,10 +97,13 @@ def report():
     print("\n".join(L))
 
 
-def paper():
+def paper(day=None):
+    """day (YYYY-MM-DD) replays a past day - for checks; the record is only written for real days."""
+    from datetime import date
     from .live import kite, now, tell
     k = kite()
-    today = now().date()
+    replay = day is not None
+    today = date.fromisoformat(day) if replay else now().date()
     nfo = pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
     fut = nfo[nfo.segment == "NFO-FUT"].copy()
     fut["expiry"] = pd.to_datetime(fut["expiry"]).dt.date
@@ -114,9 +119,11 @@ def paper():
             continue
         df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
         df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
+        df = df[df.index.date <= today]
         if len(df) > 300 and df.index[-1].date() == today:
             frames[sym] = df
     nifty = k.candles(256265, "5minute", today - timedelta(days=10), today)
+    nifty = nifty[nifty.index.date <= today]
     nifty["day"] = nifty.index.date
     b = signals(frames, nifty, ss.sectors())
     b = b[b.day == today] if len(b) else b
@@ -128,6 +135,11 @@ def paper():
                          side="LONG" if r.side > 0 else "SHORT", t_in=str(r.t_in), px_in=round(r.px_in, 2),
                          stop=round(r.stop, 2), px_out=round(r.px_out, 2), exit=r.why, pct=round(r.pct, 3),
                          rupees=round(rs)))
+    if replay:
+        print(f"REPLAY {today}: {len(frames)} stocks scanned, {len(rows)} trade(s), Rs {sum(x['rupees'] for x in rows):+,}")
+        for x in rows:
+            print(x)
+        return
     try:
         old = json.loads(PAPER_F.read_text())
     except Exception:
@@ -143,4 +155,4 @@ def paper():
 
 
 if __name__ == "__main__":
-    {"report": report, "paper": paper}[sys.argv[1]]()
+    {"report": report, "paper": paper}[sys.argv[1]](*sys.argv[2:])

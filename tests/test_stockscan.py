@@ -38,3 +38,8 @@ def test_futures_book_takes_first_three_a_day_one_per_stock():
         assert b.groupby("day").size().max() <= fs.N_DAY
         assert not b.duplicated(["sym", "day"]).any()
         assert set(b.strat) <= {"gap & go", "S3 institutional"}
+
+
+def test_futures_book_handles_no_frames():
+    from algo import fnostocks as fs
+    assert fs.signals({}, load("NIFTY"), {}).empty
