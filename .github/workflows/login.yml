@@ -1,0 +1,42 @@
+# Daily Kite login (needed on trading days): Actions -> login -> Run workflow -> paste the link from Kite.
+# The access token is kept for today only, encrypted, in this private repository's Actions cache.
+name: login
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_token:
+        description: "The link Kite showed after you logged in (or only the request_token)"
+        required: true
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas
+      - name: Exchange the token
+        id: tok
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          REQ: ${{ github.event.inputs.request_token }}
+        run: |
+          python -c "
+          import os; from algo.kite import login, extract_token
+          t = login(extract_token(os.environ['REQ']))
+          print('::add-mask::' + t)
+          open('tok.txt','w').write(t)"
+          mkdir -p .kite
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in tok.txt -out .kite/token.enc -pass env:KITE_API_SECRET
+          rm tok.txt
+          echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+          echo "Kite login OK for $(TZ=Asia/Kolkata date +%F)"
+      - uses: actions/cache/save@v5
+        with:
+          path: .kite
+          key: kite-token-${{ steps.tok.outputs.day }}-${{ github.run_id }}

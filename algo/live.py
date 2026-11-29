@@ -1,0 +1,274 @@
+"""Live paper trader for Playbook v1 + daily capture of REAL intraday option prices. Never places orders.
+
+  python -m algo.live condor     ~9:17 on expiry day: calm-day check -> paper iron condor (+ Telegram signal)
+  python -m algo.live trend      13:30-15:15 on expiry day / day before: afternoon-trend signal, stop watch, exit
+  python -m algo.live close      15:26: close open paper trades at live prices, write the day's summary
+  python -m algo.live capture    15:35: save today's 1-minute candles of near-expiry NIFTY/BANKNIFTY options
+
+The Kite access token comes from KITE_ACCESS_TOKEN (the login workflow stores it, encrypted, for the day)."""
+import io
+import json
+import math
+import os
+import sys
+import time as _time
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+from . import options as O
+from .kite import INDICES, Kite
+
+ROOT = Path(__file__).resolve().parent.parent
+PAPER_F = ROOT / "results" / "paper_trades.json"
+LOG_F = ROOT / "results" / "paper_log.md"
+OPT_DIR = ROOT / "data" / "options"
+IST = timezone(timedelta(hours=5, minutes=30))
+QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX"}
+CAPITAL = 50_800.0
+CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
+TREND_MOVE = 0.006
+
+
+def now():
+    return datetime.now(IST).replace(tzinfo=None)
+
+
+# ----------------------------------------------------------------------------- Kite helpers
+class Live(Kite):
+    def ltp(self, symbols):
+        d = self._get("/quote/ltp", {"i": list(symbols)})
+        return {k: v["last_price"] for k, v in d.items()}
+
+    def instruments(self):
+        r = requests.get("https://api.kite.trade/instruments/NFO", headers=self.h, timeout=60)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text))
+        df = df[df["name"].isin(["NIFTY", "BANKNIFTY"]) & (df["segment"] == "NFO-OPT")]
+        df["expiry"] = pd.to_datetime(df["expiry"]).dt.date
+        return df
+
+
+def kite():
+    return Live(os.environ["KITE_ACCESS_TOKEN"].strip())
+
+
+def nearest_expiry(inst, index, d):
+    e = sorted(x for x in inst[inst["name"] == index]["expiry"].unique() if x >= d)
+    return e[0] if e else None
+
+
+def next_trading_day(d):
+    d += timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d
+
+
+def symbol(inst, index, exp, strike, typ):
+    r = inst[(inst["name"] == index) & (inst["expiry"] == exp) & (inst["strike"] == strike) &
+             (inst["instrument_type"] == typ)]
+    return None if r.empty else "NFO:" + r.iloc[0]["tradingsymbol"]
+
+
+# ----------------------------------------------------------------------------- paper book + messages
+def load_book():
+    try:
+        return json.loads(PAPER_F.read_text())
+    except Exception:
+        return []
+
+
+def save_book(b):
+    PAPER_F.parent.mkdir(exist_ok=True)
+    PAPER_F.write_text(json.dumps(b, indent=1, default=str))
+
+
+def tell(text):
+    """Telegram if set up, always the log file."""
+    LOG_F.parent.mkdir(exist_ok=True)
+    with LOG_F.open("a") as f:
+        f.write(f"\n**{now():%Y-%m-%d %H:%M}** {text}\n")
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if tok and chat:
+        try:
+            requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=20,
+                          data={"chat_id": chat, "text": text, "parse_mode": "HTML"})
+        except Exception as e:
+            print("telegram failed:", type(e).__name__)
+    print(text, flush=True)
+
+
+# ----------------------------------------------------------------------------- strategy 1: expiry condor
+def vix_median(k):
+    end = now().date() - timedelta(days=1)
+    v = k.candles(INDICES["INDIAVIX"], "day", end - timedelta(days=120), end)
+    return float(v["close"].tail(60).median())
+
+
+def condor(k=None):
+    k = k or kite()
+    today = now().date()
+    inst = k.instruments()
+    book = load_book()
+    for ix in ("NIFTY", "BANKNIFTY"):
+        exp = nearest_expiry(inst, ix, today)
+        if exp != today or any(t["day"] == str(today) and t["strat"] == "condor" and t["index"] == ix for t in book):
+            continue
+        q = k.ltp([QUOTE_SYM[ix], QUOTE_SYM["INDIAVIX"]])
+        S, vix = q[QUOTE_SYM[ix]], q[QUOTE_SYM["INDIAVIX"]]
+        med = vix_median(k)
+        if vix >= med:
+            tell(f"⏸ {ix} expiry today, but VIX {vix:.2f} >= its 60-day median {med:.2f} (not calm) - no condor.")
+            continue
+        step, lot = O.STEP[ix], O.LOT[ix]
+        em = S * vix / 100 * O.IV_X[ix] * math.sqrt(1 / 252)
+        kc, kp = math.ceil((S + CONDOR_M * em) / step) * step, math.floor((S - CONDOR_M * em) / step) * step
+        legs = [(kc, "CE", -1), (kp, "PE", -1), (kc + CONDOR_W * step, "CE", 1), (kp - CONDOR_W * step, "PE", 1)]
+        syms = [symbol(inst, ix, exp, float(s), t) for s, t, _ in legs]
+        if None in syms:
+            tell(f"{ix}: a condor strike is not listed - skipped")
+            continue
+        px = k.ltp(syms)
+        credit = sum(-side * px[s] for (_, _, side), s in zip(legs, syms))
+        if credit < 2:
+            tell(f"{ix}: condor credit only {credit:.1f} pts - skipped")
+            continue
+        maxloss = (CONDOR_W * step - credit) * lot
+        t = dict(day=str(today), strat="condor", index=ix, lots=1, lot=lot, legs=[
+            dict(sym=s, strike=st, type=ty, side=sd, entry=px[s]) for (st, ty, sd), s in zip(legs, syms)],
+            credit=credit, maxloss=maxloss, status="open", opened=str(now()))
+        book.append(t)
+        save_book(book)
+        tell(f"🟢 <b>{ix} expiry condor</b> (calm day, VIX {vix:.2f} < {med:.2f})\n"
+             f"SELL {kc:.0f} CE @ {px[syms[0]]:.1f} · SELL {kp:.0f} PE @ {px[syms[1]]:.1f}\n"
+             f"BUY {kc + CONDOR_W * step:.0f} CE @ {px[syms[2]]:.1f} · BUY {kp - CONDOR_W * step:.0f} PE @ {px[syms[3]]:.1f}\n"
+             f"Credit {credit:.1f} pts = ₹{credit * lot:,.0f}/lot · max loss ₹{maxloss:,.0f}/lot · hold to the close")
+
+
+# ----------------------------------------------------------------------------- strategy 2: afternoon trend
+def today_bars(k, ix):
+    d = now().date()
+    df = k.candles(INDICES[ix], "5minute", d, d)
+    return df[df.index <= now() - timedelta(minutes=5)]
+
+
+def trend(k=None, until=time(15, 15)):
+    k = k or kite()
+    today = now().date()
+    inst = k.instruments()
+    book = load_book()
+    active = {}
+    for ix in ("NIFTY", "BANKNIFTY"):
+        exp = nearest_expiry(inst, ix, today)
+        if exp is None or exp not in (today, next_trading_day(today)):
+            continue
+        if any(t["day"] == str(today) and t["strat"] == "trend" and t["index"] == ix for t in book):
+            continue
+        b = today_bars(k, ix)
+        if len(b) < 40:
+            continue
+        o0, c = float(b["open"].iloc[0]), float(b["close"].iloc[-1])
+        tp = (b["high"] + b["low"] + b["close"]) / 3
+        vwap = float(tp.mean())
+        mv = c / o0 - 1
+        side = 1 if (mv >= TREND_MOVE and c > vwap) else -1 if (mv <= -TREND_MOVE and c < vwap) else 0
+        if not side:
+            tell(f"{ix} 13:30: move {mv * 100:+.2f}% / VWAP {vwap:,.0f} - no afternoon trend.")
+            continue
+        step, lot = O.STEP[ix], O.LOT[ix]
+        typ = "CE" if side > 0 else "PE"
+        strike = round(c / step) * step - side * step                       # 1 strike in the money
+        sym = symbol(inst, ix, exp, float(strike), typ)
+        if not sym:
+            continue
+        px = k.ltp([sym, QUOTE_SYM[ix]])
+        stop = min(vwap, float(b["low"].tail(4).min())) if side > 0 else max(vwap, float(b["high"].tail(4).max()))
+        t = dict(day=str(today), strat="trend", index=ix, lots=1, lot=lot, sym=sym, side=side, entry=px[sym],
+                 index_entry=px[QUOTE_SYM[ix]], index_stop=stop, status="open", opened=str(now()))
+        book.append(t)
+        save_book(book)
+        active[ix] = t
+        tell(f"🚀 <b>{ix} afternoon trend {'UP' if side > 0 else 'DOWN'}</b> ({mv * 100:+.2f}% from open, "
+             f"{'above' if side > 0 else 'below'} VWAP)\nBUY {sym[4:]} @ ₹{px[sym]:.1f} (₹{px[sym] * lot:,.0f}/lot)\n"
+             f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, else at 15:15.")
+    while active and now().time() < until:
+        _time.sleep(30)
+        q = k.ltp([QUOTE_SYM[ix] for ix in active])
+        for ix in list(active):
+            t, lvl = active[ix], q[QUOTE_SYM[ix]]
+            if (t["side"] > 0 and lvl < t["index_stop"]) or (t["side"] < 0 and lvl > t["index_stop"]):
+                exit_trend(k, t, f"stop: {ix} {lvl:,.0f}")
+                active.pop(ix)
+    for t in active.values():
+        exit_trend(k, t, "15:15 exit")
+
+
+def exit_trend(k, t, why):
+    px = k.ltp([t["sym"]])[t["sym"]]
+    book = load_book()
+    for b in book:
+        if b["day"] == t["day"] and b["strat"] == "trend" and b["index"] == t["index"] and b["status"] == "open":
+            b.update(status="closed", exit=px, why=why, closed=str(now()))
+            buy, sell = t["entry"] * t["lot"], px * t["lot"]
+            b["pnl"] = round(sell - buy - O.charges(buy, sell, 2), 0)
+            t = b
+    save_book(book)
+    tell(f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}) · paper P&L ₹{t.get('pnl', 0):+,.0f}/lot")
+
+
+# ----------------------------------------------------------------------------- close + summary
+def close(k=None):
+    k = k or kite()
+    book = load_book()
+    today = str(now().date())
+    open_c = [t for t in book if t["day"] == today and t["status"] == "open" and t["strat"] == "condor"]
+    if open_c:
+        px = k.ltp([l["sym"] for t in open_c for l in t["legs"]])
+        for t in open_c:
+            back = sum(l["side"] * px[l["sym"]] for l in t["legs"])          # +wings, -shorts
+            pts = t["credit"] + back
+            buy = sum(l["entry"] for l in t["legs"] if l["side"] > 0) + sum(px[l["sym"]] for l in t["legs"] if l["side"] < 0)
+            sell = sum(l["entry"] for l in t["legs"] if l["side"] < 0) + sum(px[l["sym"]] for l in t["legs"] if l["side"] > 0)
+            t.update(status="closed", pnl=round(pts * t["lot"] - O.charges(buy * t["lot"], sell * t["lot"], 8), 0),
+                     closed=str(now()))
+    save_book(book)
+    day = [t for t in book if t["day"] == today and t["status"] == "closed"]
+    if day:
+        tot = sum(t["pnl"] for t in day)
+        allp = sum(t.get("pnl", 0) for t in book if t["status"] == "closed")
+        tell("📊 <b>Paper result today</b>: " + " · ".join(f"{t['index']} {t['strat']} ₹{t['pnl']:+,.0f}" for t in day)
+             + f" = <b>₹{tot:+,.0f}</b>\nAll paper trades so far: ₹{allp:+,.0f} on ₹{CAPITAL:,.0f} "
+               f"({len([t for t in book if t['status'] == 'closed'])} trades)")
+
+
+# ----------------------------------------------------------------------------- real option data capture
+def capture(k=None, width=15):
+    k = k or kite()
+    d = now().date()
+    inst = k.instruments()
+    OPT_DIR.mkdir(parents=True, exist_ok=True)
+    spots = k.ltp([QUOTE_SYM["NIFTY"], QUOTE_SYM["BANKNIFTY"]])
+    for ix in ("NIFTY", "BANKNIFTY"):
+        exps = sorted(x for x in inst[inst["name"] == ix]["expiry"].unique() if x >= d)[:2]
+        S, step = spots[QUOTE_SYM[ix]], O.STEP[ix]
+        atm = round(S / step) * step
+        frames = []
+        for e in exps:
+            sel = inst[(inst["name"] == ix) & (inst["expiry"] == e) &
+                       (inst["strike"].between(atm - width * step, atm + width * step))]
+            for r in sel.itertuples():
+                c = k.candles(int(r.instrument_token), "minute", d, d)
+                if len(c):
+                    c = c.assign(expiry=e, strike=r.strike, type=r.instrument_type)
+                    frames.append(c)
+        if frames:
+            pd.concat(frames).to_parquet(OPT_DIR / f"{d}_{ix}.parquet")
+            print(ix, "saved", sum(len(f) for f in frames), "option candles", flush=True)
+
+
+if __name__ == "__main__":
+    {"condor": condor, "trend": trend, "close": close, "capture": capture}[sys.argv[1]]()

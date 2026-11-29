@@ -1,0 +1,77 @@
+# Live PAPER trading of Playbook v1 + daily capture of real option prices. No real orders are ever placed.
+# Times are UTC (IST - 5:30). Needs today's Kite login (login workflow).
+name: live
+
+on:
+  schedule:
+    - cron: "47 3 * * 1-5"    # 09:17 IST  expiry condor
+    - cron: "6 8 * * 1-5"     # 13:36 IST  afternoon trend (expiry day / day before)
+    - cron: "5 10 * * 1-5"    # 15:35 IST  close paper trades + save real option candles
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "condor | trend | close | capture"
+        required: true
+        default: capture
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - name: Pick the task
+        id: t
+        run: |
+          case "${{ github.event.schedule }}" in
+            "47 3 * * 1-5") T=condor ;;
+            "6 8 * * 1-5")  T=trend ;;
+            "5 10 * * 1-5") T=closecap ;;
+            *) T="${{ github.event.inputs.task }}" ;;
+          esac
+          echo "task=$T" >> "$GITHUB_OUTPUT"
+          echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v5
+        id: c
+        with:
+          path: .kite
+          key: kite-token-${{ steps.t.outputs.day }}-none
+          restore-keys: kite-token-${{ steps.t.outputs.day }}-
+      - name: No login today
+        if: steps.c.outputs.cache-matched-key == ''
+        run: echo "No Kite login for ${{ steps.t.outputs.day }} - nothing to do (run the login workflow on trading days)."
+      - uses: actions/setup-python@v6
+        if: steps.c.outputs.cache-matched-key != ''
+        with:
+          python-version: "3.12"
+      - if: steps.c.outputs.cache-matched-key != ''
+        run: pip install -r requirements.txt
+      - name: Run ${{ steps.t.outputs.task }}
+        if: steps.c.outputs.cache-matched-key != ''
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          export KITE_ACCESS_TOKEN="$(openssl enc -d -aes-256-cbc -pbkdf2 -in .kite/token.enc -pass env:KITE_API_SECRET)"
+          echo "::add-mask::$KITE_ACCESS_TOKEN"
+          case "${{ steps.t.outputs.task }}" in
+            closecap) python -m algo.live close; python -m algo.live capture ;;
+            *) python -m algo.live "${{ steps.t.outputs.task }}" ;;
+          esac
+      - name: Save results
+        if: always() && steps.c.outputs.cache-matched-key != ''
+        run: |
+          git config user.name "algo-bot"
+          git config user.email "algo-bot@users.noreply.github.com"
+          git add results data/options 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "live: ${{ steps.t.outputs.task }} ${{ steps.t.outputs.day }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
