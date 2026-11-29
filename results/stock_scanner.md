@@ -21,42 +21,42 @@ Selection (the 1-3 best a day, no look-ahead): a signal is taken only if its qua
 percentile of that strategy's scores in EARLIER years, first come first served, max N a day (N = 1 or 3),
 all three strategies sharing the same daily limit in the 'combined' book.
 
-Universe: 218 stocks, 2876 trading days.
+Universe: 218 stocks, 2900 trading days.
 
 ## Every signal (no selection)
 
 | Strategy | Target | Signals | Per day | Win % | Avg R | Avg % | Years + |
 |---|---|---|---|---|---|---|---|
-| S1 sector RS | 2R | 874 | 0.3 | 38 | -0.08 | -0.055 | 4/12 |
-| S1 sector RS | 3R | 874 | 0.3 | 33 | -0.04 | -0.033 | 4/12 |
-| S2 liquidity trap | 2R | 97585 | 33.9 | 41 | -0.07 | -0.119 | 0/12 |
-| S2 liquidity trap | 3R | 97585 | 33.9 | 40 | -0.06 | -0.110 | 0/12 |
-| S3 institutional | 2R | 3655 | 1.3 | 46 | +0.09 | +0.110 | 11/12 |
-| S3 institutional | 3R | 3655 | 1.3 | 45 | +0.13 | +0.133 | 11/12 |
+| S1 sector RS | 2R | 919 | 0.3 | 38 | -0.08 | -0.050 | 4/12 |
+| S1 sector RS | 3R | 919 | 0.3 | 34 | -0.02 | -0.022 | 4/12 |
+| S2 liquidity trap | 2R | 100606 | 34.7 | 41 | -0.08 | -0.118 | 0/12 |
+| S2 liquidity trap | 3R | 100606 | 34.7 | 39 | -0.07 | -0.109 | 0/12 |
+| S3 institutional | 2R | 3838 | 1.3 | 46 | +0.09 | +0.112 | 11/12 |
+| S3 institutional | 3R | 3838 | 1.3 | 45 | +0.13 | +0.134 | 11/12 |
 
 ## Selected: only the best, max N a day (quality above earlier years' 70th percentile)
 
 | Book | N/day | Target | Trades | Trades/yr | Win % | Avg R | Avg % | Sum R / yr | Years + | 2023+ avg R |
 |---|---|---|---|---|---|---|---|---|---|---|
-| combined | 1 | 2R | 2624 | 239 | 48 | +0.06 | +0.056 | +15.2 | 9/11 | +0.00 |
-| S1 sector RS | 1 | 2R | 6 | 1 | 50 | +0.33 | +0.238 | +0.4 | 3/5 | +0.27 |
-| S2 liquidity trap | 1 | 2R | 2595 | 236 | 47 | +0.06 | +0.054 | +14.5 | 9/11 | -0.00 |
-| S3 institutional | 1 | 2R | 23 | 2 | 52 | +0.26 | +0.310 | +0.5 | 6/11 | +0.17 |
-| combined | 1 | 3R | 2624 | 239 | 46 | +0.08 | +0.073 | +19.6 | 9/11 | +0.03 |
-| S1 sector RS | 1 | 3R | 6 | 1 | 50 | +0.66 | +0.442 | +0.8 | 3/5 | +0.27 |
-| S2 liquidity trap | 1 | 3R | 2595 | 236 | 46 | +0.08 | +0.072 | +18.8 | 9/11 | +0.02 |
-| S3 institutional | 1 | 3R | 23 | 2 | 48 | +0.25 | +0.105 | +0.5 | 6/11 | +0.27 |
-| combined | 3 | 2R | 7794 | 709 | 46 | +0.04 | -0.010 | +25.6 | 7/11 | -0.00 |
-| S1 sector RS | 3 | 2R | 37 | 4 | 38 | -0.07 | +0.051 | -0.3 | 4/10 | -0.01 |
-| S2 liquidity trap | 3 | 2R | 7617 | 692 | 46 | +0.04 | -0.013 | +24.5 | 7/11 | -0.00 |
-| S3 institutional | 3 | 2R | 140 | 13 | 49 | +0.11 | +0.170 | +1.4 | 5/11 | +0.02 |
-| combined | 3 | 3R | 7794 | 709 | 45 | +0.05 | +0.005 | +38.8 | 9/11 | +0.02 |
-| S1 sector RS | 3 | 3R | 37 | 4 | 30 | -0.16 | -0.158 | -0.6 | 4/10 | -0.10 |
-| S2 liquidity trap | 3 | 3R | 7617 | 692 | 45 | +0.05 | +0.003 | +37.5 | 8/11 | +0.02 |
-| S3 institutional | 3 | 3R | 140 | 13 | 47 | +0.14 | +0.178 | +1.8 | 6/11 | +0.05 |
+| combined | 1 | 2R | 2681 | 244 | 46 | +0.03 | -0.017 | +7.5 | 6/11 | -0.03 |
+| S1 sector RS | 1 | 2R | 5 | 1 | 60 | +0.63 | +0.394 | +0.6 | 3/5 | +1.71 |
+| S2 liquidity trap | 1 | 2R | 2654 | 241 | 46 | +0.03 | -0.019 | +7.0 | 5/11 | -0.03 |
+| S3 institutional | 1 | 2R | 22 | 2 | 50 | +0.14 | +0.179 | +0.3 | 6/11 | +0.21 |
+| combined | 1 | 3R | 2681 | 244 | 45 | +0.05 | -0.004 | +11.5 | 6/11 | +0.00 |
+| S1 sector RS | 1 | 3R | 5 | 1 | 60 | +1.03 | +0.639 | +1.0 | 3/5 | +1.71 |
+| S2 liquidity trap | 1 | 3R | 2654 | 241 | 45 | +0.04 | -0.005 | +10.8 | 6/11 | -0.00 |
+| S3 institutional | 1 | 3R | 22 | 2 | 45 | +0.14 | -0.023 | +0.3 | 6/11 | +0.32 |
+| combined | 3 | 2R | 7999 | 727 | 46 | +0.04 | -0.003 | +27.8 | 7/11 | +0.00 |
+| S1 sector RS | 3 | 2R | 40 | 4 | 38 | -0.08 | +0.036 | -0.3 | 4/10 | -0.03 |
+| S2 liquidity trap | 3 | 2R | 7816 | 711 | 46 | +0.04 | -0.008 | +25.6 | 7/11 | -0.00 |
+| S3 institutional | 3 | 2R | 143 | 13 | 51 | +0.19 | +0.272 | +2.4 | 6/11 | +0.15 |
+| combined | 3 | 3R | 7999 | 727 | 45 | +0.05 | +0.011 | +39.9 | 9/11 | +0.02 |
+| S1 sector RS | 3 | 3R | 40 | 4 | 30 | -0.16 | -0.157 | -0.6 | 4/10 | -0.11 |
+| S2 liquidity trap | 3 | 3R | 7816 | 711 | 45 | +0.05 | +0.007 | +37.9 | 9/11 | +0.02 |
+| S3 institutional | 3 | 3R | 143 | 13 | 50 | +0.20 | +0.270 | +2.6 | 9/11 | +0.16 |
 
 Combined (max 3 a day, 3R) by year - sum of R (1R = the planned risk per trade):
 
 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| +91.3 | +98.9 | +12.3 | +69.6 | +56.7 | +33.6 | +6.7 | +15.6 | +61.4 | -15.5 | -3.4 |
+| +93.9 | +114.5 | +26.5 | +58.5 | +56.7 | +25.3 | -6.9 | +16.1 | +55.9 | -16.1 | +15.0 |
