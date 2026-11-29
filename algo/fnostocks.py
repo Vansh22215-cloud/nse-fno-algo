@@ -92,7 +92,8 @@ def report():
               f"max drawdown Rs {(eq - eq.cummax()).min():+,.0f}.", "",
           "Caveats: the universe is TODAY's F&O list (survivorship) - but shorts earn more than longs, the opposite",
           "of what survivorship would cause. Fills at the 5-min close; real slippage on breakouts can be higher.",
-          "2025 and 2026 are weaker than earlier years (S3 was flat-to-negative in 2025-26)."]
+          "2023, 2025 and 2026 are weaker years; S3 alone was about flat in 2026 (gap & go still +0.13% a trade).",
+          "Since Aug 2026 most stock 5-min candles end at 15:10 - trades then exit at the last candle."]
     (RESULTS / "fno_stocks_book.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
