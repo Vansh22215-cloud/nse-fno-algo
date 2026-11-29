@@ -45,6 +45,7 @@ def stock_frames(limit=None):
     for f in sorted(SDIR.glob("*_5minute.parquet"))[:limit]:
         df = pd.read_parquet(f)
         df = df[(df.index.time >= time(9, 15)) & (df.index.time <= time(15, 25))]
+        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
         if len(df) > 3000:
             out[f.name.split("_")[0]] = df
     return out
@@ -104,7 +105,9 @@ def snapshot_table(frames, sect):
 def s1_sector_rs(sym, d, b, row, rank, nifty60):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    end = next(i for i, x in enumerate(b.index.time) if x >= time(15, 15))
+    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    if end is None:
+        return []
     vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
     vr = row.v60 / row.avg_v60 if row.avg_v60 and row.avg_v60 > 0 else 0
     if vr < 1.5 or row.sec_n < 3:
@@ -148,7 +151,9 @@ def s2_trap(sym, d, b, row):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
     v = b["volume"].to_numpy(float)
-    end = next(i for i, x in enumerate(b.index.time) if x >= time(15, 15))
+    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    if end is None:
+        return []
     avgv = row.avg_vbar if row.avg_vbar and row.avg_vbar > 0 else None
     if not avgv or pd.isna(row.pdh):
         return out
@@ -185,7 +190,9 @@ def s2_trap(sym, d, b, row):
 def s3_institutional(sym, d, b, row, nifty30):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    end = next(i for i, x in enumerate(b.index.time) if x >= time(15, 15))
+    end = next((i for i, x in enumerate(b.index.time) if x >= time(15, 15)), None)
+    if end is None:
+        return []
     vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
     vr = row.v30 / row.avg_v30 if row.avg_v30 and row.avg_v30 > 0 else 0
     if vr < 2 or abs(nifty30) < 0.001 or abs(row.r30) < 0.01 or np.sign(row.r30) != np.sign(nifty30):

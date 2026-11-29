@@ -71,6 +71,7 @@ def test():
         sym = f.name.split("_")[0]
         df = pd.read_parquet(f)
         df = df[(df.index.time >= time(9, 15)) & (df.index.time <= time(15, 25))]
+        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
         if len(df) < 5000:
             continue
         df["day"] = df.index.date

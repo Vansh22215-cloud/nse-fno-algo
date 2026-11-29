@@ -63,6 +63,6 @@ jobs:
         run: |
           git config user.name "algo-bot"
           git config user.email "algo-bot@users.noreply.github.com"
-          git add results/stock_setups.md results/stock_scanner.md
+          git add results/ || true
           git diff --cached --quiet || git commit -m "stock setups test"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

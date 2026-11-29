@@ -62,7 +62,9 @@ def scan_frame(index, df, cost, vol=False):
         o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
         tt = [x.time() for x in b.index]
         vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
-        end = next(i for i, x in enumerate(tt) if x >= time(15, 15))
+        end = next((i for i, x in enumerate(tt) if x >= time(15, 15)), None)
+        if end is None or not (c > 0).all():
+            continue
         o0, pc = o[0], prev.loc[d, "close"]
         rngs = h - l
         avg_bar = np.mean(hist12[-375:]) if len(hist12) > 100 else None
