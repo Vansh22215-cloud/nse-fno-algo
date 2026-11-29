@@ -17,24 +17,24 @@ Trades 6649 on 2685 days (2.5 a signal day), avg +0.153% a trade after costs, t 
 | longs | 4179 | 42 | +0.136 | +4.5 | 10/12 |
 | shorts | 2470 | 48 | +0.183 | +5.3 | 11/12 |
 
-Per year, rupees at about Rs 10 lakh of futures per trade (about 1 lot):
+Per year, rupees at about Rs 5 lakh of futures per trade (about 1 lot):
 
 | Year | Trades | Avg % | Rs |
 |---|---|---|---|
-| 2015 | 412 | +0.117 | +481,929 |
-| 2016 | 490 | +0.188 | +921,645 |
-| 2017 | 533 | +0.175 | +931,024 |
-| 2018 | 548 | +0.105 | +572,800 |
-| 2019 | 509 | +0.274 | +1,396,932 |
-| 2020 | 584 | +0.082 | +478,779 |
-| 2021 | 577 | +0.198 | +1,144,973 |
-| 2022 | 607 | +0.160 | +972,881 |
-| 2023 | 609 | +0.012 | +71,479 |
-| 2024 | 588 | +0.341 | +2,007,764 |
-| 2025 | 600 | +0.108 | +647,673 |
-| 2026 | 592 | +0.096 | +568,191 |
+| 2015 | 412 | +0.117 | +240,965 |
+| 2016 | 490 | +0.188 | +460,822 |
+| 2017 | 533 | +0.175 | +465,512 |
+| 2018 | 548 | +0.105 | +286,400 |
+| 2019 | 509 | +0.274 | +698,466 |
+| 2020 | 584 | +0.082 | +239,389 |
+| 2021 | 577 | +0.198 | +572,486 |
+| 2022 | 607 | +0.160 | +486,440 |
+| 2023 | 609 | +0.012 | +35,739 |
+| 2024 | 588 | +0.341 | +1,003,882 |
+| 2025 | 600 | +0.108 | +323,837 |
+| 2026 | 592 | +0.096 | +284,096 |
 
-Worst day Rs -101,800, best day Rs +322,876, max drawdown Rs -388,955.
+Worst day Rs -50,900, best day Rs +161,438, max drawdown Rs -194,478.
 
 Caveats: the universe is TODAY's F&O list (survivorship) - but shorts earn more than longs, the opposite
 of what survivorship would cause. Fills at the 5-min close; real slippage on breakouts can be higher.

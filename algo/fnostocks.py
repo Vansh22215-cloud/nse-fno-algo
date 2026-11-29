@@ -27,7 +27,7 @@ from .stocks import stock_cost, universe
 GAPGO = "gapgo:g0.4-c0.6-eod"
 N_DAY = 3
 PAPER_F = RESULTS / "stock_paper.json"
-NOTIONAL = 1_000_000            # backtest rupee scale: about one stock-futures lot
+NOTIONAL = 500_000              # backtest rupee scale: one stock-futures lot is ~Rs 4.5-5.5 lakh (Nov 2026)
 
 
 def tstat(x):
