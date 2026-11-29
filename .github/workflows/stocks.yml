@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test"
+        description: "download+test | test | check"
         required: true
         default: download+test
 
@@ -54,7 +54,11 @@ jobs:
         with:
           path: data/stocks
           key: stocks-${{ github.run_id }}
+      - name: Check data
+        if: github.event.inputs.step == 'check'
+        run: python -m algo.stocks check
       - name: Test
+        if: github.event.inputs.step != 'check'
         run: |
           python -m algo.stocks test
           python -m algo.stockscan

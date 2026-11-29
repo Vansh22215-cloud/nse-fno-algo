@@ -100,5 +100,30 @@ def test():
     (RESULTS / "stock_setups.md").write_text("\n".join(L) + "\n")
 
 
+def check():
+    """Data health: per stock and month (2026): trading days, median 5-min bars a day, share of zero volume,
+    first/last bar time. -> results/stock_data_check.md"""
+    rows = []
+    for f in sorted(SDIR.glob("*_5minute.parquet")):
+        df = pd.read_parquet(f)
+        df = df[df.index >= "2026-05-01"]
+        if df.empty:
+            rows.append(dict(sym=f.name.split("_")[0], m="none"))
+            continue
+        df["d"] = df.index.date
+        for m, g in df.groupby(df.index.to_period("M")):
+            per = g.groupby("d").size()
+            rows.append(dict(sym=f.name.split("_")[0], m=str(m), days=len(per), bars=int(per.median()),
+                             zero_vol=round(float((g.volume <= 0).mean()), 2), bad_px=int((g[["open", "close"]] <= 0).any(axis=1).sum()),
+                             first=str(g.index.min().time()), last=str(g.index.max()), dt_ok=str(g.index.dtype)))
+    t = pd.DataFrame(rows)
+    L = ["# Stock data check (5-minute, since May 2026)", "", "## By month (all stocks)", "", "```",
+         t.groupby("m").agg(stocks=("sym", "size"), days=("days", "median"), bars=("bars", "median"),
+                            zero_vol=("zero_vol", "mean"), bad_px=("bad_px", "sum")).to_string(), "```", "",
+         "## Sample stocks", "", "```", t[t.sym.isin(["RELIANCE", "SBIN", "INFY", "TCS", "APARINDS"])].to_string(index=False), "```"]
+    (RESULTS / "stock_data_check.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 if __name__ == "__main__":
-    {"download": download, "test": test}[sys.argv[1]]()
+    {"download": download, "test": test, "check": check}[sys.argv[1]]()
