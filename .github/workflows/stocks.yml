@@ -1,0 +1,66 @@
+# F&O stock data (kept in the Actions cache, not in git) + the stock setup tests.
+# Run the login workflow first (same day), then Actions -> stocks -> Run workflow.
+name: stocks
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "download+test | test"
+        required: true
+        default: download+test
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kite
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - id: d
+        run: echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v5
+        with:
+          path: data/stocks
+          key: stocks-${{ github.run_id }}
+          restore-keys: stocks-
+      - uses: actions/cache/restore@v5
+        id: tok
+        with:
+          path: .kite
+          key: kite-token-${{ steps.d.outputs.day }}-none
+          restore-keys: kite-token-${{ steps.d.outputs.day }}-
+      - name: Download
+        if: github.event.inputs.step == 'download+test' && steps.tok.outputs.cache-matched-key != ''
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+        run: |
+          export KITE_ACCESS_TOKEN="$(openssl enc -d -aes-256-cbc -pbkdf2 -in .kite/token.enc -pass env:KITE_API_SECRET)"
+          echo "::add-mask::$KITE_ACCESS_TOKEN"
+          python -m algo.stocks download
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: data/stocks
+          key: stocks-${{ github.run_id }}
+      - name: Test
+        run: python -m algo.stocks test
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "algo-bot"
+          git config user.email "algo-bot@users.noreply.github.com"
+          git add results/stock_setups.md
+          git diff --cached --quiet || git commit -m "stock setups test"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
