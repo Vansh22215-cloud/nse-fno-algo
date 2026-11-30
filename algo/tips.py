@@ -130,7 +130,9 @@ def run(day):
                      "best_after": hi, "worst_after": lo, "best_pnl": (hi - px) * lot, "worst_pnl": (lo - px) * lot})
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS / f"tips_{day}.csv", index=False)
-    tr = df[df.get("result") == "traded"] if "result" in df else df.iloc[0:0]
+    tr = df[df["result"] == "traded"].copy() if "result" in df else df.iloc[0:0]
+    if len(tr):
+        tr["fits_fund"] = tr["fits_fund"].astype(bool)
     L = [f"# Tips check - {day} (real Kite 1-minute option prices, 1 lot each, costs included)", "",
          __doc__.split("\n\n", 1)[1].split("\n  python")[0].strip(), "",
          "| # | Time | Contract | Tip | Option at tip | Entry | Exit | How | ₹ in | Fits ₹48k | P&L | Best / worst after entry |",
