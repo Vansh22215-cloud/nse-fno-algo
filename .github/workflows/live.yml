@@ -88,6 +88,7 @@ jobs:
         run: |
           git config user.name "algo-bot"
           git config user.email "algo-bot@users.noreply.github.com"
-          git add results data/options 2>/dev/null || true
+          git add results 2>/dev/null || true
+          git add data/options 2>/dev/null || true
           git diff --cached --quiet || git commit -m "live: ${{ steps.t.outputs.task }} ${{ steps.t.outputs.day }}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
