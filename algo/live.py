@@ -38,7 +38,34 @@ MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's
 
 def day_pnl(day=None):
     day = str(day or now().date())
-    return sum(t.get("pnl", 0) for t in load_book() if t.get("status") == "closed" and str(t.get("closed", ""))[:10] == day)
+    return sum(t.get("pnl", 0) for t in load_book()
+               if t.get("status") == "closed" and not t.get("shadow") and str(t.get("closed", ""))[:10] == day)
+
+
+BRAKE_N = 10                               # drawdown brake (30 Nov): money only while the last 10 trades are net positive
+
+
+def brake():
+    """(on?, net of the last BRAKE_N closed trend/demand trades - real AND paper-only ones)."""
+    closed = sorted((t for t in load_book() if t["strat"] in ("trend", "demand") and t.get("status") == "closed"),
+                    key=lambda t: str(t.get("closed")))[-BRAKE_N:]
+    net = sum(t.get("pnl", 0) for t in closed)
+    return len(closed) >= BRAKE_N and net <= 0, net
+
+
+MAX_LOTS = 3                               # scaling (30 Nov): 1 lot per Rs 48,000 of fund, at most 3 until live results confirm
+
+
+def fund_now():
+    return CAPITAL + sum(t.get("pnl", 0) for t in load_book() if t.get("status") == "closed" and not t.get("shadow"))
+
+
+def lots_now():
+    return min(MAX_LOTS, max(1, int(fund_now() // CAPITAL)))
+
+
+def tag(t):
+    return "🧪 <b>PAPER-ONLY</b> (brake on - don't trade this one) · " if t.get("shadow") else ""
 
 
 def may_open():
@@ -211,21 +238,24 @@ def trend(k=None, until=time(15, 15)):
             continue
         px = k.ltp([sym, QUOTE_SYM[ix]])
         stop = min(vwap, float(b["low"].tail(4).min())) if side > 0 else max(vwap, float(b["high"].tail(4).max()))
-        t = dict(day=str(today), strat="trend", index=ix, lots=1, lot=lot, sym=sym, side=side, entry=px[sym],
-                 index_entry=px[QUOTE_SYM[ix]], index_stop=stop, status="open", opened=str(now()))
+        n = lots_now()
+        lot = lot * n
+        t = dict(day=str(today), strat="trend", index=ix, lots=n, lot=lot, sym=sym, side=side, entry=px[sym],
+                 index_entry=px[QUOTE_SYM[ix]], index_stop=stop, status="open", opened=str(now()),
+                 shadow=brake()[0])
         book.append(t)
         save_book(book)
         active[ix] = t
-        tell(f"🚀 <b>{ix} afternoon trend {'UP' if side > 0 else 'DOWN'}</b> ({mv * 100:+.2f}% from open, "
+        tell(tag(t) + f"🚀 <b>{ix} afternoon trend {'UP' if side > 0 else 'DOWN'}</b> ({mv * 100:+.2f}% from open, "
              f"{'above' if side > 0 else 'below'} VWAP)\nBUY {sym[4:]} @ ₹{px[sym]:.1f} (₹{px[sym] * lot:,.0f}/lot)\n"
              f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, or if the option falls to "
-             f"₹{px[sym] - MAX_LOSS_TRADE / lot:.1f} (loss cap ₹{MAX_LOSS_TRADE:,.0f}), else at 15:15.")
+             f"₹{px[sym] - MAX_LOSS_TRADE * n / lot:.1f} (loss cap ₹{MAX_LOSS_TRADE * n:,.0f}, {n} lot{'s' * (n > 1)}), else at 15:15.")
     while active and now().time() < until:
         _time.sleep(30)
         q = k.ltp([QUOTE_SYM[ix] for ix in active] + [t["sym"] for t in active.values()])
         for ix in list(active):
             t, lvl = active[ix], q[QUOTE_SYM[ix]]
-            if (q.get(t["sym"], 1e9) - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE:
+            if (q.get(t["sym"], 1e9) - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE * t.get("lots", 1):
                 exit_trend(k, t, f"loss cap ₹{MAX_LOSS_TRADE:,.0f}")
                 active.pop(ix)
             elif (t["side"] > 0 and lvl < t["index_stop"]) or (t["side"] < 0 and lvl > t["index_stop"]):
@@ -245,7 +275,7 @@ def exit_trend(k, t, why):
             b["pnl"] = round(sell - buy - O.charges(buy, sell, 2), 0)
             t = b
     save_book(book)
-    tell(f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}) · paper P&L ₹{t.get('pnl', 0):+,.0f}/lot")
+    tell(tag(t) + f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}) · paper P&L ₹{t.get('pnl', 0):+,.0f}/lot")
 
 
 # ----------------------------------------------------------------------------- strategy 3: 60-min demand reversal
@@ -267,7 +297,7 @@ def demand(k=None):
     for t in [x for x in book if x["strat"] == "demand" and x["status"] == "open"]:
         bars_held = int((h.index > pd.Timestamp(t["bar"])).sum())
         cur = k.ltp([t["sym"]])[t["sym"]]
-        why = f"loss cap ₹{MAX_LOSS_TRADE:,.0f}" if (cur - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE else \
+        why = f"loss cap ₹{MAX_LOSS_TRADE * t.get('lots', 1):,.0f}" if (cur - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE * t.get("lots", 1) else \
             "stop" if lvl <= t["index_stop"] else "target" if lvl >= t["index_target"] else \
             "35 hours" if bars_held >= DEMAND_MAX_BARS else None
         if why:
@@ -275,7 +305,7 @@ def demand(k=None):
             buy, sell = t["entry"] * t["lot"], px * t["lot"]
             t.update(status="closed", exit=px, why=why, closed=str(now()),
                      pnl=round(sell - buy - O.charges(buy, sell, 2), 0))
-            tell(f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}, NIFTY {lvl:,.0f}) · paper P&L ₹{t['pnl']:+,.0f}/lot")
+            tell(tag(t) + f"🔴 <b>SELL {t['sym'][4:]}</b> @ ₹{px:.1f} ({why}, NIFTY {lvl:,.0f}) · paper P&L ₹{t['pnl']:+,.0f}/lot")
     save_book(book)
     if len(h) < 60:
         return
@@ -300,14 +330,17 @@ def demand(k=None):
     if not sym:
         return
     px = k.ltp([sym])[sym]
-    t = dict(day=str(today), strat="demand", index="NIFTY", lots=1, lot=lot, sym=sym, entry=px, bar=str(h.index[-1]),
-             index_entry=lvl, index_stop=s_["stop"], index_target=s_["target"], status="open", opened=str(now()))
+    n = lots_now()
+    lot = lot * n
+    t = dict(day=str(today), strat="demand", index="NIFTY", lots=n, lot=lot, sym=sym, entry=px, bar=str(h.index[-1]),
+             index_entry=lvl, index_stop=s_["stop"], index_target=s_["target"], status="open", opened=str(now()),
+             shadow=brake()[0])
     book.append(t)
     save_book(book)
-    tell(f"🟩 <b>NIFTY demand-zone reversal (60-min)</b>: dropped into demand, reversed, retested, broke higher\n"
+    tell(tag(t) + f"🟩 <b>NIFTY demand-zone reversal (60-min)</b>: dropped into demand, reversed, retested, broke higher\n"
          f"BUY {sym[4:]} @ ₹{px:.1f} (₹{px * lot:,.0f}/lot)\nExit if NIFTY &lt; {s_['stop']:,.0f} (below the zone) "
-         f"or &gt; {s_['target']:,.0f} (target 2R), or if the option falls to ₹{px - MAX_LOSS_TRADE / lot:.1f} "
-         f"(loss cap ₹{MAX_LOSS_TRADE:,.0f}), else after ~5 trading days. Multi-day trade.")
+         f"or &gt; {s_['target']:,.0f} (target 2R), or if the option falls to ₹{px - MAX_LOSS_TRADE * n / lot:.1f} "
+         f"(loss cap ₹{MAX_LOSS_TRADE * n:,.0f}, {n} lot{'s' * (n > 1)}), else after ~5 trading days. Multi-day trade.")
 
 
 # ----------------------------------------------------------------------------- close + summary

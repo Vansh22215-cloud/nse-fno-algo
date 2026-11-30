@@ -19,7 +19,7 @@ def trades():
     rows = []
     try:
         for t in json.loads((RESULTS / "paper_trades.json").read_text()):
-            if t.get("status") == "closed" and "pnl" in t:
+            if t.get("status") == "closed" and "pnl" in t and not t.get("shadow"):
                 d = str(t.get("closed", t["day"]))[:10]
                 rows.append(dict(day=d, strat=t["strat"], what=f"{t['index']} {t.get('sym', '')[4:] or t['strat']}",
                                  pnl=float(t["pnl"])))
@@ -86,6 +86,9 @@ def build(today):
         for s, g in td.groupby("strat"):
             L.append(f"\n<b>{NAMES.get(s, s)}</b>: ₹{g.pnl.sum():+,.0f}")
             L += [f"  • {r.what}: ₹{r.pnl:+,.0f}" for r in g.itertuples()]
+    tdays = max(1, len(pd.bdate_range(pd.Timestamp(today).replace(day=1), pd.Timestamp(today))))
+    L += ["", f"🎯 Owner's target ₹10,000/day: today ₹{td.pnl.sum():+,.0f} ({td.pnl.sum() / 100:+.0f}% of it); "
+              f"this month's average ₹{mtd.pnl.sum() / tdays:+,.0f} per trading day"]
     L += ["", f"Month so far: ₹{mtd.pnl.sum():+,.0f} ({len(mtd)} trades)",
           f"Since start: ₹{t.pnl.sum():+,.0f} = fund ₹{CAPITAL + t.pnl.sum():,.0f} ({len(t)} trades, win rate "
           f"{100 * (t.pnl > 0).mean() if len(t) else 0:.0f}%, {int((daily > 0).sum())}/{len(daily)} green days)"]
@@ -105,6 +108,14 @@ def build(today):
     if st:
         L += ["", f"<i>Tracking only - 1 futures lot each (needs ~₹1-2.5 lakh margin per lot): "
                   f"₹{sum(x['rupees'] for x in st):+,.0f} today</i>"]
+    try:
+        sh = [t for t in json.loads((RESULTS / "paper_trades.json").read_text())
+              if t.get("shadow") and str(t.get("closed", ""))[:10] == str(today)]
+    except Exception:
+        sh = []
+    if sh:
+        L += ["", f"<i>Brake on (last 10 trades net negative): {len(sh)} paper-only trade(s) today, "
+                  f"₹{sum(t.get('pnl', 0) for t in sh):+,.0f} - not counted</i>"]
     op = open_positions()
     if op:
         L += ["", "<b>Still open</b> (multi-day): " + ", ".join(x.get("sym", x["strat"])[4:] or x["strat"] for x in op)]

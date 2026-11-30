@@ -31,4 +31,7 @@ Live paper plan under these rules (results/portfolio_48k_goal.md, results/exits_
   opposite of low-risk/high-reward.
 - Filters (30 Nov): demand zone only on nervous days (VIX >= 60-day median); trend only on moves >= 0.9%.
   Rejected the same day: bearish supply-zone shorts, gap & go as index options (results/research_2026-11-30.md).
+- Drawdown brake: money only while the last 10 trades are net positive (else paper-only) - protects the small fund
+  from losing streaks. Lots: 1 per Rs 48,000 of fund, max 3. Owner's Rs 10,000/day target shown in the dashboard.
+- Research log: results/research_log.md (one tested idea per trading day).
 Daily Telegram dashboard reports every day.

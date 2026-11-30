@@ -214,6 +214,8 @@ def _used_by_index_trades(at):
     from .live import load_book
     used = 0.0
     for t in load_book():
+        if t.get("shadow"):
+            continue
         o, c = pd.Timestamp(t.get("opened", t["day"])), pd.Timestamp(t["closed"]) if t.get("closed") else None
         if o <= at and (c is None or c > at):
             used += t.get("maxloss", 0) if t["strat"] == "condor" else t.get("entry", 0) * t.get("lot", 0)

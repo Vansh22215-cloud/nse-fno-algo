@@ -18,8 +18,9 @@ import pandas as pd
 from . import options as O
 from .research import RESULTS, bs_vec, leg_iv, load
 
-R = 2_400
-VARIANTS = ("base", "cap", "cap+T2", "cap+trail", "cap+T2+be")
+import os
+R = int(os.environ.get("EXIT_R", 2400))
+VARIANTS = tuple(os.environ.get("EXIT_VARIANTS", "base,cap,cap+T2,cap+trail,cap+T2+be").split(","))
 
 
 def path_values(ix, df, days, pos, t_in, t_end, K, call, e):
@@ -65,7 +66,7 @@ def simulate(variant, lot, entry_px, close, worst, best):
     return pnl, why
 
 
-def trades():
+def trades(strats=("trend", "demand", "gapgo")):
     rows = []
     tr = pd.read_csv(RESULTS / "directional_trades.csv", parse_dates=["t_in", "t_out"])
     tr = tr[tr.variant == "pmtrend:0.6"]
@@ -84,7 +85,7 @@ def trades():
         if ix == "NIFTY":
             jobs += [("demand", r.t_in, r.t_out, True, 5) for r in dm.itertuples()]
         jobs += [("gapgo", r.t_in, r.t_out, r.side > 0, 0) for r in gg[gg["index"] == ix].itertuples()]
-        for strat, t_in, t_out, call, min_d in jobs:
+        for strat, t_in, t_out, call, min_d in [j for j in jobs if j[0] in strats]:
             d = t_in.date()
             if d not in pos:
                 continue

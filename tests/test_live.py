@@ -25,3 +25,18 @@ def test_demand_scan_accepts_live_frame():
     h = bars("NIFTY", "60minute").tail(400)
     out = scan("NIFTY", "60minute", df=h.copy(), up=np.ones(len(h), bool))
     assert isinstance(out, list)
+
+
+def test_brake_turns_on_after_net_negative_last_ten(tmp_path, monkeypatch):
+    import json
+    from algo import live
+    f = tmp_path / "book.json"
+    monkeypatch.setattr(live, "PAPER_F", f)
+    book = [dict(strat="trend", status="closed", closed=f"2026-11-{d:02d} 15:15", pnl=-500) for d in range(1, 11)]
+    f.write_text(json.dumps(book))
+    assert live.brake()[0] is True
+    book.append(dict(strat="demand", status="closed", closed="2026-11-12 15:15", pnl=9000))
+    f.write_text(json.dumps(book))
+    assert live.brake()[0] is False
+    f.write_text(json.dumps(book[:5]))
+    assert live.brake()[0] is False                     # fewer than 10 trades: no brake yet
