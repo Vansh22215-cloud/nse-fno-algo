@@ -1,0 +1,15 @@
+[
+ {"id": 1,  "under": "NIFTY",  "expiry": "2026-12-01", "strike": 25650, "type": "CE", "time": "09:16", "mode": "above", "entry": 164},
+ {"id": 2,  "under": "SENSEX", "expiry": "2026-12-03", "strike": 84800, "type": "CE", "time": "09:21", "mode": "above", "entry": 320},
+ {"id": 3,  "under": "NIFTY",  "expiry": null,          "strike": 25850, "type": "CE", "time": "09:16", "mode": "range", "lo": 95,  "hi": 100},
+ {"id": 4,  "under": "SOLARINDS", "expiry": null,       "strike": 19000, "type": "CE", "time": "09:49", "mode": "above", "entry": 670, "hi": 680},
+ {"id": 5,  "under": "SENSEX", "expiry": null,          "strike": 83200, "type": "PE", "time": "09:52", "mode": "above", "entry": 340, "hi": 350},
+ {"id": 6,  "under": "SENSEX", "expiry": null,          "strike": 84000, "type": "CE", "time": "09:15", "mode": "range", "lo": 480, "hi": 500, "sl": 300, "targets": [620, 770, 880]},
+ {"id": 7,  "under": "SENSEX", "expiry": null,          "strike": 84100, "type": "CE", "time": "10:07", "mode": "range", "lo": 490, "hi": 510, "sl": 300, "targets": [620, 770, 880]},
+ {"id": 8,  "under": "SENSEX", "expiry": null,          "strike": 84000, "type": "PE", "time": "10:50", "mode": "range", "lo": 480, "hi": 500, "sl": 300, "targets": [620, 770, 880]},
+ {"id": 9,  "under": "NIFTY",  "expiry": null,          "strike": 25950, "type": "PE", "time": "10:51", "mode": "range", "lo": 170, "hi": 180, "sl": 80,  "targets": [240, 300, 390]},
+ {"id": 10, "under": "SENSEX", "expiry": null,          "strike": 84300, "type": "PE", "time": "12:12", "mode": "range", "lo": 460, "hi": 480, "sl": 300, "targets": [620, 770, 880]},
+ {"id": 11, "under": "SENSEX", "expiry": null,          "strike": 84500, "type": "PE", "time": "13:18", "mode": "range", "lo": 440, "hi": 460, "sl": 300, "targets": [620, 770, 880]},
+ {"id": 12, "under": "NIFTY",  "expiry": "2026-12-01", "strike": 25750, "type": "CE", "time": "09:28", "mode": "above", "entry": 158},
+ {"id": 13, "under": "NIFTY",  "expiry": null,          "strike": 25800, "type": "CE", "time": "09:16", "mode": "range", "lo": 90,  "hi": 100, "note": "type not given - assumed CE"}
+]
