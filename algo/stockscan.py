@@ -59,10 +59,10 @@ def by_day(df):
 def exit_at(side, i, stop, tgt, h, l, c, end):
     for j in range(i + 1, end + 1):
         if (side > 0 and l[j] <= stop) or (side < 0 and h[j] >= stop):
-            return stop, "stop"
+            return stop, "stop", j
         if (side > 0 and h[j] >= tgt) or (side < 0 and l[j] <= tgt):
-            return tgt, "target"
-    return c[end], "15:15"
+            return tgt, "target", j
+    return c[end], "15:15", end
 
 
 def mk(strat, sym, d, b, i, side, stop, score, h, l, c, end):
@@ -73,10 +73,10 @@ def mk(strat, sym, d, b, i, side, stop, score, h, l, c, end):
     out = []
     for rr in (2, 3):
         tgt = px + side * rr * risk
-        x, why = exit_at(side, i, stop, tgt, h, l, c, end)
+        x, why, j = exit_at(side, i, stop, tgt, h, l, c, end)
         pct = side * (x - px) / px * 100 - COST * 100
         out.append(dict(strat=strat, sym=sym, day=d, year=d.year, t_in=b.index[i], side=side, score=score,
-                        rr=rr, pct=pct, R=pct / (risk / px * 100), why=why, px_in=px, stop=stop, px_out=x))
+                        rr=rr, pct=pct, R=pct / (risk / px * 100), why=why, px_in=px, stop=stop, px_out=x, t_out=b.index[j]))
     return out
 
 

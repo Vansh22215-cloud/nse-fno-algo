@@ -28,7 +28,7 @@ from . import smile
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, RESULTS = ROOT / "data", ROOT / "results"
-CAPITAL = 50_800.0
+CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CAP_TRADE, DAY_STOP = 0.10, 0.10   # A-grade setups may risk up to 10% a trade; day stops at -10%
 FIRST_TEST_YEAR = 2019
 

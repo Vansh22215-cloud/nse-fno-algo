@@ -36,7 +36,7 @@ def tstat(x):
 
 def book(gap, s3, n=N_DAY):
     """gap: setups trades (gapgo variant), s3: stockscan trades. First n a day by entry time, one per stock."""
-    cols = ["sym", "day", "year", "t_in", "side", "pct", "px_in", "stop", "px_out", "why"]
+    cols = ["sym", "day", "year", "t_in", "t_out", "side", "pct", "px_in", "stop", "px_out", "why"]
     g = gap[gap.variant == GAPGO].rename(columns={"index": "sym"}) if len(gap) else pd.DataFrame(columns=cols)
     g = g.assign(strat="gap & go")
     s = s3[s3.strat.str.startswith("S3") & (s3.rr == 3)] if len(s3) else pd.DataFrame(columns=cols)
@@ -101,8 +101,27 @@ def report():
     print("\n".join(L))
 
 
-def _futures(k, today):
-    nfo = pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
+def _nfo(k):
+    return pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
+
+
+def atm_option(nfo, sym, side, spot, today):
+    """1 lot of the stock's at-the-money option in the trade's direction (CALL for long, PUT for short);
+    the nearest expiry at least 3 days away. -> (tradingsymbol, token, lot) or None"""
+    o = nfo[(nfo.name == sym) & (nfo.segment == "NFO-OPT") & (nfo.instrument_type == ("CE" if side > 0 else "PE"))].copy()
+    if o.empty:
+        return None
+    o["expiry"] = pd.to_datetime(o["expiry"]).dt.date
+    o = o[o.expiry >= today + timedelta(days=3)]
+    if o.empty:
+        return None
+    o = o[o.expiry == o.expiry.min()]
+    r = o.iloc[(o.strike - spot).abs().argsort().iloc[0]]
+    return r.tradingsymbol, int(r.instrument_token), int(r.lot_size)
+
+
+def _futures(k, today, nfo=None):
+    nfo = _nfo(k) if nfo is None else nfo
     fut = nfo[nfo.segment == "NFO-FUT"].copy()
     fut["expiry"] = pd.to_datetime(fut["expiry"]).dt.date
     fut = fut[fut.expiry >= today].sort_values("expiry").drop_duplicates("name")
@@ -139,7 +158,9 @@ def live():
     k = kite()
     t_now = now()
     today = t_now.date()
-    lots, contract = _futures(k, today)
+    from .live import CAPITAL
+    nfo = _nfo(k)
+    lots, contract = _futures(k, today, nfo)
     frames, nifty = _frames(k, today, cutoff=t_now)
     b = signals(frames, nifty, ss.sectors(), live=True)
     b = b[b.day == today] if len(b) else b
@@ -153,19 +174,90 @@ def live():
         risk = abs(r.px_in - r.stop)
         if r.sym not in day:
             tgt = r.px_in + r.side * 3 * risk if r.strat.startswith("S3") else None
-            day[r.sym] = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False)
-            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{fut}</b> x{lot} (1 lot) @ {r.px_in:,.2f}  "
-                 f"[{r.strat}, signal {pd.Timestamp(r.t_in):%H:%M}]\n"
-                 f"Stop {r.stop:,.2f} (risk ₹{risk * lot:,.0f})" + (f" · target {tgt:,.2f}" if tgt else "") +
-                 " · exit by 15:15 at the latest\nPaper trade - futures price may differ slightly from the stock price.")
+            leg = atm_option(nfo, r.sym, r.side, r.px_in, today)
+            opt_line, used = "", sum(x.get("opt_invested", 0) for x in day.values() if x.get("opt_fits") and not x["exited"])
+            free = CAPITAL - used - _used_by_index_trades(pd.Timestamp(t_now))
+            rec = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False,
+                       alerted=str(t_now))
+            if leg:
+                osym, _, olot = leg
+                try:
+                    ltp = k.ltp(["NFO:" + osym])["NFO:" + osym]
+                except Exception:
+                    ltp = None
+                if ltp:
+                    inv = ltp * olot
+                    fits = inv <= free
+                    rec.update(opt=osym, opt_invested=round(inv), opt_fits=fits)
+                    opt_line = (f"\n👉 <b>With your ₹{CAPITAL:,.0f}: BUY {osym}</b> x{olot} @ ~₹{ltp:,.2f} = ₹{inv:,.0f} "
+                                + ("✅ fits" if fits else f"❌ too big (₹{free:,.0f} free) - skip"))
+            day[r.sym] = rec
+            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} signal <b>{r.sym}</b> @ {r.px_in:,.2f}  "
+                 f"[{r.strat}, {pd.Timestamp(r.t_in):%H:%M}]\n"
+                 f"Stop {r.stop:,.2f}" + (f" · target {tgt:,.2f}" if tgt else "") + " · exit by 15:15 at the latest"
+                 + opt_line + f"\n(1 futures lot {fut} x{lot} needs ~₹1-2.5 lakh margin - tracked, not for your fund)")
         a = day[r.sym]
         if not a["exited"] and r.why in ("stop", "target"):
             a["exited"] = True
             rs = r.pct / 100 * r.px_in * lot
-            tell(f"{'✅' if rs > 0 else '🔴'} <b>EXIT {fut}</b> @ {r.px_out:,.2f} ({r.why}) · "
-                 f"paper P&amp;L ₹{rs:+,.0f} ({r.pct:+.2f}% after costs)")
+            tell(f"{'✅' if rs > 0 else '🔴'} <b>EXIT {r.sym}</b> stock @ {r.px_out:,.2f} ({r.why}) - "
+                 + (f"sell {a['opt']} now" if a.get("opt") else "close the trade")
+                 + f" · futures-lot tracking P&amp;L ₹{rs:+,.0f}")
     ALERT_F.write_text(json.dumps(st, indent=1, default=str))
     print(f"{t_now:%H:%M} {len(frames)} stocks, {len(b)} book trade(s) today", flush=True)
+
+
+def _used_by_index_trades(at):
+    """Fund tied up at time 'at' by open index-option paper trades (premium paid; condor: its max loss)."""
+    from .live import load_book
+    used = 0.0
+    for t in load_book():
+        o, c = pd.Timestamp(t.get("opened", t["day"])), pd.Timestamp(t["closed"]) if t.get("closed") else None
+        if o <= at and (c is None or c > at):
+            used += t.get("maxloss", 0) if t["strat"] == "condor" else t.get("entry", 0) * t.get("lot", 0)
+    return used
+
+
+def option_legs(k, nfo, rows, today, alerts):
+    """Trade each stock signal through 1 lot of its ATM option, with the owner's fund (CAPITAL).
+    Entry: first 5-min candle after the alert reached the owner (or after the signal candle closed);
+    exit: that option's candle when the stock trade exited (stop / target / 15:15). Real Kite option candles."""
+    from . import options as O
+    from .live import CAPITAL
+    open_legs = []
+    for r in sorted(rows, key=lambda x: x["t_in"]):
+        a = alerts.get(r["sym"], {})
+        t_alert = pd.Timestamp(a.get("alerted") or (pd.Timestamp(r["t_in"]) + timedelta(minutes=5)))
+        t_exit = pd.Timestamp(r["t_out"])
+        leg = atm_option(nfo, r["sym"], 1 if r["side"] == "LONG" else -1, r["px_in"], today)
+        if not leg:
+            r["opt"] = dict(note="no option listed")
+            continue
+        sym, tok, lot = leg
+        try:
+            c = k.candles(tok, "5minute", today, today)
+        except Exception as e:
+            r["opt"] = dict(sym=sym, note=f"no option candles ({str(e)[:40]})")
+            continue
+        after = c[c.index >= t_alert]
+        if after.empty or after.index[0] >= t_exit:
+            r["opt"] = dict(sym=sym, note="stock trade was over before the alert - not taken")
+            continue
+        entry = float(after["open"].iloc[0])
+        ex_bar = c[c.index <= t_exit]
+        exit_ = float(ex_bar["close"].iloc[-1])
+        invested = entry * lot
+        t_in = after.index[0]
+        open_legs = [x for x in open_legs if x[1] > t_in]
+        free = CAPITAL - sum(x[0] for x in open_legs) - _used_by_index_trades(t_in)
+        fits = invested <= free
+        if fits:
+            open_legs.append((invested, t_exit))
+        pnl = (exit_ - entry) * lot - O.charges(invested, exit_ * lot, 2)
+        r["opt"] = dict(sym=sym, lot=lot, t_entry=str(t_in), entry=round(entry, 2), t_exit=str(t_exit),
+                        exit=round(exit_, 2), invested=round(invested), pnl=round(pnl), fits=bool(fits),
+                        free_fund=round(free), note="" if fits else f"needs ₹{invested:,.0f}, only ₹{free:,.0f} free")
+    return rows
 
 
 def paper(day=None):
@@ -175,7 +267,8 @@ def paper(day=None):
     k = kite()
     replay = day is not None
     today = date.fromisoformat(day) if replay else now().date()
-    lots, contract = _futures(k, today)
+    nfo = _nfo(k)
+    lots, contract = _futures(k, today, nfo)
     frames, nifty = _frames(k, today)
     b = signals(frames, nifty, ss.sectors())
     b = b[b.day == today] if len(b) else b
@@ -184,9 +277,14 @@ def paper(day=None):
         lot = int(lots.get(r.sym, 0))
         rs = r.pct / 100 * r.px_in * lot
         rows.append(dict(day=str(today), strat=r.strat, sym=r.sym, contract=contract.get(r.sym), lot=lot,
-                         side="LONG" if r.side > 0 else "SHORT", t_in=str(r.t_in), px_in=round(r.px_in, 2),
+                         side="LONG" if r.side > 0 else "SHORT", t_in=str(r.t_in), t_out=str(r.t_out), px_in=round(r.px_in, 2),
                          stop=round(r.stop, 2), px_out=round(r.px_out, 2), exit=r.why, pct=round(r.pct, 3),
                          rupees=round(rs)))
+    try:
+        alerts = json.loads(ALERT_F.read_text()).get(str(today), {})
+    except Exception:
+        alerts = {}
+    rows = option_legs(k, nfo, rows, today, alerts)
     if replay:
         print(f"REPLAY {today}: {len(frames)} stocks scanned, {len(rows)} trade(s), Rs {sum(x['rupees'] for x in rows):+,}")
         for x in rows:

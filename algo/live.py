@@ -29,7 +29,7 @@ LOG_F = ROOT / "results" / "paper_log.md"
 OPT_DIR = ROOT / "data" / "options"
 IST = timezone(timedelta(hours=5, minutes=30))
 QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX"}
-CAPITAL = 50_800.0
+CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
 TREND_MOVE = 0.006
 
