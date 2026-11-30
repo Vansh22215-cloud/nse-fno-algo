@@ -7,6 +7,8 @@ def fake_api(store, ups):
             if "offset" in d:
                 ups.clear()
             return {"ok": True, "result": list(ups)}
+        if method in ("getMe", "getWebhookInfo"):
+            return {"ok": True, "result": {"username": "test_bot"}}
         store.append((method, d))
         return {"ok": True}
     return api
@@ -18,7 +20,7 @@ def test_pair_then_login_only_from_owner_chat(tmp_path, monkeypatch):
     monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
     monkeypatch.setattr(tg, "CHAT_F", tmp_path / "chat.enc")
     monkeypatch.setattr(tg, "TOKEN_F", tmp_path / "token.enc")
-    sent, ups = [], [{"update_id": 1, "message": {"text": "/start", "chat": {"id": 42}}}]
+    sent, ups = [], [{"update_id": 1, "message": {"text": "/start", "chat": {"id": 42, "type": "private"}}}]
     monkeypatch.setattr(tg, "api", fake_api(sent, ups))
     tg.pair()
     monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)

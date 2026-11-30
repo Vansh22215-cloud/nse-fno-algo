@@ -85,6 +85,8 @@ def photo(path, caption=""):
 
 def updates():
     r = api("getUpdates", timeout=0, allowed_updates='["message"]') or {}
+    if not r.get("ok"):
+        print("getUpdates failed:", r.get("error_code"), r.get("description"), flush=True)
     return r.get("result", [])
 
 
@@ -98,9 +100,17 @@ def pair():
         send("✅ Already paired with this chat.")
         print("already paired")
         return
-    starts = [u["message"] for u in updates() if u.get("message", {}).get("text", "").startswith("/start")]
+    me = api("getMe") or {}
+    print("bot:", "@" + str(me.get("result", {}).get("username")) if me.get("ok") else f"token refused: {me}", flush=True)
+    wh = (api("getWebhookInfo") or {}).get("result", {})
+    if wh.get("url"):
+        print("webhook was set - removing it so messages can be read", flush=True)
+        api("deleteWebhook")
+    ups = updates()
+    print(len(ups), "pending message(s)", flush=True)
+    starts = [u["message"] for u in ups if u.get("message", {}).get("chat", {}).get("type") == "private"]
     if not starts:
-        raise SystemExit("No /start message found - send /start to the bot first, then run pair again.")
+        raise SystemExit("No message found - open YOUR bot (the name above), send /start, then run pair again.")
     c = str(starts[-1]["chat"]["id"])
     _crypt(c, CHAT_F)
     os.environ["TELEGRAM_CHAT_ID"] = c
