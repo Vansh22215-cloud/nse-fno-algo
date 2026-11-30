@@ -88,18 +88,17 @@ def save_book(b):
     PAPER_F.write_text(json.dumps(b, indent=1, default=str))
 
 
-def tell(text):
-    """Telegram if set up, always the log file."""
+def tell(text, chat=True):
+    """Telegram (paired chat) if set up, always the log file."""
     LOG_F.parent.mkdir(exist_ok=True)
     with LOG_F.open("a") as f:
         f.write(f"\n**{now():%Y-%m-%d %H:%M}** {text}\n")
-    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if tok and chat:
-        try:
-            requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=20,
-                          data={"chat_id": chat, "text": text, "parse_mode": "HTML"})
-        except Exception as e:
-            print("telegram failed:", type(e).__name__)
+    try:
+        from .tg import send
+        if chat:
+            send(text)
+    except Exception as e:
+        print("telegram failed:", type(e).__name__)
     print(text, flush=True)
 
 
@@ -123,7 +122,7 @@ def condor(k=None):
         S, vix = q[QUOTE_SYM[ix]], q[QUOTE_SYM["INDIAVIX"]]
         med = vix_median(k)
         if vix >= med:
-            tell(f"⏸ {ix} expiry today, but VIX {vix:.2f} >= its 60-day median {med:.2f} (not calm) - no condor.")
+            tell(chat=False, text=f"⏸ {ix} expiry today, but VIX {vix:.2f} >= its 60-day median {med:.2f} (not calm) - no condor.")
             continue
         step, lot = O.STEP[ix], O.LOT[ix]
         em = S * vix / 100 * O.IV_X[ix] * math.sqrt(1 / 252)
@@ -131,12 +130,12 @@ def condor(k=None):
         legs = [(kc, "CE", -1), (kp, "PE", -1), (kc + CONDOR_W * step, "CE", 1), (kp - CONDOR_W * step, "PE", 1)]
         syms = [symbol(inst, ix, exp, float(s), t) for s, t, _ in legs]
         if None in syms:
-            tell(f"{ix}: a condor strike is not listed - skipped")
+            tell(chat=False, text=f"{ix}: a condor strike is not listed - skipped")
             continue
         px = k.ltp(syms)
         credit = sum(-side * px[s] for (_, _, side), s in zip(legs, syms))
         if credit < 2:
-            tell(f"{ix}: condor credit only {credit:.1f} pts - skipped")
+            tell(chat=False, text=f"{ix}: condor credit only {credit:.1f} pts - skipped")
             continue
         maxloss = (CONDOR_W * step - credit) * lot
         t = dict(day=str(today), strat="condor", index=ix, lots=1, lot=lot, legs=[
@@ -178,7 +177,7 @@ def trend(k=None, until=time(15, 15)):
         mv = c / o0 - 1
         side = 1 if (mv >= TREND_MOVE and c > vwap) else -1 if (mv <= -TREND_MOVE and c < vwap) else 0
         if not side:
-            tell(f"{ix} 13:30: move {mv * 100:+.2f}% / VWAP {vwap:,.0f} - no afternoon trend.")
+            tell(chat=False, text=f"{ix} 13:30: move {mv * 100:+.2f}% / VWAP {vwap:,.0f} - no afternoon trend.")
             continue
         step, lot = O.STEP[ix], O.LOT[ix]
         typ = "CE" if side > 0 else "PE"
@@ -294,7 +293,7 @@ def close(k=None):
     if day:
         tot = sum(t["pnl"] for t in day)
         allp = sum(t.get("pnl", 0) for t in book if t["status"] == "closed")
-        tell("📊 <b>Paper result today</b>: " + " · ".join(f"{t['index']} {t['strat']} ₹{t['pnl']:+,.0f}" for t in day)
+        tell(chat=False, text="📊 <b>Paper result today</b>: " + " · ".join(f"{t['index']} {t['strat']} ₹{t['pnl']:+,.0f}" for t in day)
              + f" = <b>₹{tot:+,.0f}</b>\nAll paper trades so far: ₹{allp:+,.0f} on ₹{CAPITAL:,.0f} "
                f"({len([t for t in book if t['status'] == 'closed'])} trades)")
 

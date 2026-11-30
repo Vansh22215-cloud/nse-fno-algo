@@ -80,12 +80,12 @@ def mk(strat, sym, d, b, i, side, stop, score, h, l, c, end):
     return out
 
 
-def snapshot_table(frames, sect):
+def snapshot_table(frames, sect, min_bars=60):
     """Per stock-day: moves and volumes at 9:45 / 10:15 + 20-day averages (pass 1)."""
     rows = []
     for sym, df in frames.items():
         for d, b in by_day(df).items():
-            if len(b) < 60:
+            if len(b) < min_bars:
                 continue
             o, c, v = b["open"].to_numpy(), b["close"].to_numpy(), b["volume"].to_numpy(float)
             rows.append(dict(sym=sym, day=d, sector=sect.get(sym, "Other"), open=o[0],
@@ -188,10 +188,10 @@ def s2_trap(sym, d, b, row):
     return out
 
 
-def s3_institutional(sym, d, b, row, nifty30):
+def s3_institutional(sym, d, b, row, nifty30, live=False):
     out = []
     o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    end = day_end(b.index.time)
+    end = len(c) - 1 if live else day_end(b.index.time)
     if end is None:
         return []
     vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
@@ -202,7 +202,7 @@ def s3_institutional(sym, d, b, row, nifty30):
         return out
     side = 1 if row.r30 > 0 else -1
     lim = 0.5 * row.rng30
-    for s in range(6, end - 6):
+    for s in range(6, (end + 1 if live else end) - 6):
         if b.index[s].time() > time(12, 0):
             break
         w_h, w_l = h[s:s + 6].max(), l[s:s + 6].min()
@@ -210,7 +210,7 @@ def s3_institutional(sym, d, b, row, nifty30):
             continue
         if (side > 0 and w_l < vwap[s + 5]) or (side < 0 and w_h > vwap[s + 5]):
             continue
-        for i in range(s + 6, min(s + 18, end)):
+        for i in range(s + 6, min(s + 18, end + 1 if live else end)):
             if (side > 0 and c[i] < w_l) or (side < 0 and c[i] > w_h):
                 break
             if (side > 0 and c[i] > w_h) or (side < 0 and c[i] < w_l):

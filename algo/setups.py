@@ -52,8 +52,10 @@ def scan_index(index):
     return scan_frame(index, load(index), cost_pts, vol=False)
 
 
-def scan_frame(index, df, cost, vol=False):
-    """df: 5-minute candles (+ 'day' column). vol=True adds the volume conditions (stocks)."""
+def scan_frame(index, df, cost, vol=False, live=False):
+    """df: 5-minute candles (+ 'day' column). vol=True adds the volume conditions (stocks).
+    live=True: the LAST day may still be running (fewer bars; trades are open at its last bar)."""
+    last_day = df["day"].iloc[-1] if len(df) else None
     daily = df.groupby("day").agg(high=("high", "max"), low=("low", "min"), close=("close", "last"))
     daily["rng"] = daily["high"] - daily["low"]
     daily["nr7"] = daily["rng"] == daily["rng"].rolling(7).min()
@@ -61,7 +63,8 @@ def scan_frame(index, df, cost, vol=False):
     prev = daily.shift(1)
     out, hist12, hist_w, open30, vbar = [], [], [], [], []
     for d, b in df.groupby("day"):
-        if len(b) < 70 or pd.isna(prev.loc[d, "high"]):
+        today_live = live and d == last_day
+        if len(b) < (13 if today_live else 70) or pd.isna(prev.loc[d, "high"]):
             continue
         v = b["volume"].to_numpy(float)
         if vol:
@@ -72,7 +75,7 @@ def scan_frame(index, df, cost, vol=False):
         o, h, l, c = (b[k].to_numpy(float) for k in ("open", "high", "low", "close"))
         tt = [x.time() for x in b.index]
         vwap = np.cumsum((h + l + c) / 3) / np.arange(1, len(c) + 1)
-        end = day_end(tt)
+        end = len(tt) - 1 if today_live else day_end(tt)
         if end is None or not (c > 0).all():
             continue
         o0, pc = o[0], prev.loc[d, "close"]
@@ -109,7 +112,7 @@ def scan_frame(index, df, cost, vol=False):
             for C in (0.6, 1.0):
                 if chi - clo > C * frng:
                     continue
-                for i in range(12, end):
+                for i in range(12, end + 1 if today_live else end):
                     if tt[i] > time(13, 0):
                         break
                     if (s > 0 and c[i] > chi) or (s < 0 and c[i] < clo):

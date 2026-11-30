@@ -1,0 +1,165 @@
+"""Telegram: the owner's chat for the daily Kite login, instant paper-trade alerts and the end-of-day dashboard.
+
+Setup (once): BotFather -> /newbot -> token into the GitHub secret TELEGRAM_BOT_TOKEN -> send /start to the bot ->
+run the telegram workflow with task 'pair'. The chat id is then kept encrypted (with KITE_API_SECRET) in
+config/tg_chat.enc; only that chat is ever read or written to.
+
+  python -m algo.tg pair       remember the chat that sent /start
+  python -m algo.tg morning    send today's Kite login link, then wait ~8 min for the pasted link
+  python -m algo.tg poll       look once for a pasted login link (exits fast)
+  python -m algo.tg test       send a test message
+After a successful login the encrypted token is written to .kite/token.enc (the workflow caches it for the day)."""
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+CHAT_F = ROOT / "config" / "tg_chat.enc"
+TOKEN_F = ROOT / ".kite" / "token.enc"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _bot():
+    return os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+
+
+def api(method, files=None, **data):
+    tok = _bot()
+    if not tok:
+        return None
+    r = requests.post(f"https://api.telegram.org/bot{tok}/{method}", data=data, files=files, timeout=60)
+    try:
+        return r.json()
+    except Exception:
+        return None
+
+
+def _crypt(text=None, enc_file=None, decrypt=False):
+    pw = os.environ.get("KITE_API_SECRET", "").strip()
+    if not pw:
+        return None
+    args = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "env:KITE_API_SECRET"]
+    if decrypt:
+        r = subprocess.run(args + ["-d", "-in", str(enc_file)], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else None
+    enc_file.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(args + ["-salt", "-out", str(enc_file)], input=text, text=True, check=True)
+    return True
+
+
+def chat_id():
+    c = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if c:
+        return c
+    return _crypt(enc_file=CHAT_F, decrypt=True) if CHAT_F.exists() else None
+
+
+def send(text, html=True):
+    c = chat_id()
+    if not (_bot() and c):
+        return False
+    for chunk in [text[i:i + 3900] for i in range(0, len(text), 3900)] or [""]:
+        d = dict(chat_id=c, text=chunk, disable_web_page_preview="true")
+        if html:
+            d["parse_mode"] = "HTML"
+        r = api("sendMessage", **d)
+        if html and not (r or {}).get("ok"):                      # bad markup -> send plain
+            d.pop("parse_mode")
+            api("sendMessage", **d)
+    return True
+
+
+def photo(path, caption=""):
+    c = chat_id()
+    if not (_bot() and c):
+        return False
+    with open(path, "rb") as f:
+        api("sendPhoto", files={"photo": f}, chat_id=c, caption=caption[:1000], parse_mode="HTML")
+    return True
+
+
+def updates():
+    r = api("getUpdates", timeout=0, allowed_updates='["message"]') or {}
+    return r.get("result", [])
+
+
+def ack(upd):
+    if upd:
+        api("getUpdates", offset=upd[-1]["update_id"] + 1, timeout=0)
+
+
+def pair():
+    if CHAT_F.exists() and chat_id():
+        send("✅ Already paired with this chat.")
+        print("already paired")
+        return
+    starts = [u["message"] for u in updates() if u.get("message", {}).get("text", "").startswith("/start")]
+    if not starts:
+        raise SystemExit("No /start message found - send /start to the bot first, then run pair again.")
+    c = str(starts[-1]["chat"]["id"])
+    _crypt(c, CHAT_F)
+    os.environ["TELEGRAM_CHAT_ID"] = c
+    ack(updates())
+    send("✅ <b>Paired.</b> This chat will get:\n• 8:30 am: the Kite login link (log in, then paste the page "
+         "address here)\n• every paper trade the moment the system takes it, and every exit\n"
+         "• after the close: the day's P&amp;L dashboard\nPaper trading only - no real orders are ever placed.")
+    print("paired")
+
+
+def login_link():
+    key = os.environ["KITE_API_KEY"].strip()
+    return f"https://kite.zerodha.com/connect/login?v=3&api_key={key}"
+
+
+def try_login():
+    """Read pasted messages from the owner's chat; on a Kite redirect link -> log in, store the token."""
+    from .kite import extract_token, login
+    c = chat_id()
+    ups = updates()
+    mine = [u["message"] for u in ups if str(u.get("message", {}).get("chat", {}).get("id")) == c]
+    links = [m.get("text", "") for m in mine if "request_token=" in m.get("text", "")]
+    ack(ups)
+    if not links:
+        return False
+    try:
+        tok = login(extract_token(links[-1]))
+    except Exception as e:
+        send(f"⚠️ Kite login failed: {str(e)[:200]}\nThe link works only once and for a few minutes - "
+             f"open the login link again:\n{login_link()}", html=False)
+        return False
+    TOKEN_F.parent.mkdir(parents=True, exist_ok=True)
+    _crypt(tok, TOKEN_F)
+    send(f"✅ <b>Kite logged in</b> for {datetime.now(IST):%a %d %b}. The paper trader is running - "
+         "you'll get every trade here.")
+    return True
+
+
+def morning():
+    send("🔑 <b>Good morning - Kite login</b>\n1. Tap the link and log in (ID, password, TOTP)\n"
+         "2. The page will say it can't connect - that's fine. Copy that page's address and paste it here.\n\n"
+         + login_link())
+    end = time.time() + 8 * 60
+    while time.time() < end:
+        if try_login():
+            return
+        time.sleep(10)
+
+
+def poll():
+    """One look for a pasted link; at ~9:12 and ~10:00 IST remind the owner if still not logged in."""
+    if try_login():
+        return
+    t = datetime.now(IST).time()
+    if (t.hour == 9 and 8 <= t.minute <= 25) or (t.hour == 9 and t.minute >= 55) or (t.hour == 10 and t.minute <= 15):
+        send("⏰ <b>Not logged in to Kite yet</b> - the paper trader is waiting. Log in and paste the page "
+             "address here:\n" + login_link())
+
+
+if __name__ == "__main__":
+    {"pair": pair, "morning": morning, "poll": poll,
+     "test": lambda: print(send("🔔 Test message from the paper trader."))}[sys.argv[1]]()

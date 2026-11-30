@@ -1,0 +1,87 @@
+# Telegram: daily Kite login from the chat (8:30 IST link, then the owner pastes the page address back), pairing, test.
+# Times are UTC (IST - 5:30). The manual login workflow still works as a fallback.
+name: telegram
+
+on:
+  schedule:
+    - cron: "0 3 * * 1-5"     # 08:30 IST  send the login link + wait 8 min for the pasted address
+    - cron: "15 3 * * 1-5"    # 08:45 IST  look again
+    - cron: "30 3 * * 1-5"    # 09:00 IST
+    - cron: "42 3 * * 1-5"    # 09:12 IST
+    - cron: "0 4 * * 1-5"     # 09:30 IST
+    - cron: "30 4 * * 1-5"    # 10:00 IST
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "pair | morning | poll | test"
+        required: true
+        default: pair
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Pick the task
+        id: t
+        env:
+          INPUT_TASK: ${{ github.event.inputs.task }}
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 3 * * 1-5") T=morning ;;
+            "") T="$INPUT_TASK" ;;
+            *) T=poll ;;
+          esac
+          case "$T" in pair|morning|poll|test) ;; *) echo "unknown task"; exit 1 ;; esac
+          echo "task=$T" >> "$GITHUB_OUTPUT"
+          echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v5
+        id: c
+        with:
+          path: .kite
+          key: kite-token-${{ steps.t.outputs.day }}-none
+          restore-keys: kite-token-${{ steps.t.outputs.day }}-
+      - name: Already logged in today
+        id: skip
+        run: |
+          if [ -n "${{ steps.c.outputs.cache-matched-key }}" ] && { [ "${{ steps.t.outputs.task }}" = poll ] || [ "${{ steps.t.outputs.task }}" = morning ]; }; then
+            echo "Kite already logged in today - nothing to do."; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+          rm -rf .kite
+      - uses: actions/setup-python@v6
+        if: steps.skip.outputs.skip != '1'
+        with:
+          python-version: "3.12"
+      - if: steps.skip.outputs.skip != '1'
+        run: pip install -q requests pandas
+      - name: Run ${{ steps.t.outputs.task }}
+        if: steps.skip.outputs.skip != '1'
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -m algo.tg "${{ steps.t.outputs.task }}"
+          if [ -f .kite/token.enc ]; then echo "LOGGED=1" >> "$GITHUB_ENV"; fi
+      - uses: actions/cache/save@v5
+        if: env.LOGGED == '1'
+        with:
+          path: .kite
+          key: kite-token-${{ steps.t.outputs.day }}-${{ github.run_id }}
+      - name: Save the pairing
+        if: steps.t.outputs.task == 'pair'
+        run: |
+          git config user.name "algo-bot"
+          git config user.email "algo-bot@users.noreply.github.com"
+          git add config/tg_chat.enc 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "telegram: paired"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

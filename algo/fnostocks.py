@@ -47,23 +47,26 @@ def book(gap, s3, n=N_DAY):
     return b.sort_values("t_in").drop_duplicates(["sym", "day"]).groupby("day").head(n).reset_index(drop=True)
 
 
-def signals(frames, nifty, sect):
-    """Run both setups on 5-minute frames {sym: df}; nifty = NIFTY 5-minute (+ 'day')."""
+def signals(frames, nifty, sect, live=False):
+    """Run both setups on 5-minute frames {sym: df}; nifty = NIFTY 5-minute (+ 'day').
+    live=True: the last day is still running (signals up to its last completed candle, trades still open)."""
     if not frames:
         return book(pd.DataFrame(), pd.DataFrame())
     gap = []
     for sym, df in frames.items():
         df = df.copy()
         df["day"] = df.index.date
-        gap += [r for r in scan_frame(sym, df, stock_cost, vol=True) if r["setup"] == "gapgo"]
+        gap += [r for r in scan_frame(sym, df, stock_cost, vol=True, live=live) if r["setup"] == "gapgo"]
     gap = pd.DataFrame(gap)
-    snap = ss.snapshot_table(frames, sect)
+    snap = ss.snapshot_table(frames, sect, min_bars=13 if live else 60)
+    last = max(df.index[-1].date() for df in frames.values())
     n30 = {d: g["close"].iloc[5] / g["open"].iloc[0] - 1 for d, g in nifty.groupby("day") if len(g) > 12}
     s3 = []
     for sym, df in frames.items():
         for d, b in ss.by_day(df).items():
-            if (sym, d) in snap.index and len(b) >= 70 and d in n30:
-                s3 += [r for r in ss.s3_institutional(sym, d, b, snap.loc[(sym, d)], n30[d]) if r["rr"] == 3]
+            lv = live and d == last
+            if (sym, d) in snap.index and len(b) >= (13 if lv else 70) and d in n30:
+                s3 += [r for r in ss.s3_institutional(sym, d, b, snap.loc[(sym, d)], n30[d], live=lv) if r["rr"] == 3]
     return book(gap, pd.DataFrame(s3))
 
 
@@ -98,6 +101,73 @@ def report():
     print("\n".join(L))
 
 
+def _futures(k, today):
+    nfo = pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
+    fut = nfo[nfo.segment == "NFO-FUT"].copy()
+    fut["expiry"] = pd.to_datetime(fut["expiry"]).dt.date
+    fut = fut[fut.expiry >= today].sort_values("expiry").drop_duplicates("name")
+    return dict(zip(fut.name, fut.lot_size)), dict(zip(fut.name, fut.tradingsymbol))
+
+
+def _frames(k, today, cutoff=None):
+    """45 days of 5-minute candles per F&O stock up to today; cutoff = keep only candles complete by then."""
+    def clean(df):
+        df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
+        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
+        df = df[df.index.date <= today]
+        return df[df.index + timedelta(minutes=5) <= cutoff] if cutoff is not None else df
+    frames = {}
+    for sym, tok in universe(k).items():
+        try:
+            df = clean(k.candles(tok, "5minute", today - timedelta(days=45), today))
+        except Exception as e:
+            print(sym, "failed", str(e)[:60], flush=True)
+            continue
+        if len(df) > 300 and df.index[-1].date() == today:
+            frames[sym] = df
+    nifty = clean(k.candles(256265, "5minute", today - timedelta(days=10), today))
+    nifty["day"] = nifty.index.date
+    return frames, nifty
+
+
+ALERT_F = RESULTS / "stock_alerts.json"
+
+
+def live():
+    """Intraday checkpoint: alert NEW entries of the stock futures book (first 3 of the day) and exits of alerted ones."""
+    from .live import kite, now, tell
+    k = kite()
+    t_now = now()
+    today = t_now.date()
+    lots, contract = _futures(k, today)
+    frames, nifty = _frames(k, today, cutoff=t_now)
+    b = signals(frames, nifty, ss.sectors(), live=True)
+    b = b[b.day == today] if len(b) else b
+    try:
+        st = json.loads(ALERT_F.read_text())
+    except Exception:
+        st = {}
+    day = st.setdefault(str(today), {})
+    for r in b.itertuples():
+        lot, fut = int(lots.get(r.sym, 0)), contract.get(r.sym, r.sym)
+        risk = abs(r.px_in - r.stop)
+        if r.sym not in day:
+            tgt = r.px_in + r.side * 3 * risk if r.strat.startswith("S3") else None
+            day[r.sym] = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False)
+            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{fut}</b> x{lot} (1 lot) @ {r.px_in:,.2f}  "
+                 f"[{r.strat}, signal {pd.Timestamp(r.t_in):%H:%M}]\n"
+                 f"Stop {r.stop:,.2f} (risk ₹{risk * lot:,.0f})" + (f" · target {tgt:,.2f}" if tgt else "") +
+                 " · exit by 15:15 at the latest\nPaper trade - futures price may differ slightly from the stock price.")
+        a = day[r.sym]
+        if not a["exited"] and r.why in ("stop", "target"):
+            a["exited"] = True
+            rs = r.pct / 100 * r.px_in * lot
+            tell(f"{'✅' if rs > 0 else '🔴'} <b>EXIT {fut}</b> @ {r.px_out:,.2f} ({r.why}) · "
+                 f"paper P&amp;L ₹{rs:+,.0f} ({r.pct:+.2f}% after costs)")
+    ALERT_F.write_text(json.dumps(st, indent=1, default=str))
+    print(f"{t_now:%H:%M} {len(frames)} stocks, {len(b)} book trade(s) today", flush=True)
+
+
 def paper(day=None):
     """day (YYYY-MM-DD) replays a past day - for checks; the record is only written for real days."""
     from datetime import date
@@ -105,27 +175,8 @@ def paper(day=None):
     k = kite()
     replay = day is not None
     today = date.fromisoformat(day) if replay else now().date()
-    nfo = pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
-    fut = nfo[nfo.segment == "NFO-FUT"].copy()
-    fut["expiry"] = pd.to_datetime(fut["expiry"]).dt.date
-    fut = fut[fut.expiry >= today].sort_values("expiry").drop_duplicates("name")
-    lots = dict(zip(fut.name, fut.lot_size))
-    contract = dict(zip(fut.name, fut.tradingsymbol))
-    frames = {}
-    for sym, tok in universe(k).items():
-        try:
-            df = k.candles(tok, "5minute", today - timedelta(days=45), today)
-        except Exception as e:
-            print(sym, "failed", str(e)[:60], flush=True)
-            continue
-        df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
-        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
-        df = df[df.index.date <= today]
-        if len(df) > 300 and df.index[-1].date() == today:
-            frames[sym] = df
-    nifty = k.candles(256265, "5minute", today - timedelta(days=10), today)
-    nifty = nifty[nifty.index.date <= today]
-    nifty["day"] = nifty.index.date
+    lots, contract = _futures(k, today)
+    frames, nifty = _frames(k, today)
     b = signals(frames, nifty, ss.sectors())
     b = b[b.day == today] if len(b) else b
     rows = []
@@ -151,9 +202,9 @@ def paper(day=None):
     lines = [f"{x['strat']}: {x['side']} {x['contract']} x{x['lot']} in {x['px_in']} @ {x['t_in'][11:16]}, "
              f"stop {x['stop']}, out {x['px_out']} ({x['exit']}) -> Rs {x['rupees']:+,}" for x in rows]
     alltime = sum(x["rupees"] for x in old)
-    tell(f"F&O stock futures (paper) {today}: {len(rows)} trade(s), Rs {tot:+,} today, Rs {alltime:+,} since start "
+    tell(chat=False, text=f"F&O stock futures (paper) {today}: {len(rows)} trade(s), Rs {tot:+,} today, Rs {alltime:+,} since start "
          f"({len(frames)} stocks scanned)\n" + ("\n".join(lines) if lines else "no signal today"))
 
 
 if __name__ == "__main__":
-    {"report": report, "paper": paper}[sys.argv[1]](*sys.argv[2:])
+    {"report": report, "paper": paper, "live": live}[sys.argv[1]](*sys.argv[2:])
