@@ -39,7 +39,7 @@ def run():
                 buy, sell = (pi + O.slip(pi)) * lot, max(0.05, po - O.slip(po)) * lot
                 pnl = sell - buy - O.charges(buy, sell, 2)
                 out.append(dict(day=d, year=d.year, index=ix, variant=r.variant, itm=itm, dte=after,
-                                prem=pi * lot, pnl=pnl, ret=pnl / buy))
+                                prem=pi * lot, pnl=pnl, ret=pnl / buy, t_in=r.t_in, t_out=r.t_out))
     df = pd.DataFrame(out)
     df.to_csv(RESULTS / "option_signals.csv", index=False)
     L = ["# Index-edge signals as option trades (smile-calibrated model)", "",

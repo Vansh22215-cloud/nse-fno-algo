@@ -58,7 +58,7 @@ def run():
                         pnl_pts += f0 - f1
                 pnl = pnl_pts * lot - O.charges(buy * lot, sell * lot, 2 * len(legs))
                 debit = sum((px(S0, K_, T0, v0, a0, d0.year)) * sd for K_, sd in legs) * lot
-                out.append(dict(year=d0.year, min_d=min_d, kind=name, pnl=pnl, debit=debit, why=r.why))
+                out.append(dict(year=d0.year, min_d=min_d, kind=name, pnl=pnl, debit=debit, why=r.why, t_in=r.t_in, t_out=r.t_out))
     o = pd.DataFrame(out)
     L = ["# NIFTY 60-min demand-zone reversal as option trades", "", __doc__.split("\n", 1)[1], "",
          "| Expiry >= days | Structure | Trades | Win % | Avg Rs / lot | Avg cost / lot | Years + | 2023-26 Rs/lot | Worst |",
