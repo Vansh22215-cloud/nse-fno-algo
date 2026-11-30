@@ -90,7 +90,7 @@ def build(today):
           f"Since start: ₹{t.pnl.sum():+,.0f} = fund ₹{CAPITAL + t.pnl.sum():,.0f} ({len(t)} trades, win rate "
           f"{100 * (t.pnl > 0).mean() if len(t) else 0:.0f}%, {int((daily > 0).sum())}/{len(daily)} green days)"]
     if len(daily):
-        eq = daily.sort_index().cumsum()
+        eq = pd.concat([pd.Series([0.0]), daily.sort_index().cumsum().reset_index(drop=True)])
         L.append(f"Best day ₹{daily.max():+,.0f} · worst day ₹{daily.min():+,.0f} · "
                  f"deepest dip ₹{(eq - eq.cummax()).min():+,.0f}")
     if len(t):
