@@ -29,4 +29,6 @@ Live paper plan under these rules (results/portfolio_48k_goal.md, results/exits_
 - **Stock signals** (gap & go, institutional momentum) via 1-lot ATM stock options when they fit the fund, same cap.
 - **Expiry condor switched OFF**: 94% winners but avg win Rs 514 vs avg loss Rs 2,275, worst -Rs 11,837 - the
   opposite of low-risk/high-reward.
+- Filters (30 Nov): demand zone only on nervous days (VIX >= 60-day median); trend only on moves >= 0.9%.
+  Rejected the same day: bearish supply-zone shorts, gap & go as index options (results/research_2026-11-30.md).
 Daily Telegram dashboard reports every day.

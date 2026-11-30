@@ -1,4 +1,4 @@
-"""SMART EXITS under the goal's risk rules (GOAL.md): the same entries as the afternoon-trend and demand-zone option
+"""SMART EXITS under the goal's risk rules (GOAL.md): the same entries as the afternoon-trend, demand-zone and gap & go option
 trades, but the option is re-priced on EVERY 5-minute candle (smile-calibrated model, real index path + VIX), so
 loss caps, profit booking and trailing stops can be tested.
 
@@ -73,6 +73,8 @@ def trades():
     for c_ in ("t_in", "t_out"):
         dm[c_] = pd.to_datetime(dm[c_], format="mixed")
     dm = dm[(dm.variant == "60m-any-2R-rr0-htfnone") & (dm["index"] == "NIFTY")]
+    gg = pd.read_csv(RESULTS / "setups_trades.csv", parse_dates=["t_in", "t_out"])
+    gg = gg[gg.variant == "gapgo:g0.4-c1.0-eod"]
     for ix in ("NIFTY", "BANKNIFTY"):
         df = load(ix)
         days = sorted(df["day"].unique())
@@ -81,6 +83,7 @@ def trades():
         jobs = [("trend", r.t_in, r.t_out, r.side > 0, 0) for r in tr[tr["index"] == ix].itertuples()]
         if ix == "NIFTY":
             jobs += [("demand", r.t_in, r.t_out, True, 5) for r in dm.itertuples()]
+        jobs += [("gapgo", r.t_in, r.t_out, r.side > 0, 0) for r in gg[gg["index"] == ix].itertuples()]
         for strat, t_in, t_out, call, min_d in jobs:
             d = t_in.date()
             if d not in pos:
@@ -90,6 +93,8 @@ def trades():
                 after0 = sum(1 for x in days[pos[d] + 1:pos[d] + 40] if x <= e)
                 if after0 > 1:                                     # live rule: expiry day or the day before
                     continue
+            elif strat == "gapgo":
+                e = O.expiry(ix, d, days)                          # nearest expiry, intraday trade
             else:
                 k = pos[d] + min_d
                 if k >= len(days):

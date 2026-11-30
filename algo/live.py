@@ -31,7 +31,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX"}
 CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
-TREND_MOVE = 0.006
+TREND_MOVE = 0.009                          # filter (30 Nov): >= 0.9% move - better in 8/12 years than 0.6-0.9%
 MAX_LOSS_TRADE = 0.05 * CAPITAL            # GOAL.md: planned loss per trade <= 5% of the fund (Rs 2,400)
 MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's losses reach 10% (Rs 4,800)
 
@@ -284,6 +284,10 @@ def demand(k=None):
     if not sig or any(x["strat"] == "demand" and x.get("bar") == str(h.index[-1]) for x in book):
         return
     if not may_open():
+        return
+    vix_now, vix_med = k.ltp([QUOTE_SYM["INDIAVIX"]])[QUOTE_SYM["INDIAVIX"]], vix_median(k)
+    if vix_now < vix_med:                       # filter (30 Nov): demand zones pay on nervous days (10/12 years better)
+        tell(chat=False, text=f"demand-zone signal skipped: calm day (VIX {vix_now:.2f} < 60-day median {vix_med:.2f})")
         return
     s_ = sig[0]
     inst = k.instruments()
