@@ -35,23 +35,33 @@ def events():
     return pd.DataFrame(ev).sort_values("t_in").reset_index(drop=True)
 
 
-def simulate(ev, fund=FUND):
+def goal_events():
+    """GOAL.md plan: no condor; trend + demand with the Rs 2,400 option loss cap (exits_test 'cap')."""
+    e = pd.read_csv(RESULTS / "exits_trades.csv", parse_dates=["t_in", "t_out"])
+    e = e[e.variant == "cap"]
+    return pd.DataFrame(dict(strat=e.strat, what=e["index"], t_in=e.t_in, t_out=e.t_out, need=e.prem, pnl=e.pnl)) \
+        .sort_values("t_in").reset_index(drop=True)
+
+
+def simulate(ev, fund=FUND, day_limit=None):
     cash, open_, rows = float(fund), [], []
+    day_loss = {}
     for r in ev.itertuples():
         for o in [o for o in open_ if o["t_out"] <= r.t_in]:
             cash += o["pnl"]
+            day_loss[o["t_out"].date()] = day_loss.get(o["t_out"].date(), 0) + o["pnl"]
             open_.remove(o)
         tied = sum(o["need"] for o in open_)
-        took = r.need <= cash - tied
+        took = r.need <= cash - tied and (day_limit is None or day_loss.get(r.t_in.date(), 0) > -day_limit)
         if took:
             open_.append(dict(t_out=r.t_out, need=r.need, pnl=r.pnl))
         rows.append(dict(**r._asdict(), took=took, free=cash - tied))
     return pd.DataFrame(rows)
 
 
-def run():
-    ev = events()
-    s = simulate(ev)
+def run(goal=True):
+    ev = goal_events() if goal else events()
+    s = simulate(ev, day_limit=0.10 * FUND if goal else None)
     tk = s[s.took].copy()
     tk["day"] = tk.t_out.dt.date
     tk["year"] = tk.t_out.dt.year
@@ -59,7 +69,8 @@ def run():
     eq = FUND + daily.cumsum()
     peak = eq.cummax().clip(lower=FUND)
     dd = (eq - peak).min()
-    L = ["# The plan on a Rs 48,000 fund - all index strategies together, money checked on every trade", "",
+    L = ["# The plan on a Rs 48,000 fund - " + ("GOAL.md rules: loss cap Rs 2,400 a trade, daily stop Rs 4,800, no condor"
+                                                 if goal else "all index strategies, 1 lot, money checked"), "",
          __doc__.split("\n\n", 1)[1].split("\n  python")[0], "",
          f"Period {tk.t_in.min():%b %Y} - {tk.t_out.max():%b %Y}. Signals {len(s)}, taken {len(tk)}, "
          f"skipped for lack of free money {int((~s.took).sum())}.", "",
@@ -81,10 +92,12 @@ def run():
     if len(last):
         L += ["", f"Since 2024: {len(last)} trades, {last.pnl.sum():+,.0f} "
                   f"(about Rs {last.pnl.sum() / max(1, last.t_out.dt.year.nunique()):,.0f} a year)."]
-    (RESULTS / "portfolio_48k.md").write_text("\n".join(L) + "\n")
-    tk.to_csv(RESULTS / "portfolio_48k_trades.csv", index=False)
+    name = "portfolio_48k" + ("_goal" if goal else "")
+    (RESULTS / f"{name}.md").write_text("\n".join(L) + "\n")
+    tk.to_csv(RESULTS / f"{name}_trades.csv", index=False)
     print("\n".join(L))
 
 
 if __name__ == "__main__":
-    run()
+    run(goal=False)
+    run(goal=True)

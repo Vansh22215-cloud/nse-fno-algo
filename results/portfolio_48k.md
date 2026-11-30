@@ -1,4 +1,4 @@
-# The plan on a Rs 48,000 fund - all index strategies together, money checked on every trade
+# The plan on a Rs 48,000 fund - all index strategies, 1 lot, money checked
 
   condor   expiry-day iron condor (open, +-1.2 expected move, wings 4 strikes, calm days) - REAL NSE prices
            (bhavcopy). Money needed = estimated hedged margin: max loss + Rs 15,000 (check Zerodha's calculator).

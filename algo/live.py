@@ -32,6 +32,22 @@ QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX":
 CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
 TREND_MOVE = 0.006
+MAX_LOSS_TRADE = 0.05 * CAPITAL            # GOAL.md: planned loss per trade <= 5% of the fund (Rs 2,400)
+MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's losses reach 10% (Rs 4,800)
+
+
+def day_pnl(day=None):
+    day = str(day or now().date())
+    return sum(t.get("pnl", 0) for t in load_book() if t.get("status") == "closed" and str(t.get("closed", ""))[:10] == day)
+
+
+def may_open():
+    """Daily loss limit (GOAL.md rule 3)."""
+    p = day_pnl()
+    if p <= -MAX_LOSS_DAY:
+        tell(f"🛑 Daily loss limit reached (₹{p:+,.0f} ≤ -₹{MAX_LOSS_DAY:,.0f}) - no new trades today.")
+        return False
+    return True
 
 
 def now():
@@ -109,7 +125,13 @@ def vix_median(k):
     return float(v["close"].tail(60).median())
 
 
+CONDOR_ON = False      # GOAL.md: avg win Rs 514 vs avg loss Rs 2,275, worst -Rs 11,837 -> fails low-risk/high-reward
+
+
 def condor(k=None):
+    if not CONDOR_ON:
+        print("condor switched off - it fails the goal's risk/reward rules (GOAL.md)")
+        return
     k = k or kite()
     today = now().date()
     inst = k.instruments()
@@ -157,6 +179,8 @@ def today_bars(k, ix):
 
 
 def trend(k=None, until=time(15, 15)):
+    if not may_open():
+        return
     k = k or kite()
     today = now().date()
     inst = k.instruments()
@@ -194,13 +218,17 @@ def trend(k=None, until=time(15, 15)):
         active[ix] = t
         tell(f"🚀 <b>{ix} afternoon trend {'UP' if side > 0 else 'DOWN'}</b> ({mv * 100:+.2f}% from open, "
              f"{'above' if side > 0 else 'below'} VWAP)\nBUY {sym[4:]} @ ₹{px[sym]:.1f} (₹{px[sym] * lot:,.0f}/lot)\n"
-             f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, else at 15:15.")
+             f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, or if the option falls to "
+             f"₹{px[sym] - MAX_LOSS_TRADE / lot:.1f} (loss cap ₹{MAX_LOSS_TRADE:,.0f}), else at 15:15.")
     while active and now().time() < until:
         _time.sleep(30)
-        q = k.ltp([QUOTE_SYM[ix] for ix in active])
+        q = k.ltp([QUOTE_SYM[ix] for ix in active] + [t["sym"] for t in active.values()])
         for ix in list(active):
             t, lvl = active[ix], q[QUOTE_SYM[ix]]
-            if (t["side"] > 0 and lvl < t["index_stop"]) or (t["side"] < 0 and lvl > t["index_stop"]):
+            if (q.get(t["sym"], 1e9) - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE:
+                exit_trend(k, t, f"loss cap ₹{MAX_LOSS_TRADE:,.0f}")
+                active.pop(ix)
+            elif (t["side"] > 0 and lvl < t["index_stop"]) or (t["side"] < 0 and lvl > t["index_stop"]):
                 exit_trend(k, t, f"stop: {ix} {lvl:,.0f}")
                 active.pop(ix)
     for t in active.values():
@@ -238,7 +266,9 @@ def demand(k=None):
     lvl = k.ltp([QUOTE_SYM["NIFTY"]])[QUOTE_SYM["NIFTY"]]
     for t in [x for x in book if x["strat"] == "demand" and x["status"] == "open"]:
         bars_held = int((h.index > pd.Timestamp(t["bar"])).sum())
-        why = "stop" if lvl <= t["index_stop"] else "target" if lvl >= t["index_target"] else \
+        cur = k.ltp([t["sym"]])[t["sym"]]
+        why = f"loss cap ₹{MAX_LOSS_TRADE:,.0f}" if (cur - t["entry"]) * t["lot"] <= -MAX_LOSS_TRADE else \
+            "stop" if lvl <= t["index_stop"] else "target" if lvl >= t["index_target"] else \
             "35 hours" if bars_held >= DEMAND_MAX_BARS else None
         if why:
             px = k.ltp([t["sym"]])[t["sym"]]
@@ -252,6 +282,8 @@ def demand(k=None):
     sig = [x for x in scan("NIFTY", "60minute", df=h.copy(), up=np.ones(len(h), bool))
            if x["variant"] == DEMAND_VARIANT and x["t_in"] == h.index[-1]]
     if not sig or any(x["strat"] == "demand" and x.get("bar") == str(h.index[-1]) for x in book):
+        return
+    if not may_open():
         return
     s_ = sig[0]
     inst = k.instruments()
@@ -270,7 +302,8 @@ def demand(k=None):
     save_book(book)
     tell(f"🟩 <b>NIFTY demand-zone reversal (60-min)</b>: dropped into demand, reversed, retested, broke higher\n"
          f"BUY {sym[4:]} @ ₹{px:.1f} (₹{px * lot:,.0f}/lot)\nExit if NIFTY &lt; {s_['stop']:,.0f} (below the zone) "
-         f"or &gt; {s_['target']:,.0f} (target 2R), else after ~5 trading days. Multi-day trade.")
+         f"or &gt; {s_['target']:,.0f} (target 2R), or if the option falls to ₹{px - MAX_LOSS_TRADE / lot:.1f} "
+         f"(loss cap ₹{MAX_LOSS_TRADE:,.0f}), else after ~5 trading days. Multi-day trade.")
 
 
 # ----------------------------------------------------------------------------- close + summary

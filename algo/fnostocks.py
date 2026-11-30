@@ -186,11 +186,13 @@ def live():
                 except Exception:
                     ltp = None
                 if ltp:
+                    from .live import MAX_LOSS_TRADE, day_pnl, MAX_LOSS_DAY
                     inv = ltp * olot
-                    fits = inv <= free
+                    fits = inv <= free and day_pnl() > -MAX_LOSS_DAY
                     rec.update(opt=osym, opt_invested=round(inv), opt_fits=fits)
                     opt_line = (f"\n👉 <b>With your ₹{CAPITAL:,.0f}: BUY {osym}</b> x{olot} @ ~₹{ltp:,.2f} = ₹{inv:,.0f} "
-                                + ("✅ fits" if fits else f"❌ too big (₹{free:,.0f} free) - skip"))
+                                + (f"✅ fits · loss cap: exit if it falls to ₹{max(0.05, ltp - MAX_LOSS_TRADE / olot):,.2f}"
+                                   if fits else f"❌ skip (too big: ₹{free:,.0f} free, or daily loss limit hit)"))
             day[r.sym] = rec
             tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} signal <b>{r.sym}</b> @ {r.px_in:,.2f}  "
                  f"[{r.strat}, {pd.Timestamp(r.t_in):%H:%M}]\n"
@@ -244,8 +246,16 @@ def option_legs(k, nfo, rows, today, alerts):
             r["opt"] = dict(sym=sym, note="stock trade was over before the alert - not taken")
             continue
         entry = float(after["open"].iloc[0])
-        ex_bar = c[c.index <= t_exit]
-        exit_ = float(ex_bar["close"].iloc[-1])
+        from .live import MAX_LOSS_TRADE
+        cap_px = entry - MAX_LOSS_TRADE / lot                         # GOAL.md loss cap on the option
+        held = c[(c.index > after.index[0]) & (c.index <= t_exit)]
+        hit = held[held["low"] <= cap_px]
+        if len(hit):
+            b0 = hit.iloc[0]
+            exit_, t_exit = (cap_px if b0["open"] >= cap_px else float(b0["open"])), hit.index[0]
+            r["opt_cap_hit"] = True
+        else:
+            exit_ = float(c[c.index <= t_exit]["close"].iloc[-1])
         invested = entry * lot
         t_in = after.index[0]
         open_legs = [x for x in open_legs if x[1] > t_in]

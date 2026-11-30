@@ -4,7 +4,6 @@ name: live
 
 on:
   schedule:
-    - cron: "47 3 * * 1-5"    # 09:17 IST  expiry condor
     - cron: "6 8 * * 1-5"     # 13:36 IST  afternoon trend (expiry day / day before)
     - cron: "5 10 * * 1-5"    # 15:35 IST  close paper trades + save real option candles
     - cron: "50 4-8 * * 1-5"  # 10:20 .. 14:20 IST hourly: demand-zone reversal + stock futures alerts
