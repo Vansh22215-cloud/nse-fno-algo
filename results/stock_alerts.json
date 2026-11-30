@@ -1,0 +1,28 @@
+{
+ "2026-11-30": {
+  "BDL": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1106.0,
+   "stop": 1096.05,
+   "t_in": "2026-11-30 10:15:00",
+   "exited": false
+  },
+  "BOSCHLTD": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 51140.0,
+   "stop": 50525.0,
+   "t_in": "2026-11-30 10:15:00",
+   "exited": false
+  },
+  "GMRAIRPORT": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 99.8,
+   "stop": 99.11,
+   "t_in": "2026-11-30 10:25:00",
+   "exited": false
+  }
+ }
+}
