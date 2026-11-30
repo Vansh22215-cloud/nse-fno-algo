@@ -1,0 +1,47 @@
+[
+ {
+  "day": "2026-11-30",
+  "strat": "gap & go",
+  "sym": "BDL",
+  "contract": "BDL26DECFUT",
+  "lot": 425,
+  "side": "LONG",
+  "t_in": "2026-11-30 10:15:00",
+  "px_in": 1106.0,
+  "stop": 1096.05,
+  "px_out": 1121.1,
+  "exit": "15:15",
+  "pct": 1.285,
+  "rupees": 6041
+ },
+ {
+  "day": "2026-11-30",
+  "strat": "gap & go",
+  "sym": "BOSCHLTD",
+  "contract": "BOSCHLTD26DECFUT",
+  "lot": 25,
+  "side": "LONG",
+  "t_in": "2026-11-30 10:15:00",
+  "px_in": 51140.0,
+  "stop": 50525.0,
+  "px_out": 52450.0,
+  "exit": "15:15",
+  "pct": 2.482,
+  "rupees": 31727
+ },
+ {
+  "day": "2026-11-30",
+  "strat": "gap & go",
+  "sym": "GMRAIRPORT",
+  "contract": "GMRAIRPORT26DECFUT",
+  "lot": 6975,
+  "side": "LONG",
+  "t_in": "2026-11-30 10:25:00",
+  "px_in": 99.8,
+  "stop": 99.11,
+  "px_out": 100.26,
+  "exit": "15:15",
+  "pct": 0.381,
+  "rupees": 2652
+ }
+]
