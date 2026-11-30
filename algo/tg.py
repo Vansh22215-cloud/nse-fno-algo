@@ -106,9 +106,12 @@ def pair():
     if wh.get("url"):
         print("webhook was set - removing it so messages can be read", flush=True)
         api("deleteWebhook")
-    ups = updates()
-    print(len(ups), "pending message(s)", flush=True)
-    starts = [u["message"] for u in ups if u.get("message", {}).get("chat", {}).get("type") == "private"]
+    starts, end = [], time.time() + 5 * 60                       # wait up to 5 min for the owner's message
+    while not starts and time.time() < end:
+        ups = updates()
+        starts = [u["message"] for u in ups if u.get("message", {}).get("chat", {}).get("type") == "private"]
+        if not starts:
+            time.sleep(5)
     if not starts:
         raise SystemExit("No message found - open YOUR bot (the name above), send /start, then run pair again.")
     c = str(starts[-1]["chat"]["id"])
