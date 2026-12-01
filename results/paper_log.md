@@ -38,3 +38,8 @@ Stop 1,230.00 · exit by 15:15 at the latest
 (1 futures lot ADANIGREEN26DECFUT x600 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
 
 **2026-12-01 13:30** NIFTY 13:30: move -0.46% / VWAP 25,938 - no afternoon trend.
+
+**2026-12-01 15:39** F&O stock futures (paper) 2026-12-01: 3 trade(s), Rs -22,893 today, Rs +17,527 since start (218 stocks scanned)
+gap & go: LONG ICICILIFE26DECFUT x925 in 493.35 @ 10:20, stop 488.6, out 488.6 (stop) -> Rs -4,759
+gap & go: SHORT ADANIENT26DECFUT x309 in 2608.5 @ 10:35, stop 2637.6, out 2637.6 (stop) -> Rs -9,637
+gap & go: SHORT ADANIGREEN26DECFUT x600 in 1202.4 @ 10:45, stop 1230.0, out 1215.6 (15:15) -> Rs -8,497
