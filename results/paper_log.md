@@ -36,3 +36,5 @@ Stop 2,637.60 · exit by 15:15 at the latest
 Stop 1,230.00 · exit by 15:15 at the latest
 👉 <b>With your ₹48,000: BUY ADANIGREEN26DEC1200PE</b> x600 @ ~₹40.90 = ₹24,540 ✅ fits · loss cap: exit if it falls to ₹36.90
 (1 futures lot ADANIGREEN26DECFUT x600 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-01 13:30** NIFTY 13:30: move -0.46% / VWAP 25,938 - no afternoon trend.
