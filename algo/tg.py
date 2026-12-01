@@ -153,19 +153,25 @@ def try_login():
 
 
 def morning():
-    send("🔑 <b>Good morning - Kite login</b>\n1. Tap the link and log in (ID, password, TOTP)\n"
-         "2. The page will say it can't connect - that's fine. Copy that page's address and paste it here.\n\n"
-         + login_link())
-    end = time.time() + 8 * 60
+    send("🔑 <b>Kite login - 2 steps</b>\n① Tap the link below and log in\n"
+         "② The page shows an error - just copy its address (tap the address bar → copy) and paste it here\n"
+         "I reply within seconds.\n\n" + login_link())
+    listen(minutes=int(os.environ.get("LISTEN_MIN", "25")))
+
+
+def listen(minutes=25):
+    """Read the chat every 3 seconds (Telegram long-poll) until the pasted login arrives or time runs out."""
+    end = time.time() + minutes * 60
     while time.time() < end:
         if try_login():
-            return
-        time.sleep(10)
+            return True
+        time.sleep(3)
+    return False
 
 
 def poll():
-    """One look for a pasted link; at ~9:12 and ~10:00 IST remind the owner if still not logged in."""
-    if try_login():
+    """Look for a pasted link (listening a few minutes); at ~9:12 and ~10:00 IST remind the owner if still not logged in."""
+    if listen(minutes=int(os.environ.get("LISTEN_MIN", "4"))):
         return
     t = datetime.now(IST).time()
     if (t.hour == 9 and 8 <= t.minute <= 25) or (t.hour == 9 and t.minute >= 55) or (t.hour == 10 and t.minute <= 15):
