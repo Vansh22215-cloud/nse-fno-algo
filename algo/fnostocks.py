@@ -172,6 +172,11 @@ def live():
     for r in b.itertuples():
         lot, fut = int(lots.get(r.sym, 0)), contract.get(r.sym, r.sym)
         risk = abs(r.px_in - r.stop)
+        if r.sym not in day and r.why in ("stop", "target"):
+            day[r.sym] = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in),
+                              exited=True, alerted=str(t_now), missed=True)
+            tell(chat=False, text=f"missed (already over before this scan): {r.sym} {r.strat} {pd.Timestamp(r.t_in):%H:%M} -> {r.why}")
+            continue
         if r.sym not in day:
             tgt = r.px_in + r.side * 3 * risk if r.strat.startswith("S3") else None
             leg = atm_option(nfo, r.sym, r.side, r.px_in, today)
