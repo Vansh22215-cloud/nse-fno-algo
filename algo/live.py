@@ -208,6 +208,8 @@ def today_bars(k, ix):
 def trend(k=None, until=time(15, 15)):
     if not may_open():
         return
+    while now().time() < time(13, 30):          # the rule is defined at 13:30 - wait if started early
+        _time.sleep(20)
     k = k or kite()
     today = now().date()
     inst = k.instruments()
