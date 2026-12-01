@@ -27,5 +27,43 @@
    "exited": false,
    "alerted": "2026-11-30 13:01:00"
   }
+ },
+ "2026-12-01": {
+  "ICICILIFE": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 493.35,
+   "stop": 488.6,
+   "t_in": "2026-12-01 10:20:00",
+   "exited": true,
+   "alerted": "2026-12-01 13:14:14.089616",
+   "opt": "ICICILIFE26DEC495CE",
+   "opt_invested": 14152,
+   "opt_fits": true
+  },
+  "ADANIENT": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 2608.5,
+   "stop": 2637.6,
+   "t_in": "2026-12-01 10:35:00",
+   "exited": true,
+   "alerted": "2026-12-01 13:14:14.089616",
+   "opt": "ADANIENT26DEC2600PE",
+   "opt_invested": 22542,
+   "opt_fits": true
+  },
+  "ADANIGREEN": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 1202.4,
+   "stop": 1230.0,
+   "t_in": "2026-12-01 10:45:00",
+   "exited": false,
+   "alerted": "2026-12-01 13:14:14.089616",
+   "opt": "ADANIGREEN26DEC1200PE",
+   "opt_invested": 24540,
+   "opt_fits": true
+  }
  }
 }

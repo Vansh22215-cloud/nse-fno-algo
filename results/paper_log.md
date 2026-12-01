@@ -17,3 +17,22 @@ gap & go: LONG GMRAIRPORT26DECFUT x6975 in 99.8 @ 10:25, stop 99.11, out 100.26 
 gap & go: LONG BDL26DECFUT x425 in 1106.0 @ 10:15, stop 1096.05, out 1121.1 (15:15) -> Rs +6,041
 gap & go: LONG BOSCHLTD26DECFUT x25 in 51140.0 @ 10:15, stop 50525.0, out 52450.0 (15:15) -> Rs +31,727
 gap & go: LONG GMRAIRPORT26DECFUT x6975 in 99.8 @ 10:25, stop 99.11, out 100.26 (15:15) -> Rs +2,652
+
+**2026-12-01 13:15** 🟢 BUY signal <b>ICICILIFE</b> @ 493.35  [gap & go, 10:20]
+Stop 488.60 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY ICICILIFE26DEC495CE</b> x925 @ ~₹15.30 = ₹14,152 ✅ fits · loss cap: exit if it falls to ₹12.71
+(1 futures lot ICICILIFE26DECFUT x925 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-01 13:15** 🔴 <b>EXIT ICICILIFE</b> stock @ 488.60 (stop) - sell ICICILIFE26DEC495CE now · futures-lot tracking P&amp;L ₹-4,759
+
+**2026-12-01 13:15** 🔻 SELL signal <b>ADANIENT</b> @ 2,608.50  [gap & go, 10:35]
+Stop 2,637.60 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY ADANIENT26DEC2600PE</b> x309 @ ~₹72.95 = ₹22,542 ✅ fits · loss cap: exit if it falls to ₹65.18
+(1 futures lot ADANIENT26DECFUT x309 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-01 13:15** 🔴 <b>EXIT ADANIENT</b> stock @ 2,637.60 (stop) - sell ADANIENT26DEC2600PE now · futures-lot tracking P&amp;L ₹-9,637
+
+**2026-12-01 13:15** 🔻 SELL signal <b>ADANIGREEN</b> @ 1,202.40  [gap & go, 10:45]
+Stop 1,230.00 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY ADANIGREEN26DEC1200PE</b> x600 @ ~₹40.90 = ₹24,540 ✅ fits · loss cap: exit if it falls to ₹36.90
+(1 futures lot ADANIGREEN26DECFUT x600 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
