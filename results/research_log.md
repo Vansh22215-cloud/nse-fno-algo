@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2 Dec 2026 (night) - demand zone beyond NIFTY
+- BANKNIFTY demand zone (60m): t +1.4 all, +1.2 on nervous days, walk-forward never on -> rejected.
+- F&O STOCKS demand zone (same pre-registered rules, 218 stocks, 59,319 trades): looked great (+0.345%/trade on
+  nervous days, t 15) BUT a random-entry baseline on the same stocks over the same holding (~19 hourly candles)
+  earns about the same (~+0.25% all, ~+0.33% nervous): the 'edge' is the long-only drift of today's F&O list
+  (survivorship), not the setup -> rejected.
+- SAME CHECK ON THE LIVE NIFTY DEMAND TRADE: signal +0.283% vs random +0.109% (all), +0.485% vs +0.172% (nervous days)
+  -> ~2.6-2.8x the drift: a real edge, kept.
+
 ## 2 Dec 2026 (evening) - 60-min opening-range breakout as index OPTIONS
 - TESTED: orb:60 (index edge earlier) priced as 1-ITM options on every 5-min candle, nearest expiry, with/without the
   Rs 2,400 cap and a VIX filter, NIFTY + BANKNIFTY 2015-2026 (4,837 trades).
