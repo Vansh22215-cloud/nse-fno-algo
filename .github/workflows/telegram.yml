@@ -3,13 +3,6 @@
 name: telegram
 
 on:
-  schedule:
-    - cron: "0 3 * * 1-5"     # 08:30 IST  send the login link + wait 8 min for the pasted address
-    - cron: "15 3 * * 1-5"    # 08:45 IST  look again
-    - cron: "30 3 * * 1-5"    # 09:00 IST
-    - cron: "42 3 * * 1-5"    # 09:12 IST
-    - cron: "0 4 * * 1-5"     # 09:30 IST
-    - cron: "30 4 * * 1-5"    # 10:00 IST
   workflow_dispatch:
     inputs:
       task:

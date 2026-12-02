@@ -3,13 +3,6 @@
 name: live
 
 on:
-  schedule:
-    - cron: "6 8 * * 1-5"     # 13:36 IST  afternoon trend (expiry day / day before)
-    - cron: "5 10 * * 1-5"    # 15:35 IST  close paper trades + save real option candles
-    - cron: "50 4-8 * * 1-5"  # 10:20 .. 14:20 IST hourly: demand-zone reversal + stock futures alerts
-    - cron: "50 9 * * 1-5"    # 15:20 IST: demand-zone reversal only
-    - cron: "5 5 * * 1-5"     # 10:35 IST: stock futures alerts
-    - cron: "20 6 * * 1-5"    # 11:50 IST: stock futures alerts
   workflow_dispatch:
     inputs:
       task:
