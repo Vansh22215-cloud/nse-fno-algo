@@ -63,3 +63,8 @@ Stop 1,754.50 · exit by 15:15 at the latest
 gap & go: SHORT BPCL26DECFUT x1975 in 293.25 @ 10:45, stop 296.15, out 290.8 (15:15) -> Rs +4,375
 S3 institutional: SHORT BIOCON26DECFUT x2500 in 366.6 @ 10:45, stop 369.5, out 364.05 (15:15) -> Rs +5,642
 gap & go: SHORT PAYTM26DECFUT x725 in 1730.0 @ 10:55, stop 1754.5, out 1733.6 (15:15) -> Rs -3,613
+
+**2026-12-02 15:44** F&O stock futures (paper) 2026-12-02: 3 trade(s), Rs +6,404 today, Rs +23,931 since start (218 stocks scanned)
+gap & go: SHORT BPCL26DECFUT x1975 in 293.25 @ 10:45, stop 296.15, out 290.8 (15:15) -> Rs +4,375
+S3 institutional: SHORT BIOCON26DECFUT x2500 in 366.6 @ 10:45, stop 369.5, out 364.05 (15:15) -> Rs +5,642
+gap & go: SHORT PAYTM26DECFUT x725 in 1730.0 @ 10:55, stop 1754.5, out 1733.6 (15:15) -> Rs -3,613
