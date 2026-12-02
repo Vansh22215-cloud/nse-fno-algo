@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2 Dec 2026
+- Paper day +Rs 5,279 (BIOCON 365 PE +2,403, BPCL 295 PE +2,876; both from the 10:50 scan, held to 15:10).
+  PAYTM skipped (1 lot = Rs 48,212 > free fund) - its option would have lost Rs 2,533 at the loss cap.
+  Fund Rs 53,005 since start (5 trades, 4 won). No rule breaches.
+- CHANGE: real stock-option candles (ATM +-3 strikes, CE+PE) are now saved for every signalled stock after the close
+  (data/options/stocks/) - the stock strategies were tested on futures; this builds the data to test strike
+  choice and option exits on REAL stock-option prices instead of guessing.
+
 ## 1 Dec 2026 - scan timing (stock gap & go)
 - TESTED (results/lag_test.md, 8,534 trades 2015-26): entering at the next live scan instead of the signal candle.
   7 scans a day: +0.119%/trade (252 trades missed); every 15 min: +0.152% (79 missed); every 5 min: +0.174%.

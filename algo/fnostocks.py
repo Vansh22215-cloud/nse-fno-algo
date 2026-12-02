@@ -16,6 +16,8 @@ import os
 import sys
 from datetime import timedelta
 
+from pathlib import Path
+
 import pandas as pd
 import requests
 
@@ -277,6 +279,34 @@ def option_legs(k, nfo, rows, today, alerts):
     return rows
 
 
+def capture_stock_options(k, nfo, rows, today, width=3):
+    """Save today's 5-min candles of each signalled stock's options (ATM +- width strikes, CE and PE, nearest
+    expiry >= 3 days) -> data/options/stocks/<day>_<SYM>.parquet. Builds the real-price history needed to test
+    strike choice / option exits for the stock strategies."""
+    out_dir = Path(__file__).resolve().parent.parent / "data" / "options" / "stocks"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for r in rows:
+        o = nfo[(nfo.name == r["sym"]) & (nfo.segment == "NFO-OPT")].copy()
+        if o.empty:
+            continue
+        o["expiry"] = pd.to_datetime(o["expiry"]).dt.date
+        o = o[o.expiry >= today + timedelta(days=3)]
+        if o.empty:
+            continue
+        o = o[o.expiry == o.expiry.min()]
+        strikes = sorted(o.strike.unique(), key=lambda x: abs(x - r["px_in"]))[: 2 * width + 1]
+        frames = []
+        for x in o[o.strike.isin(strikes)].itertuples():
+            try:
+                c = k.candles(int(x.instrument_token), "5minute", today, today)
+            except Exception:
+                continue
+            if len(c):
+                frames.append(c.assign(sym=x.tradingsymbol, strike=x.strike, type=x.instrument_type, expiry=x.expiry))
+        if frames:
+            pd.concat(frames).to_parquet(out_dir / f"{today}_{r['sym']}.parquet")
+
+
 def paper(day=None):
     """day (YYYY-MM-DD) replays a past day - for checks; the record is only written for real days."""
     from datetime import date
@@ -302,6 +332,10 @@ def paper(day=None):
     except Exception:
         alerts = {}
     rows = option_legs(k, nfo, rows, today, alerts)
+    try:
+        capture_stock_options(k, nfo, rows, today)
+    except Exception as e:
+        print("stock option capture failed:", str(e)[:80])
     if replay:
         print(f"REPLAY {today}: {len(frames)} stocks scanned, {len(rows)} trade(s), Rs {sum(x['rupees'] for x in rows):+,}")
         for x in rows:
