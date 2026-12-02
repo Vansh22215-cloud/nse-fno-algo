@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2 Dec 2026 (evening) - 60-min opening-range breakout as index OPTIONS
+- TESTED: orb:60 (index edge earlier) priced as 1-ITM options on every 5-min candle, nearest expiry, with/without the
+  Rs 2,400 cap and a VIX filter, NIFTY + BANKNIFTY 2015-2026 (4,837 trades).
+- RESULT: loses as options - NIFTY -Rs 100/trade (t -1.5, 3/12 years), BANKNIFTY -Rs 98 (t -1.2); best slice
+  (nervous days) only breaks even. The small index edge is eaten by option time decay + costs.
+- DECISION: rejected. (Lesson: index breakouts held for hours need a bigger move than ORB delivers to pay for an option.)
+
 ## 2 Dec 2026
 - Paper day +Rs 5,279 (BIOCON 365 PE +2,403, BPCL 295 PE +2,876; both from the 10:50 scan, held to 15:10).
   PAYTM skipped (1 lot = Rs 48,212 > free fund) - its option would have lost Rs 2,533 at the loss cap.

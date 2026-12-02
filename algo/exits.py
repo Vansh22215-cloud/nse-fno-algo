@@ -69,6 +69,7 @@ def simulate(variant, lot, entry_px, close, worst, best):
 def trades(strats=("trend", "demand", "gapgo")):
     rows = []
     tr = pd.read_csv(RESULTS / "directional_trades.csv", parse_dates=["t_in", "t_out"])
+    tr_all = tr
     tr = tr[tr.variant == "pmtrend:0.6"]
     dm = pd.read_csv(RESULTS / "demand_trades.csv")
     for c_ in ("t_in", "t_out"):
@@ -85,6 +86,8 @@ def trades(strats=("trend", "demand", "gapgo")):
         if ix == "NIFTY":
             jobs += [("demand", r.t_in, r.t_out, True, 5) for r in dm.itertuples()]
         jobs += [("gapgo", r.t_in, r.t_out, r.side > 0, 0) for r in gg[gg["index"] == ix].itertuples()]
+        orb = tr_all[(tr_all.variant == "orb:60") & (tr_all["index"] == ix)]
+        jobs += [("orb", r.t_in, r.t_out, r.side > 0, 0) for r in orb.itertuples()]
         for strat, t_in, t_out, call, min_d in [j for j in jobs if j[0] in strats]:
             d = t_in.date()
             if d not in pos:
@@ -94,7 +97,7 @@ def trades(strats=("trend", "demand", "gapgo")):
                 after0 = sum(1 for x in days[pos[d] + 1:pos[d] + 40] if x <= e)
                 if after0 > 1:                                     # live rule: expiry day or the day before
                     continue
-            elif strat == "gapgo":
+            elif strat in ("gapgo", "orb"):
                 e = O.expiry(ix, d, days)                          # nearest expiry, intraday trade
             else:
                 k = pos[d] + min_d
