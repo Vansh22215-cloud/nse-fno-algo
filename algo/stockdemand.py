@@ -28,12 +28,19 @@ def tstat(x):
 
 def run():
     nerv = day_features(load("NIFTY"))["nervous"]
-    rows = []
+    rows, base = [], []
     for f in sorted(SDIR.glob("*_5minute.parquet")):
         sym = f.name.split("_")[0]
         h = hourly(pd.read_parquet(f))
         if len(h) < 500:
             continue
+        # baseline: buy at ANY hourly close, hold the same typical time (~12 hourly candles), same costs
+        c = h["close"]
+        fwd = (c.shift(-12) / c - 1) * 100 - 0.08
+        b = pd.DataFrame({"pct": fwd, "day": [x.date() for x in h.index]}).dropna()
+        b["nervous"] = b["day"].map(lambda d: bool(nerv.get(d, False)))
+        b["year"] = [d.year for d in b["day"]]
+        base.append(b.iloc[::6])                                  # thin it (overlapping windows)
         for t in scan(sym, "60minute", df=h, up=np.ones(len(h), bool)):
             if t["variant"] != VARIANT:
                 continue
@@ -43,6 +50,8 @@ def run():
                              risk_pct=(t["px_in"] - t["stop"]) / t["px_in"] * 100, why=t["why"],
                              nervous=bool(nerv.get(d, False))))
     t = pd.DataFrame(rows)
+    B = pd.concat(base)
+    hold = (pd.to_datetime(t.t_out) - pd.to_datetime(t.t_in)).dt.total_seconds() / 3600
     t.to_parquet(RESULTS / "stock_demand_trades.parquet")
     L = ["# NIFTY demand-zone rules on all F&O stocks (60-min, 2015 - Nov 2026, costs 0.08%)", "",
          __doc__.split("\n\n", 1)[0], "",
@@ -52,6 +61,12 @@ def run():
         L.append(f"| {lab} | {len(g)} | {g.sym.nunique()} | {100 * (g.pct > 0).mean():.0f} | {g.pct.mean():+.3f} | "
                  f"{tstat(g.pct):+.1f} | {(yp > 0).sum()}/{len(yp)} | {g[g.year >= 2023].pct.mean():+.3f} | "
                  f"{len(g) / max(1, g.year.nunique()):.0f} |")
+    L += ["", f"Signal trades held a median {hold.median():.0f} hours. BASELINE (survivorship check): buying these same stocks "
+              f"at ANY hourly close and holding 12 hourly candles:", "",
+          "| Baseline slice | Avg % | Years + |", "|---|---|---|"]
+    for lab, g in (("all", B), ("NIFTY nervous days", B[B.nervous]), ("calm days", B[~B.nervous])):
+        yp = g.groupby("year").pct.mean()
+        L.append(f"| {lab} | {g.pct.mean():+.3f} | {(yp > 0).sum()}/{len(yp)} |")
     yr = t.groupby("year").pct.agg(["size", "mean"])
     L += ["", "| Year | Trades | Avg % |", "|---|---|---|"] + [f"| {y} | {int(r['size'])} | {r['mean']:+.3f} |" for y, r in yr.iterrows()]
     (RESULTS / "stock_demand.md").write_text("\n".join(L) + "\n")
