@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag"
+        description: "download+test | test | check | lag | demand"
         required: true
         default: download+test
 
@@ -60,8 +60,11 @@ jobs:
       - name: Scan-lag test
         if: github.event.inputs.step == 'lag'
         run: python -m algo.lagtest
+      - name: Stock demand-zone test
+        if: github.event.inputs.step == 'demand'
+        run: python -m algo.stockdemand
       - name: Test
-        if: github.event.inputs.step != 'check' && github.event.inputs.step != 'lag'
+        if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
           python -m algo.stocks test
           python -m algo.stockscan
