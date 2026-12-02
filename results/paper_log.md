@@ -53,3 +53,8 @@ Stop 369.50 · target 357.90 · exit by 15:15 at the latest
 Stop 296.15 · exit by 15:15 at the latest
 👉 <b>With your ₹48,000: BUY BPCL26DEC295PE</b> x1975 @ ~₹9.80 = ₹19,355 ✅ fits · loss cap: exit if it falls to ₹8.58
 (1 futures lot BPCL26DECFUT x1975 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-02 11:07** 🔻 SELL signal <b>PAYTM</b> @ 1,730.00  [gap & go, 10:55]
+Stop 1,754.50 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY PAYTM26DEC1720PE</b> x725 @ ~₹64.90 = ₹47,053 ❌ skip (too big: ₹4,395 free, or daily loss limit hit)
+(1 futures lot PAYTM26DECFUT x725 needs ~₹1-2.5 lakh margin - tracked, not for your fund)

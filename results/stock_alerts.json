@@ -90,6 +90,18 @@
    "opt": "BPCL26DEC295PE",
    "opt_invested": 19355,
    "opt_fits": true
+  },
+  "PAYTM": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 1730.0,
+   "stop": 1754.5,
+   "t_in": "2026-12-02 10:55:00",
+   "exited": false,
+   "alerted": "2026-12-02 11:06:21.513608",
+   "opt": "PAYTM26DEC1720PE",
+   "opt_invested": 47053,
+   "opt_fits": false
   }
  }
 }
