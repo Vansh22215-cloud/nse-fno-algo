@@ -66,5 +66,30 @@
    "opt_fits": true
   }
  },
- "2026-12-02": {}
+ "2026-12-02": {
+  "BIOCON": {
+   "strat": "S3 institutional",
+   "side": -1,
+   "px_in": 366.6,
+   "stop": 369.5,
+   "t_in": "2026-12-02 10:45:00",
+   "exited": false,
+   "alerted": "2026-12-02 10:51:12.882206",
+   "opt": "BIOCON26DEC365PE",
+   "opt_invested": 24250,
+   "opt_fits": true
+  },
+  "BPCL": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 293.25,
+   "stop": 296.15,
+   "t_in": "2026-12-02 10:45:00",
+   "exited": false,
+   "alerted": "2026-12-02 10:51:12.882206",
+   "opt": "BPCL26DEC295PE",
+   "opt_invested": 19355,
+   "opt_fits": true
+  }
+ }
 }

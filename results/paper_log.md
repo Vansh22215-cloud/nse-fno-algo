@@ -43,3 +43,13 @@ Stop 1,230.00 · exit by 15:15 at the latest
 gap & go: LONG ICICILIFE26DECFUT x925 in 493.35 @ 10:20, stop 488.6, out 488.6 (stop) -> Rs -4,759
 gap & go: SHORT ADANIENT26DECFUT x309 in 2608.5 @ 10:35, stop 2637.6, out 2637.6 (stop) -> Rs -9,637
 gap & go: SHORT ADANIGREEN26DECFUT x600 in 1202.4 @ 10:45, stop 1230.0, out 1215.6 (15:15) -> Rs -8,497
+
+**2026-12-02 10:52** 🔻 SELL signal <b>BIOCON</b> @ 366.60  [S3 institutional, 10:45]
+Stop 369.50 · target 357.90 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY BIOCON26DEC365PE</b> x2500 @ ~₹9.70 = ₹24,250 ✅ fits · loss cap: exit if it falls to ₹8.74
+(1 futures lot BIOCON26DECFUT x2500 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-02 10:52** 🔻 SELL signal <b>BPCL</b> @ 293.25  [gap & go, 10:45]
+Stop 296.15 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY BPCL26DEC295PE</b> x1975 @ ~₹9.80 = ₹19,355 ✅ fits · loss cap: exit if it falls to ₹8.58
+(1 futures lot BPCL26DECFUT x1975 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
