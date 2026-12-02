@@ -11,6 +11,14 @@ target 2R, max 35 hourly candles. Stock costs 0.08% a round trip. Also split by 
 | NIFTY nervous days | 28475 | 218 | 43 | +0.345 | +15.2 | 11/12 | +0.355 | 2373 |
 | calm days | 30844 | 218 | 40 | +0.093 | +4.8 | 8/12 | +0.074 | 2570 |
 
+Signal trades held a median 91 hours. BASELINE (survivorship check): buying these same stocks at ANY hourly close and holding 12 hourly candles:
+
+| Baseline slice | Avg % | Years + |
+|---|---|---|
+| all | +0.153 | 10/12 |
+| NIFTY nervous days | +0.196 | 9/12 |
+| calm days | +0.115 | 8/12 |
+
 | Year | Trades | Avg % |
 |---|---|---|
 | 2015 | 3712 | +0.086 |
