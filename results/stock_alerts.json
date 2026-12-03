@@ -104,5 +104,30 @@
    "opt_fits": false
   }
  },
- "2026-12-03": {}
+ "2026-12-03": {
+  "UNOMINDA": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1435.2,
+   "stop": 1415.0,
+   "t_in": "2026-12-03 10:15:00",
+   "exited": false,
+   "alerted": "2026-12-03 10:22:39.415821",
+   "opt": "UNOMINDA26DEC1440CE",
+   "opt_invested": 28958,
+   "opt_fits": true
+  },
+  "CROMPTON": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 199.0,
+   "stop": 204.77,
+   "t_in": "2026-12-03 10:15:00",
+   "exited": false,
+   "alerted": "2026-12-03 10:22:39.415821",
+   "opt": "CROMPTON26DEC200PE",
+   "opt_invested": 16276,
+   "opt_fits": true
+  }
+ }
 }

@@ -68,3 +68,13 @@ gap & go: SHORT PAYTM26DECFUT x725 in 1730.0 @ 10:55, stop 1754.5, out 1733.6 (1
 gap & go: SHORT BPCL26DECFUT x1975 in 293.25 @ 10:45, stop 296.15, out 290.8 (15:15) -> Rs +4,375
 S3 institutional: SHORT BIOCON26DECFUT x2500 in 366.6 @ 10:45, stop 369.5, out 364.05 (15:15) -> Rs +5,642
 gap & go: SHORT PAYTM26DECFUT x725 in 1730.0 @ 10:55, stop 1754.5, out 1733.6 (15:15) -> Rs -3,613
+
+**2026-12-03 10:24** 🟢 BUY signal <b>UNOMINDA</b> @ 1,435.20  [gap & go, 10:15]
+Stop 1,415.00 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY UNOMINDA26DEC1440CE</b> x550 @ ~₹52.65 = ₹28,958 ✅ fits · loss cap: exit if it falls to ₹48.29
+(1 futures lot UNOMINDA26DECFUT x550 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-03 10:24** 🔻 SELL signal <b>CROMPTON</b> @ 199.00  [gap & go, 10:15]
+Stop 204.77 · exit by 15:15 at the latest
+👉 <b>With your ₹48,000: BUY CROMPTON26DEC200PE</b> x2150 @ ~₹7.57 = ₹16,276 ✅ fits · loss cap: exit if it falls to ₹6.45
+(1 futures lot CROMPTON26DECFUT x2150 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
