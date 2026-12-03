@@ -64,6 +64,17 @@ def lots_now():
     return min(MAX_LOTS, max(1, int(fund_now() // CAPITAL)))
 
 
+def tick(x):
+    return max(0.05, round(round(x / 0.05) * 0.05, 2))
+
+
+def sl_order(stop_px):
+    """Zerodha SL (stop-loss limit) SELL order for a bought option: trigger at the stop, limit ~3% lower (min 2 ticks)
+    so the order still fills in a fast fall."""
+    trig = tick(stop_px)
+    return trig, tick(min(trig - 0.10, trig * 0.97))
+
+
 def tag(t):
     return "🧪 <b>PAPER-ONLY</b> (brake on - don't trade this one) · " if t.get("shadow") else ""
 

@@ -40,3 +40,10 @@ def test_brake_turns_on_after_net_negative_last_ten(tmp_path, monkeypatch):
     assert live.brake()[0] is False
     f.write_text(json.dumps(book[:5]))
     assert live.brake()[0] is False                     # fewer than 10 trades: no brake yet
+
+
+def test_sl_order_trigger_and_limit_on_tick():
+    from algo.live import sl_order
+    trig, lim = sl_order(48.287)
+    assert trig == 48.3 and lim == 46.85 and lim < trig
+    assert sl_order(0.5) == (0.5, 0.4)

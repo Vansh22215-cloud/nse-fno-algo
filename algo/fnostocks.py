@@ -193,25 +193,37 @@ def live():
                 except Exception:
                     ltp = None
                 if ltp:
-                    from .live import MAX_LOSS_TRADE, day_pnl, MAX_LOSS_DAY
+                    from .live import MAX_LOSS_TRADE, day_pnl, MAX_LOSS_DAY, sl_order
                     inv = ltp * olot
                     fits = inv <= free and day_pnl() > -MAX_LOSS_DAY
                     rec.update(opt=osym, opt_invested=round(inv), opt_fits=fits)
-                    opt_line = (f"\n👉 <b>With your ₹{CAPITAL:,.0f}: BUY {osym}</b> x{olot} @ ~₹{ltp:,.2f} = ₹{inv:,.0f} "
-                                + (f"✅ fits · loss cap: exit if it falls to ₹{max(0.05, ltp - MAX_LOSS_TRADE / olot):,.2f}"
-                                   if fits else f"❌ skip (too big: ₹{free:,.0f} free, or daily loss limit hit)"))
+                    row = nfo[nfo.tradingsymbol == osym].iloc[0]
+                    strike, typ = float(row.strike), row.instrument_type
+                    exp = pd.to_datetime(row.expiry)
+                    trig, lim = sl_order(ltp - MAX_LOSS_TRADE / olot)
+                    if fits:
+                        opt_line = (f"\n\n💹 <b>OPTION: {strike:g} {typ} · {exp:%d %b}</b>\n\n"
+                                    f"- Entry: ₹{ltp:,.2f}\n- Qty: {olot}\n- Investment: ₹{inv:,.0f}\n\n"
+                                    f"🛑 <b>Stop-loss (Kite SL order):</b> trigger ₹{trig:,.2f} · limit ₹{lim:,.2f}\n"
+                                    f"💰 Risk: ~₹{(ltp - trig) * olot:,.0f}\n"
+                                    f"💵 Capital left: ₹{free - inv:,.0f}")
+                    else:
+                        opt_line = (f"\n\n💹 OPTION: {strike:g} {typ} · {exp:%d %b} - ₹{ltp:,.2f} x {olot} = ₹{inv:,.0f}\n"
+                                    f"❌ <b>SKIP</b> - only ₹{free:,.0f} of the fund is free (or the daily loss limit is hit)")
             day[r.sym] = rec
-            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} signal <b>{r.sym}</b> @ {r.px_in:,.2f}  "
-                 f"[{r.strat}, {pd.Timestamp(r.t_in):%H:%M}]\n"
-                 f"Stop {r.stop:,.2f}" + (f" · target {tgt:,.2f}" if tgt else "") + " · exit by 15:15 at the latest"
-                 + opt_line + f"\n(1 futures lot {fut} x{lot} needs ~₹1-2.5 lakh margin - tracked, not for your fund)")
+            name = {"gap & go": "Gap & Go", "S3 institutional": "Institutional Momentum"}.get(r.strat, r.strat)
+            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
+                 f"📈 Stock Entry: ₹{r.px_in:,.2f}"
+                 + (opt_line or "\n\n(no option listed for this stock)")
+                 + f"\n\n📉 Also exit if {r.sym} {'falls below' if r.side > 0 else 'rises above'} ₹{r.stop:,.2f}"
+                 + (f" · target ₹{tgt:,.2f}" if tgt else "")
+                 + "\n⏰ Exit by 3:15 PM")
         a = day[r.sym]
         if not a["exited"] and r.why in ("stop", "target"):
             a["exited"] = True
             rs = r.pct / 100 * r.px_in * lot
-            tell(f"{'✅' if rs > 0 else '🔴'} <b>EXIT {r.sym}</b> stock @ {r.px_out:,.2f} ({r.why}) - "
-                 + (f"sell {a['opt']} now" if a.get("opt") else "close the trade")
-                 + f" · futures-lot tracking P&amp;L ₹{rs:+,.0f}")
+            tell(f"🔴 <b>EXIT {r.sym}</b> - stock hit its {r.why} (₹{r.px_out:,.2f})\n"
+                 + (f"👉 SELL {a['opt']} now at market" if a.get("opt") and a.get("opt_fits") else "Signal closed (it was not taken)"))
     ALERT_F.write_text(json.dumps(st, indent=1, default=str))
     print(f"{t_now:%H:%M} {len(frames)} stocks, {len(b)} book trade(s) today", flush=True)
 
