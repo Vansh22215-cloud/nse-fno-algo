@@ -88,3 +88,8 @@ Stop 204.77 · exit by 15:15 at the latest
 
 📉 Also exit if FORTIS falls below ₹825.95
 ⏰ Exit by 3:15 PM
+
+**2026-12-03 15:40** F&O stock futures (paper) 2026-12-03: 3 trade(s), Rs +36,088 today, Rs +60,019 since start (218 stocks scanned)
+gap & go: LONG UNOMINDA26DECFUT x550 in 1435.2 @ 10:15, stop 1415.0, out 1428.2 (15:15) -> Rs -4,481
+gap & go: SHORT CROMPTON26DECFUT x2150 in 199.0 @ 10:15, stop 204.77, out 193.59 (15:15) -> Rs +11,289
+gap & go: LONG FORTIS26DECFUT x775 in 836.5 @ 10:55, stop 825.95, out 874.95 (15:15) -> Rs +29,280
