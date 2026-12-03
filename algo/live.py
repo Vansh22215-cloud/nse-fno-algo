@@ -56,8 +56,19 @@ def brake():
 MAX_LOTS = 3                               # scaling (30 Nov): 1 lot per Rs 48,000 of fund, at most 3 until live results confirm
 
 
-def fund_now():
-    return CAPITAL + sum(t.get("pnl", 0) for t in load_book() if t.get("status") == "closed" and not t.get("shadow"))
+def fund_now(before=None):
+    """Starting fund + every realised paper P&L (index options + stock options that fitted the fund).
+    before: only P&L booked before that date (YYYY-MM-DD) - the fund available at the start of a day."""
+    def ok(d):
+        return before is None or str(d)[:10] < str(before)
+    idx = sum(t.get("pnl", 0) for t in load_book()
+              if t.get("status") == "closed" and not t.get("shadow") and ok(t.get("closed", "")))
+    try:
+        st = json.loads((ROOT / "results" / "stock_paper.json").read_text())
+    except Exception:
+        st = []
+    stk = sum((x.get("opt") or {}).get("pnl", 0) for x in st if (x.get("opt") or {}).get("fits") and ok(x["day"]))
+    return CAPITAL + idx + stk
 
 
 def lots_now():

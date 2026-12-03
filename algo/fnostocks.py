@@ -183,7 +183,8 @@ def live():
             tgt = r.px_in + r.side * 3 * risk if r.strat.startswith("S3") else None
             leg = atm_option(nfo, r.sym, r.side, r.px_in, today)
             opt_line, used = "", sum(x.get("opt_invested", 0) for x in day.values() if x.get("opt_fits") and not x["exited"])
-            free = CAPITAL - used - _used_by_index_trades(pd.Timestamp(t_now))
+            from .live import fund_now
+            free = fund_now(before=today) - used - _used_by_index_trades(pd.Timestamp(t_now))
             rec = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False,
                        alerted=str(t_now))
             if leg:
@@ -246,7 +247,8 @@ def option_legs(k, nfo, rows, today, alerts):
     Entry: first 5-min candle after the alert reached the owner (or after the signal candle closed);
     exit: that option's candle when the stock trade exited (stop / target / 15:15). Real Kite option candles."""
     from . import options as O
-    from .live import CAPITAL
+    from .live import fund_now
+    fund0 = fund_now(before=today)
     open_legs = []
     for r in sorted(rows, key=lambda x: x["t_in"]):
         a = alerts.get(r["sym"], {})
@@ -280,7 +282,7 @@ def option_legs(k, nfo, rows, today, alerts):
         invested = entry * lot
         t_in = after.index[0]
         open_legs = [x for x in open_legs if x[1] > t_in]
-        free = CAPITAL - sum(x[0] for x in open_legs) - _used_by_index_trades(t_in)
+        free = fund0 - sum(x[0] for x in open_legs) - _used_by_index_trades(t_in)
         fits = invested <= free
         if fits:
             open_legs.append((invested, t_exit))

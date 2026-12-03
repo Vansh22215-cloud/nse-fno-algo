@@ -77,11 +77,13 @@ def build(today):
     mtd = t[(pd.to_datetime(t.day).dt.to_period("M") == pd.Timestamp(today).to_period("M"))] if len(t) else t
     daily = t.groupby("day").pnl.sum()
     from .live import CAPITAL
-    L = [f"📊 <b>Paper P&amp;L - {today:%a %d %b %Y}</b> (fund ₹{CAPITAL:,.0f})", ""]
+    from .live import fund_now
+    start_fund = fund_now(before=today)
+    L = [f"📊 <b>Paper P&amp;L - {today:%a %d %b %Y}</b> (fund at the start of the day ₹{start_fund:,.0f})", ""]
     if td.empty:
         L.append("No trades closed today.")
     else:
-        L.append(f"<b>Today: ₹{td.pnl.sum():+,.0f}</b> ({td.pnl.sum() / CAPITAL * 100:+.2f}% of the fund; "
+        L.append(f"<b>Today: ₹{td.pnl.sum():+,.0f}</b> ({td.pnl.sum() / start_fund * 100:+.2f}% of the fund; "
                  f"{len(td)} trade{'s' * (len(td) != 1)}, {(td.pnl > 0).sum()} won)")
         for s, g in td.groupby("strat"):
             L.append(f"\n<b>{NAMES.get(s, s)}</b>: ₹{g.pnl.sum():+,.0f}")

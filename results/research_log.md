@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 3 Dec 2026
+- Paper day +Rs 3,800: CROMPTON 200 PE +6,299 (gap & go short), UNOMINDA 1440 CE -2,499 (hit the loss cap -
+  cap worked; the extra ~Rs 100 over 2,400 is charges). FORTIS skipped (fund tied up). Fund Rs 56,805 since start
+  (7 trades, 5 won, 3 of 4 days green). No rule breaches.
+- CHANGE: the fund check, lot scaling and dashboard now use the CURRENT fund (start + realised paper P&L, measured at
+  the start of each day) instead of the fixed Rs 48,000 - profits now let more trades fit, as compounding intends.
+- CHANGE (owner request): Telegram alerts in the owner's format with the Zerodha SL order (trigger + limit).
+
 ## 2 Dec 2026 (night) - demand zone beyond NIFTY
 - BANKNIFTY demand zone (60m): t +1.4 all, +1.2 on nervous days, walk-forward never on -> rejected.
 - F&O STOCKS demand zone (same pre-registered rules, 218 stocks, 59,319 trades): looked great (+0.345%/trade on
