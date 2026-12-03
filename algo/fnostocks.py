@@ -201,16 +201,12 @@ def live():
                     row = nfo[nfo.tradingsymbol == osym].iloc[0]
                     strike, typ = float(row.strike), row.instrument_type
                     exp = pd.to_datetime(row.expiry)
-                    trig, lim = sl_order(ltp - MAX_LOSS_TRADE / olot)
-                    if fits:
-                        opt_line = (f"\n\n💹 <b>OPTION: {strike:g} {typ} · {exp:%d %b}</b>\n\n"
-                                    f"- Entry: ₹{ltp:,.2f}\n- Qty: {olot}\n- Investment: ₹{inv:,.0f}\n\n"
-                                    f"🛑 <b>Stop-loss (Kite SL order):</b> trigger ₹{trig:,.2f} · limit ₹{lim:,.2f}\n"
-                                    f"💰 Risk: ~₹{(ltp - trig) * olot:,.0f}\n"
-                                    f"💵 Capital left: ₹{free - inv:,.0f}")
-                    else:
-                        opt_line = (f"\n\n💹 OPTION: {strike:g} {typ} · {exp:%d %b} - ₹{ltp:,.2f} x {olot} = ₹{inv:,.0f}\n"
-                                    f"❌ <b>SKIP</b> - only ₹{free:,.0f} of the fund is free (or the daily loss limit is hit)")
+                    from .live import real_line
+                    real_used = sum(x.get("real_invested", 0) for x in day.values() if x.get("real_fits") and not x["exited"])
+                    rl, rfits, rinv = real_line(ltp, olot, real_used)
+                    rec.update(real_fits=rfits, real_invested=round(rinv))
+                    opt_line = (f"\n\n💹 <b>OPTION: {strike:g} {typ} · {exp:%d %b}</b>\n\n"
+                                f"- Entry: ₹{ltp:,.2f}\n- Qty: {olot}\n- Investment: ₹{inv:,.0f}" + rl)
             day[r.sym] = rec
             name = {"gap & go": "Gap & Go", "S3 institutional": "Institutional Momentum"}.get(r.strat, r.strat)
             tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
@@ -224,7 +220,7 @@ def live():
             a["exited"] = True
             rs = r.pct / 100 * r.px_in * lot
             tell(f"🔴 <b>EXIT {r.sym}</b> - stock hit its {r.why} (₹{r.px_out:,.2f})\n"
-                 + (f"👉 SELL {a['opt']} now at market" if a.get("opt") and a.get("opt_fits") else "Signal closed (it was not taken)"))
+                 + (f"👉 SELL {a['opt']} now at market" if a.get("opt") and a.get("real_fits", a.get("opt_fits")) else "Signal closed (it was not for your account)"))
     ALERT_F.write_text(json.dumps(st, indent=1, default=str))
     print(f"{t_now:%H:%M} {len(frames)} stocks, {len(b)} book trade(s) today", flush=True)
 

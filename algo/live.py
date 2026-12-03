@@ -75,6 +75,29 @@ def lots_now():
     return min(MAX_LOTS, max(1, int(fund_now() // CAPITAL)))
 
 
+def real_fund():
+    """The owner's REAL account balance (config/fund.json) - alerts are sized to it; the paper record is not."""
+    try:
+        return float(json.loads((ROOT / "config" / "fund.json").read_text())["real_fund"])
+    except Exception:
+        return CAPITAL
+
+
+def real_line(entry, qty, already_used=0.0):
+    """Alert lines for the owner's real account: fits? + Zerodha SL order at a 5%-of-balance loss cap."""
+    rf = real_fund()
+    cap = 0.05 * rf
+    inv = entry * qty
+    free = rf - already_used
+    if inv > free:
+        return (f"\n\n❌ <b>Not for your account</b> - needs ₹{inv:,.0f}, your free balance is ₹{free:,.0f}. Skip.",
+                False, inv)
+    trig, lim = sl_order(entry - cap / qty)
+    return (f"\n\n🛑 <b>Stop-loss (Kite SL order):</b> trigger ₹{trig:,.2f} · limit ₹{lim:,.2f}\n"
+            f"💰 Risk: ~₹{(entry - trig) * qty:,.0f} (5% of your ₹{rf:,.0f})\n"
+            f"💵 Capital left: ₹{free - inv:,.0f}", True, inv)
+
+
 def tick(x):
     return max(0.05, round(round(x / 0.05) * 0.05, 2))
 
@@ -273,7 +296,8 @@ def trend(k=None, until=time(15, 15)):
         tell(tag(t) + f"🚀 <b>{ix} afternoon trend {'UP' if side > 0 else 'DOWN'}</b> ({mv * 100:+.2f}% from open, "
              f"{'above' if side > 0 else 'below'} VWAP)\nBUY {sym[4:]} @ ₹{px[sym]:.1f} (₹{px[sym] * lot:,.0f}/lot)\n"
              f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, or if the option falls to "
-             f"₹{px[sym] - MAX_LOSS_TRADE * n / lot:.1f} (loss cap ₹{MAX_LOSS_TRADE * n:,.0f}, {n} lot{'s' * (n > 1)}), else at 15:15.")
+             f"₹{px[sym] - MAX_LOSS_TRADE * n / lot:.1f} (paper loss cap ₹{MAX_LOSS_TRADE * n:,.0f}), else at 15:15."
+             + real_line(px[sym], O.LOT[ix])[0])
     while active and now().time() < until:
         _time.sleep(30)
         q = k.ltp([QUOTE_SYM[ix] for ix in active] + [t["sym"] for t in active.values()])
@@ -364,7 +388,8 @@ def demand(k=None):
     tell(tag(t) + f"🟩 <b>NIFTY demand-zone reversal (60-min)</b>: dropped into demand, reversed, retested, broke higher\n"
          f"BUY {sym[4:]} @ ₹{px:.1f} (₹{px * lot:,.0f}/lot)\nExit if NIFTY &lt; {s_['stop']:,.0f} (below the zone) "
          f"or &gt; {s_['target']:,.0f} (target 2R), or if the option falls to ₹{px - MAX_LOSS_TRADE * n / lot:.1f} "
-         f"(loss cap ₹{MAX_LOSS_TRADE * n:,.0f}, {n} lot{'s' * (n > 1)}), else after ~5 trading days. Multi-day trade.")
+         f"(paper loss cap ₹{MAX_LOSS_TRADE * n:,.0f}), else after ~5 trading days. Multi-day trade."
+         + real_line(px, O.LOT["NIFTY"])[0])
 
 
 # ----------------------------------------------------------------------------- close + summary

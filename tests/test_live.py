@@ -47,3 +47,15 @@ def test_sl_order_trigger_and_limit_on_tick():
     trig, lim = sl_order(48.287)
     assert trig == 48.3 and lim == 46.85 and lim < trig
     assert sl_order(0.5) == (0.5, 0.4)
+
+
+def test_real_line_uses_real_balance(tmp_path, monkeypatch):
+    import json
+    from algo import live
+    monkeypatch.setattr(live, "ROOT", tmp_path)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "fund.json").write_text(json.dumps({"real_fund": 31155}))
+    txt, fits, inv = live.real_line(52.65, 550)
+    assert fits and inv == 52.65 * 550 and "trigger ₹49.80" in txt and "31,155" in txt
+    txt, fits, _ = live.real_line(52.65, 550, already_used=10000)
+    assert not fits and "Skip" in txt
