@@ -156,7 +156,7 @@ def morning():
     send("🔑 <b>Kite login - 2 steps</b>\n① Tap the link below and log in\n"
          "② The page shows an error - just copy its address (tap the address bar → copy) and paste it here\n"
          "I reply within seconds.\n\n" + login_link())
-    listen(minutes=int(os.environ.get("LISTEN_MIN", "25")))
+    listen(minutes=int(os.environ.get("LISTEN_MIN", "40")))
 
 
 def listen(minutes=25):
