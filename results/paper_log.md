@@ -78,3 +78,13 @@ Stop 1,415.00 · exit by 15:15 at the latest
 Stop 204.77 · exit by 15:15 at the latest
 👉 <b>With your ₹48,000: BUY CROMPTON26DEC200PE</b> x2150 @ ~₹7.57 = ₹16,276 ✅ fits · loss cap: exit if it falls to ₹6.45
 (1 futures lot CROMPTON26DECFUT x2150 needs ~₹1-2.5 lakh margin - tracked, not for your fund)
+
+**2026-12-03 11:08** 🟢 BUY <b>FORTIS</b> | Gap & Go (10:55)
+
+📈 Stock Entry: ₹836.50
+
+💹 OPTION: 840 CE · 29 Dec - ₹34.00 x 775 = ₹26,350
+❌ <b>SKIP</b> - only ₹2,766 of the fund is free (or the daily loss limit is hit)
+
+📉 Also exit if FORTIS falls below ₹825.95
+⏰ Exit by 3:15 PM

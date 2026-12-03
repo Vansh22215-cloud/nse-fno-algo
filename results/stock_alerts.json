@@ -128,6 +128,18 @@
    "opt": "CROMPTON26DEC200PE",
    "opt_invested": 16276,
    "opt_fits": true
+  },
+  "FORTIS": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 836.5,
+   "stop": 825.95,
+   "t_in": "2026-12-03 10:55:00",
+   "exited": false,
+   "alerted": "2026-12-03 11:07:10.086130",
+   "opt": "FORTIS26DEC840CE",
+   "opt_invested": 26350,
+   "opt_fits": false
   }
  }
 }
