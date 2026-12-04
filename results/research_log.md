@@ -7,7 +7,8 @@
   +0.003 / +0.030 / +0.008% in 2023-26 - no better than random. Camarilla fade loses. REJECTED.
 - INDEX, NR4 / NR7 / inside-day -> 30-min ORB, and day-of-week: NR4/NR7 +0.12-0.17% in 2015-22, ~0 or negative
   in 2023-26; no weekday is stable across both halves. REJECTED.
-- STOCKS, same popular setups: run in Actions (stocks.yml step 'popular') -> results/popular_stocks.md.
+- STOCKS, same popular setups (results/popular_stocks.md, ~1.4M trades, 0.08% cost): every one loses after costs
+  (Camarilla -0.08 to -0.14%, CPR -0.03 to -0.10%, OHL long -0.083%); OHL short is +0.006% (flat). REJECTED.
 - WITHIN THE SYSTEM (stock book): signals ranked 4th and later in a day are still positive on average, but
   noisier (rank 4 is -0.125% in 2023-26 on the older local data). Stopping new signals at 12:00 adds only
   ~0.01-0.015%/trade (in and out of sample, both datasets) - inside the noise. NOT ADOPTED; watch item. The
