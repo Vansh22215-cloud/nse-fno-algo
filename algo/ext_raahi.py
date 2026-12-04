@@ -111,9 +111,9 @@ def survivor(m, gap=20, sym_gap=200, min_px=15, max_mult=5, reset=30, price_scal
 def fut_charges(price, qty, side):
     turnover = price * qty
     brk = min(20.0, 0.0003 * turnover)
-    exch = 0.0000173 * turnover
+    exch = 0.0000183 * turnover
     sebi = 0.000001 * turnover
-    stt = 0.0002 * turnover if side < 0 else 0.0
+    stt = 0.0005 * turnover if side < 0 else 0.0
     stamp = 0.00002 * turnover if side > 0 else 0.0
     return brk + exch + sebi + stt + stamp + 0.18 * (brk + exch + sebi)
 

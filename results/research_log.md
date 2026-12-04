@@ -1,5 +1,24 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 (pm) - search list finished + new repos: all rejected; STT fixed; deflated-Sharpe check adopted
+- **vishalagar/india-trading-bot** (algo/ext_itb.py -> results/ext_itb.md, ext_itb_rsi2.md). S1 opening-range breakout
+  on NIFTY/BANKNIFTY: gross ~+2 pts/trade, net -Rs 270 to -560 a trade, 0/12 years. S3 EMA20/50+ADX futures: 18-25
+  trades in 12 years, t < 1, Rs 1.3-1.9 lakh margin. S2 RSI2 dip-buy on 218 stocks: +0.02%/trade after costs, 2024-26
+  all negative. Rejected.
+- **krishyaa06/prism-backtest**: an engine (synthetic data, classic SMA/RSI/Bollinger/Donchian/momentum/pairs) - no
+  Indian F&O edge to port. ADOPTED its overfitting check: algo/robust.py (probabilistic + deflated Sharpe, tested).
+  Applied to our own 48k portfolio backtest: the WHOLE book passes over 2015-26 (DSR 0.99 at 60 ideas tried), but each
+  strategy alone does not (trend 0.77, demand 0.64) and 2023-26 alone is 0.35 - the edge is real-looking as a
+  book, not proven per strategy. Live system kept as is (owner's instruction); paper results keep being the judge.
+- **sahilempire/nifty-options-research-lab**: a negative-results lab (40+ NIFTY option strategies fail on 6.1M real
+  rows). No strategy to adopt. It flagged STT 0.15% on option sales from 1 Apr 2026 - CONFIRMED on zerodha.com/charges
+  (options STT 0.15% sell side, NSE 0.03553%; futures STT 0.05%). algo/options.charges and the futures cost function
+  updated (was 0.10% / 0.03503% / 0.02%) - about +Rs 4-10 per option trade.
+- **buzzsubash/algo_trading_strategies_india** (90 stars, naked selling bots). Flagship 09:20 ATM short straddle with
+  25% leg stops on REAL bhavcopy 2019-26 (algo/ext_straddle.py -> results/ext_straddle.md): profitable only when sold
+  at the exact opening print; 5% below the open -> NIFTY -Rs 1.5 lakh, BANKNIFTY -Rs 3.1 lakh; 10% below -> 0/8 years.
+  Worst days -Rs 9-16k, margin Rs 1.5-2.5 lakh. Rejected (same open-print artifact as project 7).
+
 ## 2026-12-04 - External projects 6 and 7 (search list): both rejected
 - **palaemon-codes/vix-strategy-backtest** (VIX-vs-synthetic-IV z-score spread -> long/short India VIX FUTURES).
   Not tradable for us: India VIX futures have almost no volume/open interest on NSE (the author says so), roll costs

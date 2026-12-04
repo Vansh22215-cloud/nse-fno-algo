@@ -64,3 +64,11 @@ Option money per trade avg Rs 8,237; exits: STOP 1799, TIME 1199, TARGET 624
 | 2026 | +57,934 | +155,673 |
 
 Margin: 1 NIFTY futures lot (65) ~Rs 1.6-1.9 lakh, BANKNIFTY (30) ~Rs 1.3-1.5 lakh - the futures form does not fit the real fund of Rs 31,155.
+
+## Verdict: REJECT all three
+- S1 ORB_15: gross edge ~+2 index points a trade - costs turn it into -Rs 560 (NIFTY futures) / -Rs 270 (ATM option)
+  per trade, 0 of 12 years positive on either index, in- and out-of-sample.
+- S3 EMA_TREND: 18-25 trades in 12 years, t 0.4-0.9 (indistinguishable from luck), single trades of +-Rs 25-50k, and
+  a futures lot needs Rs 1.3-1.9 lakh margin. Not tradable with Rs 31k and not a daily-profit system.
+- S2 RSI2 dip-buy (results/ext_itb_rsi2.md, run in Actions): +0.02% a trade after delivery costs, -Rs 48k over 3,318
+  trades, 1 of 4 recent years positive (2024-26 all negative).

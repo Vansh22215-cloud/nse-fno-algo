@@ -86,10 +86,11 @@ def slip(premium):
 
 
 def charges(buy_value, sell_value, orders):
-    """Zerodha options charges (2026): Rs 20/order, STT 0.1% of sell premium, NSE 0.03503%, SEBI 0.0001%,
-    GST 18% on brokerage+exchange+SEBI, stamp 0.003% of buy value."""
+    """Zerodha options charges (zerodha.com/charges, checked 4 Dec 2026): Rs 20/order, STT 0.15% of sell premium
+    (Budget 2026, from 1 Apr 2026), NSE 0.03553%, SEBI 0.0001%, GST 18% on brokerage+exchange+SEBI,
+    stamp 0.003% of buy value."""
     turnover = buy_value + sell_value
     brk = 20.0 * orders
-    exch = 0.0003503 * turnover
+    exch = 0.0003553 * turnover
     sebi = 0.000001 * turnover
-    return brk + 0.001 * sell_value + exch + sebi + 0.18 * (brk + exch + sebi) + 0.00003 * buy_value
+    return brk + 0.0015 * sell_value + exch + sebi + 0.18 * (brk + exch + sebi) + 0.00003 * buy_value
