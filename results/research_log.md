@@ -1,5 +1,16 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 2: github.com/abhishinde24/intraday-research (results/ext_gapfade.md)
+- The repo's own intraday tests (ORB x2, VWAP MR, RSI(2), overnight drift, intraday gap fade): all PF <= 1.04 -
+  author-rejected; they match ideas we already rejected.
+- Its one 'validated' strategy, DAILY GAP-DOWN BUY (gap down >1% -> buy open, sell close; claimed PF 1.35):
+  re-tested on our 218 F&O stocks 2015-26 (34,121 trades). 'As written' looks spectacular (PF 2.9, 5%+ gaps PF 18)
+  because the 09:15 OPEN print is not a fill you can get (opening-auction spikes / bad prints). REALISTIC entry at the
+  09:20 candle close with 0.20% costs: PF 1.11, +10 bps/trade; out-of-sample 2023-26 +6 bps (t 2.6), 2022 and 2026
+  negative. It IS better than a random day (-12 bps) - a small real mean-reversion effect - but +6-10 bps on the stock
+  cannot pay an option buyer's one-day decay + spread (~13 bps of the stock), and stock futures need Rs 1-2.5 lakh
+  margin. -> REJECTED for ATLAS (our gap & go already earns ~+17 bps/trade net with a defined stop).
+
 ## 4 Dec 2026 - external project 1: github.com/Raahi-Bhushan/trading-algo (results/ext_raahi.md)
 - SURVIVOR (naked OTM option selling on a 20-pt NIFTY grid, up to 5x lots, NO stop, held to expiry): 458 expiries,
   +Rs 61.7 lakh total at 1 lot base BUT t +1.0, 2015-22 (in-sample) exactly flat (-Rs 35k), all of the profit from
