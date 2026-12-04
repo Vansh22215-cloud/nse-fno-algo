@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 (eve) - owner re-sent 6 repos; 5 already tested, 1 new
+- Already done (see entries below): sahilempire/nifty-options-research-lab, JATINDHURVE/nifty-options-research,
+  Kd6669/nifty-options-vrp-research, palaemon-codes/vix-strategy-backtest, mdsohelmondal/Vectorized-Options-Backtester.
+- **pandiyan07/EMA-and-Standard-Deviation-Strategy-Optimizer-on-BankNIFTY** (algo/ext_emastd.py): best of 23,805 combos
+  on ~13 days, same-candle mid fills, no costs, overnight holds. Honest 1-min re-test 2015-26 (next-open fills, flat
+  15:15, futures costs, 96-combo grid chosen on 2015-22): 0/96 profitable in- or out-of-sample, chosen combo -Rs 28 lakh
+  blind 2023-26, gross ~-1 pt/trade vs ~60 pts cost. Rejected.
+
 ## 2026-12-04 (late) - more GitHub repos, one by one: all rejected
 - **chandrunit/nifty-options-backtester** (Stoch RSI + Supertrend, 5-min): their backtest credits fake T1 profit when
   the oscillator crosses, drops unfinished trades, and its volume filter blocks every index candle. Honest port
