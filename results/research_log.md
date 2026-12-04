@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - owner's idea: quick CE/PE scalps (breakout, retest, reversal from day high, round levels)
+- algo/scalps.py -> results/scalps_test.md: 5 setups x 4 exits on NIFTY 1-min 2015-26, random-direction baseline,
+  walk-forward. All quick exits (target 0.08-0.15%, 15-30 min) lose in 0-4/12 years, same as random. Day-high
+  reversal (FAIL) and level rejection lose in every exit. Only day-high BREAK held to 15:15 has a small index edge
+  (+0.031%, fading to +0.010% in 2023-26) which LOSES as an ATM option (-Rs 1.0 lakh). Earlier, broader tests of the
+  same ideas (results/reversal_test.md: 768 reversal variants per side; setups_test.md: PDH/PDL sweep, opening drive,
+  squeeze, NR7) agree. Nothing adopted; the strong-day breakout is already live as the afternoon trend strategy.
+
 ## 2026-12-04 - daily review (closecap): paper -Rs 2,973; loss caps made cost-aware
 - Paper: HCLTECH 1440 CE (gap & go) 42.5 -> 36.5, -Rs 2,483; KEI 3700 PE (institutional) -Rs 490. Day -Rs 2,973
   (-5.2% of the Rs 56,805 start fund; day limit Rs 4,800 respected). CUB short skipped (needed Rs 23,250, Rs 15,305 free).
