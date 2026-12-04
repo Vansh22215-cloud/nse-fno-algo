@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - daily review (closecap): paper -Rs 2,973; loss caps made cost-aware
+- Paper: HCLTECH 1440 CE (gap & go) 42.5 -> 36.5, -Rs 2,483; KEI 3700 PE (institutional) -Rs 490. Day -Rs 2,973
+  (-5.2% of the Rs 56,805 start fund; day limit Rs 4,800 respected). CUB short skipped (needed Rs 23,250, Rs 15,305 free).
+  No index option trade today, so no model-vs-real price check. Futures tracking line +Rs 8,705 (not traded).
+- RULE BREACH found: HCLTECH lost Rs 2,483 > Rs 2,400 cap - the cap price was entry - cap/qty, so charges came on top.
+- FIX (adopted): live.cap_price() solves for the option price whose NET loss (all charges) equals the cap; used by the
+  trend and demand exits, the stock-option replay and the alert texts. The REAL-account SL order now puts the LIMIT
+  (the worst fill) at that price: on HCLTECH the old order (trigger 38.60 / limit 37.45) could lose Rs 2,104 against
+  the Rs 1,558 cap (5% of Rs 31,155); the new one (40.05 / 38.85) at most Rs 1,545. Tests added (22 pass).
+
 ## 2026-12-04 (night) - owner's batch of 5 repos: all rejected
 - **amitkumarpatel/nifty-iron-condor-backtest** (careful real-price replay of a monthly NIFTY condor, 43 DTE entry,
   ~30-delta shorts, 300-400 pt wings; +Rs 85.7k 2021-26 on 1 lot). Not ported: one trade can lose ~Rs 11-13.6k (their

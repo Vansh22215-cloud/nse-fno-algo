@@ -288,8 +288,8 @@ def option_legs(k, nfo, rows, today, alerts):
             r["opt"] = dict(sym=sym, note="stock trade was over before the alert - not taken")
             continue
         entry = float(after["open"].iloc[0])
-        from .live import MAX_LOSS_TRADE
-        cap_px = entry - MAX_LOSS_TRADE / lot                         # GOAL.md loss cap on the option
+        from .live import MAX_LOSS_TRADE, cap_price
+        cap_px = cap_price(entry, lot, MAX_LOSS_TRADE)                # GOAL.md loss cap on the option, net of costs
         held = c[(c.index > after.index[0]) & (c.index <= t_exit)]
         hit = held[held["low"] <= cap_px]
         if len(hit):

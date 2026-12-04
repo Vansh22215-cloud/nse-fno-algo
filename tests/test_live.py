@@ -56,6 +56,19 @@ def test_real_line_uses_real_balance(tmp_path, monkeypatch):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "fund.json").write_text(json.dumps({"real_fund": 31155}))
     txt, fits, inv = live.real_line(52.65, 550)
-    assert fits and inv == 52.65 * 550 and "trigger ₹49.80" in txt and "31,155" in txt
+    assert fits and inv == 52.65 * 550 and "31,155" in txt
+    trig = float(txt.split("trigger ₹")[1].split(" ")[0])
+    lim = float(txt.split("limit ₹")[1].split("\n")[0])
+    from algo import options as O
+    worst = (52.65 - lim) * 550 + O.charges(52.65 * 550, lim * 550, 2)
+    assert worst <= 0.05 * 31155 and trig > lim               # even a fill at the limit stays within 5%
     txt, fits, _ = live.real_line(52.65, 550, already_used=10000)
     assert not fits and "Skip" in txt
+
+
+def test_cap_price_includes_costs():
+    from algo import options as O
+    from algo.live import cap_price
+    px = cap_price(42.5, 400, 2400)
+    loss = (42.5 - px) * 400 + O.charges(42.5 * 400, px * 400, 2)
+    assert abs(loss - 2400) < 1 and px > 42.5 - 2400 / 400
