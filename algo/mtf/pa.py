@@ -396,8 +396,14 @@ def report(t):
           f"2023-26 {a0[a0.year >= 2023].R_net.mean():+.3f}R.",
           f"- A1 retest: {len(a1):,} trades ({100 * len(a1) / max(1, len(a0)):.0f}% of breakouts retested AND confirmed in 60 min), "
           f"avg {a1.R_net.mean():+.3f}R, win {100 * (a1.R_net > 0).mean():.0f}%, 2023-26 {a1[a1.year >= 2023].R_net.mean():+.3f}R.",
-          f"- Average risk: A0 {a0.risk_pct.mean():.3f}% vs A1 {a1.risk_pct.mean():.3f}% of price (retest stops are tighter, "
-          "so costs weigh more per R)."]
+          f"- Average risk: A0 {a0.risk_pct.mean():.3f}% vs A1 {a1.risk_pct.mean():.3f}% of price "
+          f"({'retest stops are wider: the retest low is often below the breakout candle' if a1.risk_pct.mean() > a0.risk_pct.mean() else 'retest stops are tighter, so costs weigh more per R'}).",
+          "", "## 3b. Before costs (gross avg R) - is there any edge at all?", "",
+          "| Family | 1m entry | 3m entry | 5m entry | Random (gross) |", "|---|---|---|---|---|"]
+    for f, g in t.groupby("fam"):
+        L.append(f"| {f} | " + " | ".join(f"{g[g.E == e].R.mean():+.3f}" if (g.E == e).any() else "-" for e in (1, 3, 5))
+                 + f" | {g.rnd.mean():+.3f} |")
+    L += [""]
     # regimes
     q = t[t.year <= 2022].vix.quantile([1 / 3, 2 / 3]).to_numpy()
     t["vreg"] = np.where(t.vix <= q[0], "low VIX", np.where(t.vix <= q[1], "mid VIX", "high VIX"))
