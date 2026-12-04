@@ -154,6 +154,22 @@ def _frames(k, today, cutoff=None):
 ALERT_F = RESULTS / "stock_alerts.json"
 
 
+def ban_list():
+    """NSE F&O ban list for today (no NEW positions allowed in these). Idea taken from
+    bhavesh0009/options-day-trader-agent. Empty set if NSE cannot be reached."""
+    try:
+        r = requests.get("https://nsearchives.nseindia.com/content/fo/fo_secban.csv", timeout=20,
+                         headers={"User-Agent": "Mozilla/5.0"})
+        out = set()
+        for line in r.text.splitlines()[1:]:
+            parts = [x.strip().upper() for x in line.split(",")]
+            if len(parts) >= 2 and parts[1]:
+                out.add(parts[1])
+        return out
+    except Exception:
+        return set()
+
+
 def live():
     """Intraday checkpoint: alert NEW entries of the stock futures book (first 3 of the day) and exits of alerted ones."""
     from .live import kite, now, tell
@@ -171,7 +187,14 @@ def live():
     except Exception:
         st = {}
     day = st.setdefault(str(today), {})
+    banned = ban_list()
     for r in b.itertuples():
+        if r.sym in banned and r.sym not in day:
+            day[r.sym] = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in),
+                              exited=True, alerted=str(t_now), missed=True, banned=True)
+            tell(f"🚫 {r.sym} signal ({r.strat}, {pd.Timestamp(r.t_in):%H:%M}) - SKIP: the stock is in today's "
+                 f"F&O ban, no new option positions are allowed.")
+            continue
         lot, fut = int(lots.get(r.sym, 0)), contract.get(r.sym, r.sym)
         risk = abs(r.px_in - r.stop)
         if r.sym not in day and r.why in ("stop", "target"):

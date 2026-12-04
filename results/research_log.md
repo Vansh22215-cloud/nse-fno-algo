@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 3: github.com/bhavesh0009/options-day-trader-agent
+- An LLM agent (Google ADK + Gemini) that picks stocks and option trades by discretion (prompts like 'unusual volume -
+  you decide the threshold', Google news search, chart reading). No fixed entry/exit rules, no backtest or results in
+  the repo (its own roadmap lists 'Backtesting framework' as not done). Cannot be backtested honestly: non-deterministic,
+  and an LLM 'trading' past dates already knows what happened (hindsight leak). Guardrails looser than ours
+  (Rs 5,000 daily loss = 16% of the Rs 31,155 account, no per-trade cap). -> REJECTED as a strategy.
+- ADOPTED one safety idea: the NSE F&O BAN LIST - alerts now skip stocks in the day's ban period (no new positions
+  are allowed in them; a Kite order would be rejected).
+
 ## 4 Dec 2026 - external project 2: github.com/abhishinde24/intraday-research (results/ext_gapfade.md)
 - The repo's own intraday tests (ORB x2, VWAP MR, RSI(2), overnight drift, intraday gap fade): all PF <= 1.04 -
   author-rejected; they match ideas we already rejected.
