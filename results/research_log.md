@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 1: github.com/Raahi-Bhushan/trading-algo (results/ext_raahi.md)
+- SURVIVOR (naked OTM option selling on a 20-pt NIFTY grid, up to 5x lots, NO stop, held to expiry): 458 expiries,
+  +Rs 61.7 lakh total at 1 lot base BUT t +1.0, 2015-22 (in-sample) exactly flat (-Rs 35k), all of the profit from
+  2023-25; with option premiums just 15% lower the total flips to -Rs 67 lakh. Median peak 56 short lots open
+  (~Rs 78 lakh margin), max 318 lots; worst single expiry -Rs 25.4 lakh. -> REJECTED (no robust edge, unlimited risk,
+  ~250x our fund in margin, breaks every risk rule).
+- WAVE (limit-order grid on NIFTY futures, +-25 pts, up to 2 lots, no stop): -Rs 20.2 lakh over 2015-26, profit factor
+  0.90, t -2.0, negative in-sample AND out-of-sample, 9 of 12 years losing; needs ~Rs 2.4-3 lakh futures margin.
+  -> REJECTED.
+
 ## 3 Dec 2026
 - Paper day +Rs 3,800: CROMPTON 200 PE +6,299 (gap & go short), UNOMINDA 1440 CE -2,499 (hit the loss cap -
   cap worked; the extra ~Rs 100 over 2,400 is charges). FORTIS skipped (fund tied up). Fund Rs 56,805 since start
