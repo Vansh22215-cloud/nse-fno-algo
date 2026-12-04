@@ -142,5 +142,20 @@
    "opt_fits": false
   }
  },
- "2026-12-04": {}
+ "2026-12-04": {
+  "HCLTECH": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1434.5,
+   "stop": 1414.5,
+   "t_in": "2026-12-04 10:15:00",
+   "exited": false,
+   "alerted": "2026-12-04 10:22:18.988258",
+   "opt": "HCLTECH26DEC1440CE",
+   "opt_invested": 17160,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 17160
+  }
+ }
 }

@@ -93,3 +93,20 @@ Stop 204.77 · exit by 15:15 at the latest
 gap & go: LONG UNOMINDA26DECFUT x550 in 1435.2 @ 10:15, stop 1415.0, out 1428.2 (15:15) -> Rs -4,481
 gap & go: SHORT CROMPTON26DECFUT x2150 in 199.0 @ 10:15, stop 204.77, out 193.59 (15:15) -> Rs +11,289
 gap & go: LONG FORTIS26DECFUT x775 in 836.5 @ 10:55, stop 825.95, out 874.95 (15:15) -> Rs +29,280
+
+**2026-12-04 10:23** 🟢 BUY <b>HCLTECH</b> | Gap & Go (10:15)
+
+📈 Stock Entry: ₹1,434.50
+
+💹 <b>OPTION: 1440 CE · 29 Dec</b>
+
+- Entry: ₹42.90
+- Qty: 400
+- Investment: ₹17,160
+
+🛑 <b>Stop-loss (Kite SL order):</b> trigger ₹39.00 · limit ₹37.85
+💰 Risk: ~₹1,560 (5% of your ₹31,155)
+💵 Capital left: ₹13,995
+
+📉 Also exit if HCLTECH falls below ₹1,414.50
+⏰ Exit by 3:15 PM
