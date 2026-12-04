@@ -1,5 +1,18 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 5: github.com/je-suis-tm/quant-trading (results/ext_quant.md)
+- Educational collection; applicable ones re-tested on NIFTY + BANKNIFTY 2015-26 with costs.
+- Long-only daily trend systems (MACD 10/21, Awesome Oscillator, Parabolic SAR, Heikin-Ashi): all profitable on paper
+  but NONE beats buy-and-hold - per day in the market they earn about the index's own drift (NIFTY: Rs 293-431/day vs
+  buy-and-hold 382; BANKNIFTY 305-655 vs 450, inconsistent between indices); t 0.5-2.3, drawdowns -1.9 to -12.4 lakh.
+  Holding needs futures (~Rs 1.2-2.5 lakh margin) or long options whose daily decay exceeds the drift. -> rejected.
+- RSI 30/70: negative both indices. First-hour breakout (London Breakout adapted): negative both. Dual Thrust:
+  PF 1.15/1.23 but t 1.0/1.4 and BANKNIFTY negative 2023-26 -> not significant. Long ATM straddle every expiry:
+  NIFTY ~0 (t 0.2), BANKNIFTY -Rs 8.6 lakh. Shooting Star: the script uses the NEXT day's high/close (look-ahead
+  bias) and its body filter never triggers on index candles (0 trades). Pair trading needs short stock futures
+  (unaffordable). Oil/Ore/Smart-Farmers/Monte-Carlo/VIX calculator are not trading strategies for NSE F&O.
+- -> ALL REJECTED; nothing beats ATLAS or buy-and-hold after costs.
+
 ## 4 Dec 2026 - external project 4: github.com/dhruvYadavjii/AI-trader (results/ext_aitrader.md)
 - Claim: +Rs 53,715, 71% win rate - from 18 trading days (Mar-Apr 2026) with exits re-tuned inside that window,
   ML models the README itself calls AUC ~0.50, and costs of only Rs 40 + 0.1%.
