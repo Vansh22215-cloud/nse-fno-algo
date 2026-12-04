@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand"
+        description: "download+test | test | check | lag | demand | extgap"
         required: true
         default: download+test
 
@@ -63,6 +63,9 @@ jobs:
       - name: Stock demand-zone test
         if: github.event.inputs.step == 'demand'
         run: python -m algo.stockdemand
+      - name: External gap-fade test
+        if: github.event.inputs.step == 'extgap'
+        run: python -m algo.ext_gapfade
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
