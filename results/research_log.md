@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - chart & candle patterns with confirmation candle, SL, 1:2 exits (algo/patterns.py -> results/patterns.md)
+- Owner's idea: read patterns on several timeframes, wait for confirmation, SL beyond the pattern, exit at 1:2.
+- Tested ENGULF, PIN (hammer/shooting star), STAR, SOLDIERS/CROWS, INSIDE bar, DOUBLE top/bottom, HEAD & SHOULDERS,
+  FLAG, TRIANGLE on 5/15/60-min NIFTY + BANKNIFTY 2015 - Nov 2026; filters: higher-timeframe trend, at a key level,
+  both; exits 1R/1.5R/2R/3R/15:15; 1,605 combinations; selection on 2015-22 only.
+- All at 1:2: -0.039R vs random -0.042R. The 54 best in-sample combos: -0.007R in 2023-26, -Rs 362 a trade as ATM
+  options. Best survivor (NIFTY 5m inside-bar short with 60m downtrend, +0.03%/trade) loses as a PE (-Rs 16 to -134
+  a trade). REJECTED. Why: the confirmation candle enters after much of the move; 5-min stops are small so spread,
+  charges and theta are a large part of 1R; patterns look clear on a chart only afterwards.
+
 ## 2026-12-04 - missed opportunities: within the system + popular internet setups (algo/popular.py)
 - INDEX, popular setups (results/popular_index.md, NIFTY+BANKNIFTY 5-min 2015 - Nov 2026, 0.012% cost, random
   baseline): Open=High/Open=Low, narrow/any CPR, Camarilla H4/L4 breakout and H3/L3 fade. The best in 2015-22
