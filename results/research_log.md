@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 4: github.com/dhruvYadavjii/AI-trader (results/ext_aitrader.md)
+- Claim: +Rs 53,715, 71% win rate - from 18 trading days (Mar-Apr 2026) with exits re-tuned inside that window,
+  ML models the README itself calls AUC ~0.50, and costs of only Rs 40 + 0.1%.
+- Rule layer re-tested exactly as coded (VWAP momentum / bearish momentum / mean reversion on 1-min NIFTY, ATM option
+  of the nearest expiry, -30%/+50% premium stop/target, 20-minute timeout, max 5 trades/day) 2015 - Nov 2026:
+  14,655 trades, -Rs 22.2 lakh, PF 0.60, t -21.6, 0 of 12 years positive; every strategy negative in every period;
+  even THEIR cost model: -Rs 10.5 lakh. Their own 18-day window with full costs: -Rs 6,546 (PF 0.90).
+  92% of trades end on the 20-minute timeout - 1-minute indicator signals have no follow-through to pay option costs.
+- -> REJECTED.
+
 ## 4 Dec 2026 - external project 3 re-run as the owner asked: Claude playing the agent's trader (results/ext_odta.md)
 - Playbook taken from the project's prompts, frozen and committed (8743cfe) BEFORE running on real data.
 - UNSEEN period (Jul-Nov 2026, after Claude's training data): 54 trades, +Rs 7,402, win 44%, PF 1.15, t +0.4
