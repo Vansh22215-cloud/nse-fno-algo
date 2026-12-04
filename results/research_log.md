@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - stock signals as intraday cash (MIS) instead of options (algo/mis_book.py -> results/mis_book.md)
+- Why: the stock book's edge is in the stock price (+0.153%/trade net of 0.08%, t 6.7, 12/12 years) but ATM options
+  give it away (BOSCH +2.6% -> CE -Rs 16k; HCLTECH +0.4% -> CE -Rs 2,483).
+- MIS replay 2015-26 on the real Rs 31,155 (exact Zerodha MIS charges + 0.03% slippage each side):
+  ~Rs 51.9k a trade (5x / 3): +Rs 2.33 lakh, 10/12 years, ~Rs 19k a year, but max drawdown -Rs 40.8k (> the fund),
+  2023 -Rs 23k. Risk-based 1-3%: +Rs 0.97-2.1 lakh, drawdown -Rs 20-34k. Edge real but thin vs this fund.
+- Live 30 Nov - 4 Dec at Rs 26k a trade (2.5x): +Rs 1,720 on the same 15 signals (options record swung -16k..+15.6k).
+- Added as a TRACKING line on the dashboard (no change to live trading); owner to decide whether to switch.
+
 ## 2026-12-04 - owner's idea: quick CE/PE scalps (breakout, retest, reversal from day high, round levels)
 - algo/scalps.py -> results/scalps_test.md: 5 setups x 4 exits on NIFTY 1-min 2015-26, random-direction baseline,
   walk-forward. All quick exits (target 0.08-0.15%, 15-30 min) lose in 0-4/12 years, same as random. Day-high

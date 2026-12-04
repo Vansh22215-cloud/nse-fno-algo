@@ -110,6 +110,15 @@ def build(today):
     if st:
         L += ["", f"<i>Tracking only - 1 futures lot each (needs ~₹1-2.5 lakh margin per lot): "
                   f"₹{sum(x['rupees'] for x in st):+,.0f} today</i>"]
+    allst = [x for x in stock_rows() if x.get("px_out") is not None]
+    if allst:
+        from .live import real_fund
+        from .mis_book import mis_pnl
+        n_ = real_fund() * 2.5 / 3                     # 2.5x of the real balance over 3 trades
+        td = sum(mis_pnl(x, n_)[0] for x in st if x.get("px_out") is not None)
+        tot = sum(mis_pnl(x, n_)[0] for x in allst)
+        L += [f"<i>Tracking only - same signals as INTRADAY STOCK (MIS, ₹{n_:,.0f} a trade): ₹{td:+,.0f} today, "
+              f"₹{tot:+,.0f} since {min(x['day'] for x in allst)}</i>"]
     try:
         sh = [t for t in json.loads((RESULTS / "paper_trades.json").read_text())
               if t.get("shadow") and str(t.get("closed", ""))[:10] == str(today)]
