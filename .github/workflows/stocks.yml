@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb"
         required: true
         default: download+test
 
@@ -69,6 +69,9 @@ jobs:
       - name: ODTA agent backtest (Claude as trader, frozen playbook)
         if: github.event.inputs.step == 'odta'
         run: python -m algo.ext_odta
+      - name: india-trading-bot RSI2 backtest
+        if: github.event.inputs.step == 'itb'
+        run: python -m algo.ext_itb rsi2
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
