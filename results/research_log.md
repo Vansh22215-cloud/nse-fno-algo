@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - price-action engine on 218 F&O stocks as intraday cash (results/pa_stocks.md)
+- Same families A0/A1/B/C, context 60/30/15m, entry 5m, both sides, cost 0.08%. 9,029,487 trades 2015-26.
+- Gross avg R: A0 +0.026, A1 +0.038, B +0.014, C +0.021 vs random +0.015 to +0.025 -> no real edge.
+- Net avg R: A0 -0.199, A1 -0.147, B -0.156, C -0.209 (costs ~0.17R at 0.45-0.54% stops). Shorts lose less than
+  longs; no trend/VIX regime is positive. A1 retest better than A0 (-0.15 vs -0.20R) but still negative.
+- Selection: 0 of 24 variants pass in-sample. Per stock: 4/218 positive in-sample, 1 (IDEA) also out-of-sample ->
+  chance. REJECTED, nothing promoted, live_signals stays false.
+
 ## 2026-12-04 - price-action & trade-structure engine on NIFTY/BANKNIFTY (algo/mtf/pa.py -> results/pa_engine.md)
 - Families fixed before results: A0 breakout-close, A1 breakout->retest->confirmation, B sweep->reclaim->reversal,
   C rejection at PDH/PDL/PWH/PWL/20-day/swing zones. Context 60/30/15m, entry 5/3/1m, both sides, structural stop

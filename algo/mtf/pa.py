@@ -384,7 +384,7 @@ def stats(x):
                 win=100 * (x > 0).mean(), pf=w / ls if ls > 0 else np.inf, dd=(eq - np.maximum.accumulate(eq)).min())
 
 
-def report(t):
+def report(t, grid_csv="pa_grid.csv"):
     L = ["# Price-action & trade-structure engine - 3 strategy families (rules fixed before results)", "",
          __doc__.split("\n\n", 1)[0], "", f"{len(t):,} trades. R = planned loss; all figures AFTER costs.", ""]
     H = ("| Index | Family | Context | Entry TF | Side | Trades | Win % | Avg R | PF | t | Max DD (R) | 2015-22 avg R | "
@@ -402,7 +402,7 @@ def report(t):
                  f"{s['avg']:+.3f} | {s['pf']:.2f} | {s['t']:+.1f} | {s['dd']:.0f} | {si['avg']:+.3f} | {so['avg']:+.3f} | "
                  f"{oos.rnd_net.mean():+.3f} | {g.eod_net.mean():+.3f} |")
     G = pd.DataFrame(grid)
-    G.to_csv(RESULTS / "pa_grid.csv", index=False)
+    G.to_csv(RESULTS / grid_csv, index=False)
     L += ["", "## 2. Family totals (all contexts, entry TFs, both sides)", "",
           "| Family | Trades | Win % | Avg R | PF | 2015-22 | 2023-26 | Random 2023-26 | Cost x2: 2023-26 |", "|---|---|---|---|---|---|---|---|---|"]
     for f, g in t.groupby("fam"):
@@ -467,7 +467,7 @@ def run():
         t["sym"] = t["ix"]
         t.groupby("sym").agg(n=("R_net", "size"), avg=("R_net", "mean")).to_csv(RESULTS / "pa_stocks_by_stock.csv")
         t["ix"] = "STOCKS"                     # pooled across the F&O universe (per-stock in the trades file)
-        L, G, sel = report(t)
+        L, G, sel = report(t, "pa_stocks_grid.csv")
         L[0] += " - F&O STOCKS as intraday cash (cost 0.08%)"
         (RESULTS / "pa_stocks.md").write_text("\n".join(L) + "\n")
         print("\n".join(L[-40:]))

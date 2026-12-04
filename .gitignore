@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .env
 results/pa_trades.parquet
+results/pa_stocks_part*.parquet
