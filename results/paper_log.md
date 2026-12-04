@@ -125,3 +125,18 @@ gap & go: LONG FORTIS26DECFUT x775 in 836.5 @ 10:55, stop 825.95, out 874.95 (15
 
 📉 Also exit if KEI rises above ₹3,699.20 · target ₹3,620.00
 ⏰ Exit by 3:15 PM
+
+**2026-12-04 12:08** 🔻 SELL <b>CUB</b> | Institutional Momentum (12:00)
+
+📈 Stock Entry: ₹216.15
+
+💹 <b>OPTION: 215 PE · 29 Dec</b>
+
+- Entry: ₹9.88
+- Qty: 2325
+- Investment: ₹22,971
+
+❌ <b>Not for your account</b> - needs ₹22,971, your free balance is ₹13,995. Skip.
+
+📉 Also exit if CUB rises above ₹218.25 · target ₹209.85
+⏰ Exit by 3:15 PM

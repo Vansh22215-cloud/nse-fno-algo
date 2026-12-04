@@ -170,6 +170,20 @@
    "opt_fits": true,
    "real_fits": false,
    "real_invested": 24596
+  },
+  "CUB": {
+   "strat": "S3 institutional",
+   "side": -1,
+   "px_in": 216.15,
+   "stop": 218.25,
+   "t_in": "2026-12-04 12:00:00",
+   "exited": false,
+   "alerted": "2026-12-04 12:06:36.160696",
+   "opt": "CUB26DEC215PE",
+   "opt_invested": 22971,
+   "opt_fits": false,
+   "real_fits": false,
+   "real_invested": 22971
   }
  }
 }
