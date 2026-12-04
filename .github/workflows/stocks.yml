@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | popular"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | popular | pa"
         required: true
         default: download+test
 
@@ -75,6 +75,9 @@ jobs:
       - name: Popular internet setups on F&O stocks (OHL, CPR, Camarilla)
         if: github.event.inputs.step == 'popular'
         run: python -m algo.popular stocks
+      - name: Price-action engine (3 families) on F&O stocks
+        if: github.event.inputs.step == 'pa'
+        run: python -m algo.mtf.pa stocks
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |

@@ -34,8 +34,8 @@ def expected_minutes(tf, k):
     return max(0, min(tf, SESSION_MINUTES - start))
 
 
-def resample(m1, tf):
-    """1-minute candles -> tf-minute (int) or 'day' candles.
+def resample(m1, tf, step=1):
+    """step-minute base candles (1-minute, or 5-minute for stocks) -> tf-minute (int) or 'day' candles.
     Columns: open high low close volume, start (label), close_time, n (minutes present), expected, complete."""
     if tf == "day":
         d = m1.groupby(m1.index.normalize())
@@ -56,7 +56,7 @@ def resample(m1, tf):
         kk = ((minutes_of(b.index) - OPEN_MIN) // tf).astype(int)
         b["expected"] = [expected_minutes(tf, x) for x in kk]
         b["close_time"] = b.index + pd.to_timedelta(b["expected"], unit="m")
-    b["complete"] = b["n"] >= b["expected"]
+    b["complete"] = b["n"] * step >= b["expected"]
     b.index.name = "start"
     return b
 
