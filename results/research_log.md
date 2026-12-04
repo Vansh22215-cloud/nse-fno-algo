@@ -1,5 +1,19 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - External projects 6 and 7 (search list): both rejected
+- **palaemon-codes/vix-strategy-backtest** (VIX-vs-synthetic-IV z-score spread -> long/short India VIX FUTURES).
+  Not tradable for us: India VIX futures have almost no volume/open interest on NSE (the author says so), roll costs
+  unmodelled, results are 18 months (Jan 2023 - Jul 2024) with parameters grid-searched on that same window (no
+  out-of-sample), and the signal needs 15-45 DTE monthly IV which our real-price cache does not hold. Rejected
+  without a port - no tradable instrument inside ATLAS's options-and-budget rules.
+- **mdsohelmondal/Vectorized-Options-Backtester** (09:20 short strangle, Rs 50 legs, 50% leg stop, exit 15:20;
+  their P&L gross, no costs). Ported as algo/ext_strangle.py -> results/ext_strangle.md. Model prices 2015-26 look
+  excellent (+Rs 5-10 lakh) but REAL NSE bhavcopy prices 2019-26 show the edge lives in the opening print: sell 10%
+  below the open and every version loses (Rs 25 legs -Rs 81k, Rs 50 legs -Rs 2.3 lakh); the hedged versions a
+  Rs 31k fund could margin lose even with the open fill. Naked = Rs 1-1.5 lakh margin. Rejected.
+- Lesson kept: short-premium tests on modelled prices overstate the edge ~40%; always confirm on real prices
+  with a fill haircut.
+
 ## 4 Dec 2026 - search-list repo 1: github.com/Kd6669/nifty-options-vrp-research
 - Very rigorous NIFTY short-dated VRP research on 43M real option rows 2021-26. Its own verdict: preregistered VRP rules
   REJECTED net of costs; a post-hoc gated short iron fly is shadow-only with zero live capital.
