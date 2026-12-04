@@ -1,5 +1,25 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 (night) - owner's batch of 5 repos: all rejected
+- **amitkumarpatel/nifty-iron-condor-backtest** (careful real-price replay of a monthly NIFTY condor, 43 DTE entry,
+  ~30-delta shorts, 300-400 pt wings; +Rs 85.7k 2021-26 on 1 lot). Not ported: one trade can lose ~Rs 11-13.6k (their
+  own figure) against our Rs 1,558 per-trade cap, a hedged condor needs ~Rs 40-60k margin, rules were re-tuned many
+  times on the same ~36-60 trades (their own caveats), and it is a monthly, not a daily, system. Our real-price cache
+  holds only <= 7 DTE options. Rejected for our fund; worth a look only above ~Rs 3 lakh.
+- **CHRIS5992/NIFTY-Gamma-Scalper** ('Momentum Surge' sells the ATM straddle after premium spikes; best of 12 sweeps:
+  460 trades, 80% win, avg win +5.9 / loss -6.3 pts). Costs are set at 0.4 pt + 10 bps per trade; a real straddle
+  round trip is 4 orders (Rs 80 = 1.2 pts at lot 65) + STT 0.15% + spreads of 0.5-1 pt per leg per side = 4-6 pts,
+  more than its ~4 pt gross edge. Needs option volume + PCR (no history here), naked margin Rs 2-2.5 lakh, chosen
+  in-sample. Rejected.
+- **kfinance/...Monte-Carlo...Greeks-Engine**: GBM simulation, not a backtest (its own note); conclusion 'implied vol
+  > realised' is the variance premium our real-price tests found unharvestable at real fills on a small fund. Rejected.
+- **deshwalmahesh/NSE-Stock-Scanner** (2022): manual screening toolkit (patterns/indicators), no rule set with results
+  to test; our own stock scans already cover gap/momentum. Rejected.
+- **atrybyme/Open-Interest-NSE-Live-Analysis** (max pain, PCR; algo/ext_maxpain.py on REAL NSE OI, 407 expiries
+  2019-26): max pain loses to the previous close as a guess (39% nearer), the expiry move went towards it 43%
+  (z -1.9). PCR's apparent effect is the 5-day trend (t 3.6 -> 0.7 after controlling); trade version t 0.3, 2023-26
+  negative. Rejected.
+
 ## 2026-12-04 (eve) - owner re-sent 6 repos; 5 already tested, 1 new
 - Already done (see entries below): sahilempire/nifty-options-research-lab, JATINDHURVE/nifty-options-research,
   Kd6669/nifty-options-vrp-research, palaemon-codes/vix-strategy-backtest, mdsohelmondal/Vectorized-Options-Backtester.
