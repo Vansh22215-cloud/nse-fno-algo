@@ -1,6 +1,6 @@
 # MTF engine - Phase 2: data coverage and validation (Kite data only)
 
-Generated 2026-12-04 17:19. Source: Kite Connect historical API (stored parquet in data/). No other source is used; nothing is filled or interpolated.
+Generated 2026-12-04 17:46. Source: Kite Connect historical API (stored parquet in data/). No other source is used; nothing is filled or interpolated.
 
 ## NIFTY
 
@@ -8,6 +8,7 @@ Generated 2026-12-04 17:19. Source: Kite Connect historical API (stored parquet 
 - full: 2900, partial (few minutes missing): 28, special session: 10, short / outage: 5
 - missing minutes inside regular sessions: 5,415 (no candle; NOT filled) · duplicate candles: 0 · impossible OHLC: 0
 - zero-volume candles: 1,098,798 of 1,098,798 (an index has no traded volume - use futures volume)
+- repeated dates in Kite's daily file: 0
 - days in Kite's daily file but with NO minute candles: 7 (01 Jan 2015, 02 Jan 2015, 05 Jan 2015, 06 Jan 2015, 07 Jan 2015, 08 Jan 2015, 16 Jan 2015)
 - special / short sessions: 11 Nov 2015 (0 min, special session), 30 Oct 2016 (0 min, special session), 19 Oct 2017 (0 min, special session), 07 Nov 2018 (0 min, special session), 27 Oct 2019 (0 min, special session), 14 Nov 2020 (0 min, special session), 24 Feb 2021 (54 min, short / outage), 04 Nov 2021 (0 min, special session), 24 Oct 2022 (0 min, special session), 12 Nov 2023 (0 min, special session), 02 Mar 2024 (105 min, short / outage), 18 May 2024 (105 min, short / outage), 01 Nov 2024 (0 min, special session), 21 Oct 2025 (60 min, short / outage), 08 Nov 2026 (70 min, short / outage)
 
@@ -34,6 +35,7 @@ Generated 2026-12-04 17:19. Source: Kite Connect historical API (stored parquet 
 - full: 2899, partial (few minutes missing): 29, special session: 10, short / outage: 5
 - missing minutes inside regular sessions: 5,462 (no candle; NOT filled) · duplicate candles: 0 · impossible OHLC: 0
 - zero-volume candles: 1,098,751 of 1,098,751 (an index has no traded volume - use futures volume)
+- repeated dates in Kite's daily file: 4 (29 Jun 2015, 02 Jul 2015, 10 Aug 2015, 11 Nov 2015; the last one is used)
 - days in Kite's daily file but with NO minute candles: 7 (01 Jan 2015, 02 Jan 2015, 05 Jan 2015, 06 Jan 2015, 07 Jan 2015, 08 Jan 2015, 16 Jan 2015)
 - special / short sessions: 11 Nov 2015 (0 min, special session), 30 Oct 2016 (0 min, special session), 19 Oct 2017 (0 min, special session), 07 Nov 2018 (0 min, special session), 27 Oct 2019 (0 min, special session), 14 Nov 2020 (0 min, special session), 24 Feb 2021 (54 min, short / outage), 04 Nov 2021 (0 min, special session), 24 Oct 2022 (0 min, special session), 12 Nov 2023 (0 min, special session), 02 Mar 2024 (105 min, short / outage), 18 May 2024 (105 min, short / outage), 01 Nov 2024 (0 min, special session), 21 Oct 2025 (60 min, short / outage), 08 Nov 2026 (70 min, short / outage)
 
@@ -60,6 +62,7 @@ Generated 2026-12-04 17:19. Source: Kite Connect historical API (stored parquet 
 - full: 2900, partial (few minutes missing): 27, special session: 10, short / outage: 5
 - missing minutes inside regular sessions: 5,415 (no candle; NOT filled) · duplicate candles: 0 · impossible OHLC: 2547
 - zero-volume candles: 1,098,411 of 1,098,411 (an index has no traded volume - use futures volume)
+- repeated dates in Kite's daily file: 3 (29 Jun 2015, 02 Jul 2015, 10 Aug 2015; the last one is used)
 - days in Kite's daily file but with NO minute candles: 7 (01 Jan 2015, 02 Jan 2015, 05 Jan 2015, 06 Jan 2015, 07 Jan 2015, 08 Jan 2015, 16 Jan 2015)
 - special / short sessions: 11 Nov 2015 (0 min, special session), 30 Oct 2016 (0 min, special session), 19 Oct 2017 (0 min, special session), 07 Nov 2018 (0 min, special session), 27 Oct 2019 (0 min, special session), 14 Nov 2020 (0 min, special session), 24 Feb 2021 (53 min, short / outage), 04 Nov 2021 (0 min, special session), 24 Oct 2022 (0 min, special session), 12 Nov 2023 (0 min, special session), 02 Mar 2024 (105 min, short / outage), 18 May 2024 (105 min, short / outage), 01 Nov 2024 (0 min, special session), 21 Oct 2025 (60 min, short / outage), 08 Nov 2026 (70 min, short / outage)
 

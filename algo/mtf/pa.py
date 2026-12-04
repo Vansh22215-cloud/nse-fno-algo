@@ -326,15 +326,25 @@ def build_stocks():
 
 
 def build(ixs):
-    rows = []
+    """Each index is saved to results/pa_trades_<IX>.parquet as soon as it finishes; existing files are reused
+    (delete them to recompute)."""
+    parts = []
     for ix in ixs:
+        f = RESULTS / f"pa_trades_{ix}.parquet"
+        if f.exists():
+            parts.append(pd.read_parquet(f))
+            continue
+        rows = []
         I = Index(ix)
         for C in CTX:
             for E in I.ent:
                 r = run_combo(I, C, E)
                 rows += r
                 print(ix, C, E, len(r), flush=True)
-    t = pd.DataFrame(rows)
+        p = pd.DataFrame(rows)
+        p.to_parquet(f)
+        parts.append(p)
+    t = pd.concat(parts, ignore_index=True)
     t["year"] = t.day.dt.year
     t["cost_r"] = COST / t.risk_pct
     for k in ("R", "eod", "rnd"):

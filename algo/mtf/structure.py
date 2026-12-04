@@ -86,6 +86,7 @@ def day_levels(sym, path=None):
     d = pd.read_parquet(path or DATA / f"{sym}_day.parquet")
     d.index = pd.to_datetime(d.index).normalize()
     d = d[["open", "high", "low", "close"]].sort_index()
+    d = d[~d.index.duplicated(keep="last")]                 # Kite day files can repeat a date
     wk = d.index.to_period("W")
     wh = d.groupby(wk).high.max()
     wl = d.groupby(wk).low.min()

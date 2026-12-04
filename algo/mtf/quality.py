@@ -67,6 +67,8 @@ def run():
         dd = pd.read_parquet(DATA / f"{sym}_day.parquet")
         dfile = set(pd.to_datetime(dd.index).normalize())
         miss_days = sorted(dfile - set(r.index))
+        di = pd.to_datetime(dd.index).normalize()
+        dup_days = sorted(set(di[di.duplicated()]))
         st = r.status.value_counts()
         L += [f"## {sym}", "",
               f"- 1-minute: {len(raw):,} candles, {raw.index.min():%d %b %Y} - {raw.index.max():%d %b %Y}, {len(r):,} days",
@@ -75,6 +77,8 @@ def run():
               f"(no candle; NOT filled) · duplicate candles: {int(r.dup.sum())} · impossible OHLC: {int(r.bad.sum())}",
               f"- zero-volume candles: {int(r.vol0.sum()):,} of {len(raw):,} "
               f"({'an index has no traded volume - use futures volume' if r.vol0.sum() > 0.9 * len(raw) else 'traded instrument'})",
+              f"- repeated dates in Kite's daily file: {len(dup_days)}"
+              + (" (" + ", ".join(f"{d:%d %b %Y}" for d in dup_days) + "; the last one is used)" if dup_days else ""),
               f"- days in Kite's daily file but with NO minute candles: {len(miss_days)}"
               + (" (" + ", ".join(f"{d:%d %b %Y}" for d in miss_days[:10]) + ")" if miss_days else ""),
               "- special / short sessions: " + ", ".join(f"{d:%d %b %Y} ({int(x.present)} min, {x.status})"
