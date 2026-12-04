@@ -2,6 +2,8 @@
 
 PRICE-ACTION & TRADE-STRUCTURE ENGINE - three strategy families, rules fixed before any result was seen.
 
+**VERDICT: REJECTED.** Every family loses after costs, none beats random entries in 2023-26, and 0 of 144 variants pass in-sample. Nothing promoted; live signals stay off.
+
 376,378 trades. R = planned loss; all figures AFTER costs.
 
 ## 1. Every family x context x entry timeframe x side (structural target)

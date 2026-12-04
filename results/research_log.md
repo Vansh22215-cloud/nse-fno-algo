@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - price-action & trade-structure engine on NIFTY/BANKNIFTY (algo/mtf/pa.py -> results/pa_engine.md)
+- Families fixed before results: A0 breakout-close, A1 breakout->retest->confirmation, B sweep->reclaim->reversal,
+  C rejection at PDH/PDL/PWH/PWL/20-day/swing zones. Context 60/30/15m, entry 5/3/1m, both sides, structural stop
+  and target, completed candles only, non-repainting swings. 376,378 trades 2015-26, costs 0.012%/side.
+- After costs avg R: A0 -0.098, A1 -0.109, B -0.113, C -0.159; 2023-26 no better than random entries.
+  Before costs: A0 ~0R (= random), A1 -0.01, B -0.01 to -0.06, C -0.03 to -0.04 (levels break more than they hold).
+- 74% of breakouts retested within 60 min, but the retest entry was not better (stop usually wider, not tighter).
+- No trend/VIX regime turns any family positive. Selection: 0 of 144 variants pass in-sample -> REJECTED, nothing
+  promoted, config/mtf.json live_signals stays false. F&O stocks (MIS costs) run separately -> results/pa_stocks.md.
+
 ## 2026-12-04 - SWITCH: stock signals traded as intraday cash (MIS) from 7 Dec (owner's decision)
 - Alerts now say "INTRADAY (MIS): BUY/SELL N shares", SL-M at the signal stop, risk with costs; exit alerts say
   square off. Size: position <= real balance x 2.5/3 (~Rs 26k), loss at stop incl. costs <= 5%, max 3 open, no new
