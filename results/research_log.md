@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - SWITCH: stock signals traded as intraday cash (MIS) from 7 Dec (owner's decision)
+- Alerts now say "INTRADAY (MIS): BUY/SELL N shares", SL-M at the signal stop, risk with costs; exit alerts say
+  square off. Size: position <= real balance x 2.5/3 (~Rs 26k), loss at stop incl. costs <= 5%, max 3 open, no new
+  trade after -10% on the day. F&O-ban stocks allowed (the ban is for F&O positions, not cash).
+- Paper fund counts MIS P&L from 7 Dec (entry = first 5-min open after the alert); options kept as tracking line.
+- Honest expectation (backtest, Rs 26k a trade): +Rs 18 a trade, ~Rs 8k a year in 2023-26, max drawdown -Rs 19.8k,
+  worst day -Rs 2,651. Better than options on the same signals, but small. Tests: tests/test_mis.py (26 pass).
+
 ## 2026-12-04 - chart & candle patterns with confirmation candle, SL, 1:2 exits (algo/patterns.py -> results/patterns.md)
 - Owner's idea: read patterns on several timeframes, wait for confirmation, SL beyond the pattern, exit at 1:2.
 - Tested ENGULF, PIN (hammer/shooting star), STAR, SOLDIERS/CROWS, INSIDE bar, DOUBLE top/bottom, HEAD & SHOULDERS,

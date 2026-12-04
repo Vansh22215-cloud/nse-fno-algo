@@ -192,8 +192,10 @@ def live():
         st = {}
     day = st.setdefault(str(today), {})
     banned = ban_list()
+    from .mis_book import MIS_FROM
+    mis_on = str(today) >= MIS_FROM
     for r in b.itertuples():
-        if r.sym in banned and r.sym not in day:
+        if r.sym in banned and r.sym not in day and not mis_on:
             day[r.sym] = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in),
                               exited=True, alerted=str(t_now), missed=True, banned=True)
             tell(f"🚫 {r.sym} signal ({r.strat}, {pd.Timestamp(r.t_in):%H:%M}) - SKIP: the stock is in today's "
@@ -245,6 +247,8 @@ def live():
                     rec.update(real_fits=rfits, real_invested=round(rinv))
                     opt_line = (f"\n\n💹 <b>OPTION: {strike:g} {typ} · {exp:%d %b}</b>\n\n"
                                 f"- Entry: ₹{ltp:,.2f}\n- Qty: {olot}\n- Investment: ₹{inv:,.0f}" + rl)
+            if mis_on:
+                opt_line = mis_alert(r, rec, day, tgt)
             day[r.sym] = rec
             name = {"gap & go": "Gap & Go", "S3 institutional": "Institutional Momentum"}.get(r.strat, r.strat)
             tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
@@ -258,9 +262,74 @@ def live():
             a["exited"] = True
             rs = r.pct / 100 * r.px_in * lot
             tell(f"🔴 <b>EXIT {r.sym}</b> - stock hit its {r.why} (₹{r.px_out:,.2f})\n"
-                 + (f"👉 SELL {a['opt']} now at market" if a.get("opt") and a.get("real_fits", a.get("opt_fits")) else "Signal closed (it was not for your account)"))
+                 + (f"👉 Square off now: {'SELL' if a['side'] > 0 else 'BUY'} {a['mis_qty']} {r.sym} (MIS) at market"
+                    if a.get("mis_qty") and a.get("mis_fits") else
+                    f"👉 SELL {a['opt']} now at market" if a.get("opt") and a.get("real_fits", a.get("opt_fits"))
+                    else "Signal closed (it was not for your account)"))
     ALERT_F.write_text(json.dumps(st, indent=1, default=str))
     print(f"{t_now:%H:%M} {len(frames)} stocks, {len(b)} book trade(s) today", flush=True)
+
+
+def mis_alert(r, rec, day, tgt):
+    """Alert block for the owner's REAL account: the stock as intraday cash (Zerodha MIS). Updates rec."""
+    from .live import real_fund, tick, day_pnl, MAX_LOSS_DAY
+    from .mis_book import mis_size, MAX_OPEN
+    rf = real_fund()
+    qty, notional, margin, risk = mis_size(r.px_in, r.stop, rf)
+    open_n = sum(1 for x in day.values() if x.get("mis_fits") and not x["exited"])
+    used = sum(x.get("mis_margin", 0) for x in day.values() if x.get("mis_fits") and not x["exited"])
+    why = ("position too small" if qty < 1 else f"{MAX_OPEN} MIS trades already open" if open_n >= MAX_OPEN else
+           f"needs ₹{margin:,.0f} margin, ₹{rf - used:,.0f} free" if margin > rf - used else
+           "today's 10% loss limit reached" if day_pnl() <= -MAX_LOSS_DAY else "")
+    rec.update(mis_qty=qty, mis_margin=round(margin), mis_fits=not why, mis_risk=round(risk),
+               real_fits=not why, real_invested=round(margin))
+    if why:
+        return f"\n\n❌ <b>Not for your account</b> - {why}. Skip."
+    act = "BUY" if r.side > 0 else "SELL (short)"
+    return (f"\n\n🏦 <b>INTRADAY (MIS): {act} {qty} shares</b>\n- Position: ₹{notional:,.0f} · margin ~₹{margin:,.0f}\n"
+            f"\n🛑 <b>Stop-loss (Kite SL-M, MIS):</b> {'SELL' if r.side > 0 else 'BUY'} {qty} · trigger ₹{tick(r.stop):,.2f}\n"
+            f"💰 Risk: ~₹{risk:,.0f} with costs (max 5% of your ₹{rf:,.0f})"
+            + (f"\n🎯 Target: ₹{tick(tgt):,.2f}" if tgt else ""))
+
+
+def mis_legs(rows, frames, alerts, today):
+    """Paper: each stock signal as intraday cash (MIS) sized like the alert. Entry = first 5-min open after the alert
+    reached the owner; exit = the signal's exit price. At most MAX_OPEN open, no new trade after -10% on the day."""
+    from .live import real_fund
+    from .mis_book import mis_size, mis_charges, SLIP, MAX_OPEN
+    rf = real_fund()
+    open_ = []
+    day_closed = []
+    for r in sorted(rows, key=lambda x: x["t_in"]):
+        a = alerts.get(r["sym"], {})
+        side = 1 if r["side"] == "LONG" else -1
+        t_alert = pd.Timestamp(a.get("alerted") or (pd.Timestamp(r["t_in"]) + timedelta(minutes=5)))
+        t_out = pd.Timestamp(r["t_out"])
+        c = frames.get(r["sym"])
+        after = c[c.index >= t_alert] if c is not None else None
+        if after is None or after.empty or after.index[0] >= t_out:
+            r["mis"] = dict(note="signal over before the alert - not taken", fits=False)
+            continue
+        t_in = after.index[0]
+        entry = float(after["open"].iloc[0])
+        if (entry - r["stop"]) * side <= 0:
+            r["mis"] = dict(note="price already beyond the stop at the alert - not taken", fits=False)
+            continue
+        qty, notional, margin, risk = mis_size(entry, r["stop"], rf)
+        open_ = [x for x in open_ if x > t_in]
+        lost = sum(p for tx, p in day_closed if tx <= t_in)
+        why = ("position too small" if qty < 1 else f"{MAX_OPEN} already open" if len(open_) >= MAX_OPEN else
+               "10% daily loss reached" if lost <= -0.10 * rf else "")
+        e, x = entry * (1 + SLIP * side), r["px_out"] * (1 - SLIP * side)
+        buy, sell = (e, x) if side > 0 else (x, e)
+        pnl = (x - e) * side * qty - mis_charges(buy * qty, sell * qty) if qty else 0.0
+        if not why:
+            open_.append(t_out)
+            day_closed.append((t_out, pnl))
+        r["mis"] = dict(qty=qty, t_entry=str(t_in), entry=round(entry, 2), exit=round(r["px_out"], 2),
+                        notional=round(notional), margin=round(margin), risk=round(risk), pnl=round(pnl),
+                        fits=not why, note=why)
+    return rows
 
 
 def _used_by_index_trades(at):
@@ -384,6 +453,7 @@ def paper(day=None):
     except Exception:
         alerts = {}
     rows = option_legs(k, nfo, rows, today, alerts)
+    rows = mis_legs(rows, frames, alerts, today)
     try:
         capture_stock_options(k, nfo, rows, today)
     except Exception as e:

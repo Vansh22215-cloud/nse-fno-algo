@@ -57,7 +57,8 @@ MAX_LOTS = 3                               # scaling (30 Nov): 1 lot per Rs 48,0
 
 
 def fund_now(before=None):
-    """Starting fund + every realised paper P&L (index options + stock options that fitted the fund).
+    """Starting fund + every realised paper P&L (index options + stock signals that fitted the fund: options before
+    MIS_FROM, intraday cash MIS from then).
     before: only P&L booked before that date (YYYY-MM-DD) - the fund available at the start of a day."""
     def ok(d):
         return before is None or str(d)[:10] < str(before)
@@ -67,7 +68,8 @@ def fund_now(before=None):
         st = json.loads((ROOT / "results" / "stock_paper.json").read_text())
     except Exception:
         st = []
-    stk = sum((x.get("opt") or {}).get("pnl", 0) for x in st if (x.get("opt") or {}).get("fits") and ok(x["day"]))
+    from .mis_book import counted
+    stk = sum(counted(x)[1].get("pnl", 0) for x in st if counted(x)[1].get("fits") and ok(x["day"]))
     return CAPITAL + idx + stk
 
 

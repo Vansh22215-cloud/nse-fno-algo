@@ -17,6 +17,30 @@ from .research import RESULTS
 FUND = 31_155
 LEV = 5
 SLIP = 0.0003
+MIS_FROM = "2026-12-07"          # owner's decision (4 Dec): stock signals traded as MIS from this day; options before
+MIS_SHARE = 2.5 / 3              # each trade uses 2.5x the balance / 3 (3 trades can be open) - half the 5x limit
+MAX_OPEN = 3
+
+
+def mis_size(px, stop, fund, cap_pct=0.05):
+    """-> (qty, notional, margin, risk_rs). Position <= fund x 2.5/3; the loss at the stop INCLUDING charges and
+    slippage stays <= cap_pct (GOAL.md 5%) of the fund."""
+    dist = abs(px - stop)
+    qty = int(fund * MIS_SHARE // px) if px > 0 else 0
+
+    def loss(q):
+        return q * dist + mis_charges(px * q, stop * q) + 2 * SLIP * px * q
+
+    while qty > 0 and loss(qty) > cap_pct * fund:
+        qty -= max(1, qty // 20)
+    return qty, qty * px, qty * px / LEV, (loss(qty) if qty else 0.0)
+
+
+def counted(row):
+    """('mis'|'opt', leg dict) - which version of a stock_paper.json row counts in the paper fund."""
+    if str(row.get("day", "")) >= MIS_FROM and row.get("mis") is not None:
+        return "mis", row["mis"]
+    return "opt", row.get("opt") or {}
 
 
 def mis_charges(buy, sell):

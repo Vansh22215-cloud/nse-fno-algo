@@ -9,7 +9,8 @@ import pandas as pd
 
 from .research import RESULTS
 
-NAMES = {"opt gap & go": "Stock options: gap & go", "opt S3 institutional": "Stock options: institutional momentum",
+NAMES = {"mis gap & go": "Stocks intraday (MIS): gap & go",
+         "mis S3 institutional": "Stocks intraday (MIS): institutional momentum", "opt gap & go": "Stock options: gap & go", "opt S3 institutional": "Stock options: institutional momentum",
          "condor": "NIFTY/BANKNIFTY expiry condor", "trend": "Afternoon trend (options)",
          "demand": "NIFTY demand-zone (options)", "gap & go": "Stock futures: gap & go",
          "S3 institutional": "Stock futures: institutional momentum"}
@@ -25,9 +26,15 @@ def trades():
                                  pnl=float(t["pnl"])))
     except Exception:
         pass
+    from .mis_book import counted
     for t in stock_rows():
-        o = t.get("opt") or {}
-        if o.get("fits"):
+        kind, o = counted(t)
+        if not o.get("fits"):
+            continue
+        if kind == "mis":
+            rows.append(dict(day=t["day"], strat="mis " + t["strat"], pnl=float(o["pnl"]),
+                             what=f"{t['sym']} {t['side']} {o['qty']} sh {o['entry']}→{o['exit']} (MIS, ₹{o['notional']:,} position)"))
+        else:
             rows.append(dict(day=t["day"], strat="opt " + t["strat"], pnl=float(o["pnl"]),
                              what=f"{o['sym']} x{o['lot']} {o['entry']}→{o['exit']} (₹{o['invested']:,} in)"))
     t = pd.DataFrame(rows, columns=["day", "strat", "what", "pnl"])
@@ -103,10 +110,11 @@ def build(today):
         for s, g in t.groupby("strat"):
             L.append(f"  {NAMES.get(s, s)}: ₹{g.pnl.sum():+,.0f} ({len(g)} trades)")
     st = [x for x in stock_rows() if x["day"] == str(today)]
-    skipped = [x for x in st if not (x.get("opt") or {}).get("fits")]
+    from .mis_book import counted
+    skipped = [x for x in st if not counted(x)[1].get("fits")]
     if skipped:
         L += ["", "<b>Signals not taken with your fund</b>"]
-        L += [f"  • {x.get('sym', x.get('contract'))} {x['side']}: {(x.get('opt') or {}).get('note') or 'no option'}" for x in skipped]
+        L += [f"  • {x.get('sym', x.get('contract'))} {x['side']}: {counted(x)[1].get('note') or 'no option'}" for x in skipped]
     if st:
         L += ["", f"<i>Tracking only - 1 futures lot each (needs ~₹1-2.5 lakh margin per lot): "
                   f"₹{sum(x['rupees'] for x in st):+,.0f} today</i>"]
@@ -117,8 +125,13 @@ def build(today):
         n_ = real_fund() * 2.5 / 3                     # 2.5x of the real balance over 3 trades
         td = sum(mis_pnl(x, n_)[0] for x in st if x.get("px_out") is not None)
         tot = sum(mis_pnl(x, n_)[0] for x in allst)
-        L += [f"<i>Tracking only - same signals as INTRADAY STOCK (MIS, ₹{n_:,.0f} a trade): ₹{td:+,.0f} today, "
-              f"₹{tot:+,.0f} since {min(x['day'] for x in allst)}</i>"]
+        from .mis_book import MIS_FROM
+        if str(today) < MIS_FROM:
+            L += [f"<i>Tracking only - same signals as INTRADAY STOCK (MIS, ₹{n_:,.0f} a trade): ₹{td:+,.0f} today, "
+                  f"₹{tot:+,.0f} since {min(x['day'] for x in allst)}</i>"]
+        else:
+            ot = sum((x.get("opt") or {}).get("pnl", 0) for x in st if (x.get("opt") or {}).get("fits"))
+            L += [f"<i>Tracking only - the same signals as 1-ITM stock options would have made ₹{ot:+,.0f} today</i>"]
     try:
         sh = [t for t in json.loads((RESULTS / "paper_trades.json").read_text())
               if t.get("shadow") and str(t.get("closed", ""))[:10] == str(today)]
