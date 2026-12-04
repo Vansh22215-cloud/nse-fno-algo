@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - external project 3 re-run as the owner asked: Claude playing the agent's trader (results/ext_odta.md)
+- Playbook taken from the project's prompts, frozen and committed (8743cfe) BEFORE running on real data.
+- UNSEEN period (Jul-Nov 2026, after Claude's training data): 54 trades, +Rs 7,402, win 44%, PF 1.15, t +0.4
+  (not significant), max drawdown -Rs 9,036 (29% of the Rs 31,155 fund).
+- 2015-Jun 2026 (secondary): 1,028 trades, -Rs 4.38 lakh, win 27%, PF 0.73, t -3.4, 10 of 11 full years losing;
+  370 signals did not fit the fund. The stock moved +0.00% on average after entry - no directional skill; the option
+  buyer pays decay + costs every trade.
+- -> REJECTED: no edge; the small unseen-period profit is within noise of a strategy that lost in 10/11 years.
+
 ## 4 Dec 2026 - external project 3: github.com/bhavesh0009/options-day-trader-agent
 - An LLM agent (Google ADK + Gemini) that picks stocks and option trades by discretion (prompts like 'unusual volume -
   you decide the threshold', Google news search, chart reading). No fixed entry/exit rules, no backtest or results in
