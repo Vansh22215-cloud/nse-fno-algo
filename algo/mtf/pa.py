@@ -292,36 +292,57 @@ def run_combo(I, C, E):
 COST_STOCK = 0.08            # % per trade as intraday cash (MIS charges + slippage), same as the stock book
 
 
-def build_stocks():
-    """F&O stocks (Actions: data/stocks, 5-minute + day). Context 60/30/15 from 5-minute, entry on 5-minute."""
+def _stock_rows(args):
+    """One stock (runs in a worker process). -> list of trade rows."""
+    f, vix = args
+    sym = f.name.split("_")[0]
+    dayf = f.with_name(f"{sym}_day.parquet")
+    if not dayf.exists():
+        return []
+    m = pd.read_parquet(f)
+    mi = m.index.hour * 60 + m.index.minute
+    m = m[(mi >= 555) & (mi < 930) & (m[["open", "high", "low", "close"]] > 0).all(axis=1)]
+    m = m[~m.index.duplicated()].sort_index()
+    if len(m) < 5000:
+        return []
+    try:
+        I = Index(sym, m=m, lv=day_levels(sym, dayf), vix=vix, step=5, ent=(5,))
+        rows = []
+        for C in CTX:
+            rows += run_combo(I, C, 5)
+        print(sym, len(rows), flush=True)
+        return rows
+    except Exception as e:
+        print(sym, "failed", str(e)[:80], flush=True)
+        return []
+
+
+def build_stocks(shard=0, nshards=1):
+    """F&O stocks (Actions: data/stocks, 5-minute + day). Context 60/30/15 from 5-minute, entry on 5-minute.
+    shard/nshards: this job's share of the stocks (every nshards-th file); all CPU cores are used.
+    -> results/pa_stocks_part<shard>.parquet"""
+    import os
+    from multiprocessing import Pool
     from ..stocks import SDIR
     v = load("NIFTY")["vix"]
     vix = v.groupby(v.index.normalize()).first()
-    rows = []
-    for f in sorted(SDIR.glob("*_5minute.parquet")):
-        sym = f.name.split("_")[0]
-        dayf = SDIR / f"{sym}_day.parquet"
-        if not dayf.exists():
-            continue
-        m = pd.read_parquet(f)
-        mi = m.index.hour * 60 + m.index.minute
-        m = m[(mi >= 555) & (mi < 930) & (m[["open", "high", "low", "close"]] > 0).all(axis=1)]
-        m = m[~m.index.duplicated()].sort_index()
-        if len(m) < 5000:
-            continue
-        try:
-            I = Index(sym, m=m, lv=day_levels(sym, dayf), vix=vix, step=5, ent=(5,))
-            for C in CTX:
-                rows += run_combo(I, C, 5)
-        except Exception as e:
-            print(sym, "failed", str(e)[:80], flush=True)
-        print(sym, len(rows), flush=True)
-    t = pd.DataFrame(rows)
+    files = sorted(SDIR.glob("*_5minute.parquet"))[shard::nshards]
+    with Pool(os.cpu_count() or 2) as pool:
+        parts = pool.map(_stock_rows, [(f, vix) for f in files], chunksize=1)
+    t = pd.DataFrame([r for p in parts for r in p])
+    t.to_parquet(RESULTS / f"pa_stocks_part{shard}.parquet")
+    print(f"shard {shard}/{nshards}: {len(files)} stocks, {len(t)} trades", flush=True)
+    return t
+
+
+def merge_stocks():
+    import glob
+    t = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(RESULTS / "pa_stocks_part*.parquet")))],
+                  ignore_index=True)
     t["year"] = t.day.dt.year
     t["cost_r"] = COST_STOCK / t.risk_pct
     for k in ("R", "eod", "rnd"):
         t[k + "_net"] = t[k] - t.cost_r
-    t.to_parquet(RESULTS / "pa_stocks_trades.parquet")
     return t
 
 
@@ -438,7 +459,13 @@ def report(t):
 
 def run():
     if "stocks" in sys.argv:
-        t = pd.read_parquet(RESULTS / "pa_stocks_trades.parquet") if "--cached" in sys.argv else build_stocks()
+        if "shard" in sys.argv:
+            k = sys.argv.index("shard")
+            build_stocks(int(sys.argv[k + 1]), int(sys.argv[k + 2]))
+            return
+        t = merge_stocks()
+        t["sym"] = t["ix"]
+        t.groupby("sym").agg(n=("R_net", "size"), avg=("R_net", "mean")).to_csv(RESULTS / "pa_stocks_by_stock.csv")
         t["ix"] = "STOCKS"                     # pooled across the F&O universe (per-stock in the trades file)
         L, G, sel = report(t)
         L[0] += " - F&O STOCKS as intraday cash (cost 0.08%)"
