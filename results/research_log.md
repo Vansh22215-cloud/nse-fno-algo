@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 4 Dec 2026 - search-list repo 1: github.com/Kd6669/nifty-options-vrp-research
+- Very rigorous NIFTY short-dated VRP research on 43M real option rows 2021-26. Its own verdict: preregistered VRP rules
+  REJECTED net of costs; a post-hoc gated short iron fly is shadow-only with zero live capital.
+- Their trade sheet at 1 lot: all 132 signals -Rs 5,573 (PF 0.83); the gated 86 trades +Rs 4,477 in 5.5 years
+  (Rs 52/trade, t 0.7); negative in each of discovery / validation / confirmation splits. 1-lot margin ~Rs 49,000 >
+  the Rs 31,155 account. -> REJECTED.
+
 ## 4 Dec 2026 - external project 5: github.com/je-suis-tm/quant-trading (results/ext_quant.md)
 - Educational collection; applicable ones re-tested on NIFTY + BANKNIFTY 2015-26 with costs.
 - Long-only daily trend systems (MACD 10/21, Awesome Oscillator, Parabolic SAR, Heikin-Ashi): all profitable on paper
