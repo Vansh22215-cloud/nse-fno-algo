@@ -1,5 +1,19 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 (late) - more GitHub repos, one by one: all rejected
+- **chandrunit/nifty-options-backtester** (Stoch RSI + Supertrend, 5-min): their backtest credits fake T1 profit when
+  the oscillator crosses, drops unfinished trades, and its volume filter blocks every index candle. Honest port
+  (algo/ext_stochst.py): ~+-1.5 pts gross a trade, -Rs 920 to -1,125 per futures trade, 0/12 years. Rejected.
+- **veho617/Short-Strangle-group-project** (VIX x DTE adaptive strangle, claims Sharpe 2.78): real bhavcopy
+  (algo/ext_vixstrangle.py). Adaptive grid fitted 2019-22, blind 2023-26 at a 5%-below-open fill: -Rs 40.7k, Sharpe
+  -0.59. Best wide config (+-150, 50% stop) +Rs 1.24 lakh/885 days at that fill but best-of-9, worst day -Rs 8.7k,
+  Rs 1-1.5 lakh margin - not tradable with Rs 31k. Noted for a much larger fund only.
+- **kunal14901 expiry straddle**: 4 trades, option prices from random IV - nothing to test. Rejected.
+- Triage, no testable edge (tools/frameworks or naked selling needing intraday option data + lakh-level margin):
+  workratananmol-hub paper bot (long options lab, no results), iamsanaur/indian-day-trader (planning skills),
+  Rusty-Thunderbird golden-cross options (EMA-cross family, rejected 3 times already), shubhamharwani rolling
+  straddles (naked selling), NeuroTechh/OpenQuant (analytics UI).
+
 ## 2026-12-04 (pm) - search list finished + new repos: all rejected; STT fixed; deflated-Sharpe check adopted
 - **vishalagar/india-trading-bot** (algo/ext_itb.py -> results/ext_itb.md, ext_itb_rsi2.md). S1 opening-range breakout
   on NIFTY/BANKNIFTY: gross ~+2 pts/trade, net -Rs 270 to -560 a trade, 0/12 years. S3 EMA20/50+ADX futures: 18-25
