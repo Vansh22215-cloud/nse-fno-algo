@@ -107,9 +107,9 @@ def _nfo(k):
     return pd.read_csv(io.StringIO(requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60).text))
 
 
-def atm_option(nfo, sym, side, spot, today):
-    """1 lot of the stock's at-the-money option in the trade's direction (CALL for long, PUT for short);
-    the nearest expiry at least 3 days away. -> (tradingsymbol, token, lot) or None"""
+def atm_option(nfo, sym, side, spot, today, itm=0):
+    """1 lot of the stock's option in the trade's direction (CALL for long, PUT for short), `itm` strikes in the money
+    (0 = at the money); the nearest expiry at least 3 days away. -> (tradingsymbol, token, lot) or None"""
     o = nfo[(nfo.name == sym) & (nfo.segment == "NFO-OPT") & (nfo.instrument_type == ("CE" if side > 0 else "PE"))].copy()
     if o.empty:
         return None
@@ -117,9 +117,13 @@ def atm_option(nfo, sym, side, spot, today):
     o = o[o.expiry >= today + timedelta(days=3)]
     if o.empty:
         return None
-    o = o[o.expiry == o.expiry.min()]
-    r = o.iloc[(o.strike - spot).abs().argsort().iloc[0]]
+    o = o[o.expiry == o.expiry.min()].sort_values("strike").reset_index(drop=True)
+    j = int((o.strike - spot).abs().argmin()) - itm * (1 if side > 0 else -1)
+    r = o.iloc[min(max(j, 0), len(o) - 1)]
     return r.tradingsymbol, int(r.instrument_token), int(r.lot_size)
+
+
+ITM = 1     # 4 Dec review on real captured option prices: 1-ITM +Rs 20.1k vs ATM +Rs 15.5k on the same 9 signals
 
 
 def _futures(k, today, nfo=None):
@@ -204,7 +208,7 @@ def live():
             continue
         if r.sym not in day:
             tgt = r.px_in + r.side * 3 * risk if r.strat.startswith("S3") else None
-            leg = atm_option(nfo, r.sym, r.side, r.px_in, today)
+            leg = atm_option(nfo, r.sym, r.side, r.px_in, today, itm=ITM)
             opt_line, used = "", sum(x.get("opt_invested", 0) for x in day.values() if x.get("opt_fits") and not x["exited"])
             from .live import fund_now
             free = fund_now(before=today) - used - _used_by_index_trades(pd.Timestamp(t_now))
@@ -216,6 +220,17 @@ def live():
                     ltp = k.ltp(["NFO:" + osym])["NFO:" + osym]
                 except Exception:
                     ltp = None
+                from .live import real_fund
+                real_free = real_fund() - sum(x.get("real_invested", 0) for x in day.values()
+                                              if x.get("real_fits") and not x["exited"])
+                if ltp and ITM and ltp * olot > real_free:            # 1-ITM does not fit the real balance -> ATM
+                    alt = atm_option(nfo, r.sym, r.side, r.px_in, today, itm=0)
+                    try:
+                        alt_ltp = k.ltp(["NFO:" + alt[0]])["NFO:" + alt[0]] if alt else None
+                    except Exception:
+                        alt_ltp = None
+                    if alt_ltp:
+                        (osym, _, olot), ltp = alt, alt_ltp
                 if ltp:
                     from .live import MAX_LOSS_TRADE, day_pnl, MAX_LOSS_DAY, sl_order
                     inv = ltp * olot
@@ -262,7 +277,7 @@ def _used_by_index_trades(at):
 
 
 def option_legs(k, nfo, rows, today, alerts):
-    """Trade each stock signal through 1 lot of its ATM option, with the owner's fund (CAPITAL).
+    """Trade each stock signal through 1 lot of its option (1-ITM, or the ATM the alert fell back to), with the owner's fund.
     Entry: first 5-min candle after the alert reached the owner (or after the signal candle closed);
     exit: that option's candle when the stock trade exited (stop / target / 15:15). Real Kite option candles."""
     from . import options as O
@@ -273,7 +288,11 @@ def option_legs(k, nfo, rows, today, alerts):
         a = alerts.get(r["sym"], {})
         t_alert = pd.Timestamp(a.get("alerted") or (pd.Timestamp(r["t_in"]) + timedelta(minutes=5)))
         t_exit = pd.Timestamp(r["t_out"])
-        leg = atm_option(nfo, r["sym"], 1 if r["side"] == "LONG" else -1, r["px_in"], today)
+        leg = atm_option(nfo, r["sym"], 1 if r["side"] == "LONG" else -1, r["px_in"], today, itm=ITM)
+        if a.get("opt") and leg and a["opt"] != leg[0]:                # use the contract the alert actually sent
+            hit = nfo[nfo.tradingsymbol == a["opt"]]
+            if len(hit):
+                leg = (a["opt"], int(hit.instrument_token.iloc[0]), int(hit.lot_size.iloc[0]))
         if not leg:
             r["opt"] = dict(note="no option listed")
             continue

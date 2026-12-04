@@ -26,7 +26,7 @@ Live paper plan under these rules (results/portfolio_48k_goal.md, results/exits_
   in the test). Backtest 2015-Nov 2026 on Rs 48,000: avg win 2.9x avg loss, worst trade -Rs 5,687 (overnight gap),
   worst day -Rs 7,502, worst month -Rs 19,040, deepest fall -16.5%; ~Rs 66,000 a year since 2024 (model-priced options -
   being confirmed with real option prices captured daily).
-- **Stock signals** (gap & go, institutional momentum) via 1-lot ATM stock options when they fit the fund, same cap.
+- **Stock signals** (gap & go, institutional momentum) via 1-lot 1-ITM stock options (ATM if 1-ITM does not fit the real balance) when they fit the fund, same cap.
 - **Expiry condor switched OFF**: 94% winners but avg win Rs 514 vs avg loss Rs 2,275, worst -Rs 11,837 - the
   opposite of low-risk/high-reward.
 - Filters (30 Nov): demand zone only on nervous days (VIX >= 60-day median); trend only on moves >= 0.9%.

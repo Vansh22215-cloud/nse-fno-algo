@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - live-week mistakes review on REAL option prices (algo/review_week.py -> results/review_week.md)
+- 9 stock signals with captured option candles (2-4 Dec): 1-ITM +Rs 20.1k vs ATM +Rs 15.5k (as alerted), instant
+  alerts +Rs 3.5k better than actual (5-11 min lag). ADOPTED: stock alerts use 1-ITM (ATM fallback when 1-ITM does not
+  fit the real balance); paper replay uses the contract the alert sent. Test added (23 pass).
+- Other findings: 30 Nov/1 Dec 3-hour alert lag (fixed 1 Dec); gross loss cap (fixed today); fund lock-up skipping later
+  winners (no unbiased fix); premium cap cutting a later-recovering trade (rule kept).
+
 ## 2026-12-04 - stock signals as intraday cash (MIS) instead of options (algo/mis_book.py -> results/mis_book.md)
 - Why: the stock book's edge is in the stock price (+0.153%/trade net of 0.08%, t 6.7, 12/12 years) but ATM options
   give it away (BOSCH +2.6% -> CE -Rs 16k; HCLTECH +0.4% -> CE -Rs 2,483).

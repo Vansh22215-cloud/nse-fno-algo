@@ -43,3 +43,19 @@ def test_futures_book_takes_first_three_a_day_one_per_stock():
 def test_futures_book_handles_no_frames():
     from algo import fnostocks as fs
     assert fs.signals({}, load("NIFTY"), {}).empty
+
+
+def test_option_strike_choice_itm():
+    from datetime import date
+    import pandas as pd
+    from algo.fnostocks import atm_option
+    rows = []
+    for k in (90, 95, 100, 105, 110):
+        for t in ("CE", "PE"):
+            rows.append(dict(name="ABC", segment="NFO-OPT", instrument_type=t, expiry="2026-12-29", strike=k,
+                             tradingsymbol=f"ABC{k}{t}", instrument_token=k, lot_size=100))
+    nfo = pd.DataFrame(rows)
+    d = date(2026, 12, 4)
+    assert atm_option(nfo, "ABC", 1, 101, d)[0] == "ABC100CE"
+    assert atm_option(nfo, "ABC", 1, 101, d, itm=1)[0] == "ABC95CE"       # call ITM = lower strike
+    assert atm_option(nfo, "ABC", -1, 101, d, itm=1)[0] == "ABC105PE"     # put ITM = higher strike
