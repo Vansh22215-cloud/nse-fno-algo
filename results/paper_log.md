@@ -110,3 +110,18 @@ gap & go: LONG FORTIS26DECFUT x775 in 836.5 @ 10:55, stop 825.95, out 874.95 (15
 
 📉 Also exit if HCLTECH falls below ₹1,414.50
 ⏰ Exit by 3:15 PM
+
+**2026-12-04 11:08** 🔻 SELL <b>KEI</b> | Institutional Momentum (11:00)
+
+📈 Stock Entry: ₹3,679.40
+
+💹 <b>OPTION: 3700 PE · 29 Dec</b>
+
+- Entry: ₹140.55
+- Qty: 175
+- Investment: ₹24,596
+
+❌ <b>Not for your account</b> - needs ₹24,596, your free balance is ₹13,995. Skip.
+
+📉 Also exit if KEI rises above ₹3,699.20 · target ₹3,620.00
+⏰ Exit by 3:15 PM

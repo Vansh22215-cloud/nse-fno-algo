@@ -156,6 +156,20 @@
    "opt_fits": true,
    "real_fits": true,
    "real_invested": 17160
+  },
+  "KEI": {
+   "strat": "S3 institutional",
+   "side": -1,
+   "px_in": 3679.4,
+   "stop": 3699.2,
+   "t_in": "2026-12-04 11:00:00",
+   "exited": false,
+   "alerted": "2026-12-04 11:06:30.437927",
+   "opt": "KEI26DEC3700PE",
+   "opt_invested": 24596,
+   "opt_fits": true,
+   "real_fits": false,
+   "real_invested": 24596
   }
  }
 }
