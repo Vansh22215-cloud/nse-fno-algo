@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap"
+        description: "download+test | test | check | lag | demand | extgap | odta"
         required: true
         default: download+test
 
@@ -66,6 +66,9 @@ jobs:
       - name: External gap-fade test
         if: github.event.inputs.step == 'extgap'
         run: python -m algo.ext_gapfade
+      - name: ODTA agent backtest (Claude as trader, frozen playbook)
+        if: github.event.inputs.step == 'odta'
+        run: python -m algo.ext_odta
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
