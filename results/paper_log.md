@@ -140,3 +140,8 @@ gap & go: LONG FORTIS26DECFUT x775 in 836.5 @ 10:55, stop 825.95, out 874.95 (15
 
 📉 Also exit if CUB rises above ₹218.25 · target ₹209.85
 ⏰ Exit by 3:15 PM
+
+**2026-12-04 15:39** F&O stock futures (paper) 2026-12-04: 3 trade(s), Rs +8,705 today, Rs +68,724 since start (218 stocks scanned)
+gap & go: LONG HCLTECH26DECFUT x400 in 1434.5 @ 10:15, stop 1414.5, out 1440.8 (15:15) -> Rs +2,061
+S3 institutional: SHORT KEI26DECFUT x175 in 3679.4 @ 11:00, stop 3699.2, out 3690.0 (15:15) -> Rs -2,370
+S3 institutional: SHORT CUB26DECFUT x2325 in 216.15 @ 12:00, stop 218.25, out 212.1 (15:15) -> Rs +9,014
