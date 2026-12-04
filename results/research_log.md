@@ -1,5 +1,19 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-04 - missed opportunities: within the system + popular internet setups (algo/popular.py)
+- INDEX, popular setups (results/popular_index.md, NIFTY+BANKNIFTY 5-min 2015 - Nov 2026, 0.012% cost, random
+  baseline): Open=High/Open=Low, narrow/any CPR, Camarilla H4/L4 breakout and H3/L3 fade. The best in 2015-22
+  (NIFTY OHL short +0.103%, NIFTY narrow-CPR short +0.122%, BANKNIFTY Camarilla breakout long +0.099%) are
+  +0.003 / +0.030 / +0.008% in 2023-26 - no better than random. Camarilla fade loses. REJECTED.
+- INDEX, NR4 / NR7 / inside-day -> 30-min ORB, and day-of-week: NR4/NR7 +0.12-0.17% in 2015-22, ~0 or negative
+  in 2023-26; no weekday is stable across both halves. REJECTED.
+- STOCKS, same popular setups: run in Actions (stocks.yml step 'popular') -> results/popular_stocks.md.
+- WITHIN THE SYSTEM (stock book): signals ranked 4th and later in a day are still positive on average, but
+  noisier (rank 4 is -0.125% in 2023-26 on the older local data). Stopping new signals at 12:00 adds only
+  ~0.01-0.015%/trade (in and out of sample, both datasets) - inside the noise. NOT ADOPTED; watch item. The
+  real constraint is capital: options at Rs 31k fit ~1 trade at a time, while MIS (5x leverage) could take every
+  signal - still the owner's decision.
+
 ## 2026-12-04 - live-week mistakes review on REAL option prices (algo/review_week.py -> results/review_week.md)
 - 9 stock signals with captured option candles (2-4 Dec): 1-ITM +Rs 20.1k vs ATM +Rs 15.5k (as alerted), instant
   alerts +Rs 3.5k better than actual (5-11 min lag). ADOPTED: stock alerts use 1-ITM (ATM fallback when 1-ITM does not
