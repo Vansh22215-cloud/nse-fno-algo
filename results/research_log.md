@@ -1,5 +1,17 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - data-driven search for our own CE/PE rule (owner; algo/discover.py -> results/discover.md)
+- 59k decision points (every 15-min close 09:30-14:30, 2015-26), 18 facts known at that moment, IC per year vs the
+  next 60 min and the rest of the day.
+- FOUND: intraday MOMENTUM is the only consistent predictor - above the opening range (IC +0.09, t 12.5, 100% of
+  years), high in the day's range, above the day's average price, up on the day - and it still works in 2023-26
+  (IC +0.04-0.05). Sweeps (IC 0.00), yesterday's move, 5-day trend, days to expiry: no signal. VIX rising = mild down.
+- Walk-forward ridge CE/PE (refit yearly): hold to 15:15, top 5% -> +Rs 442/trade 2018-26 (+Rs 1.45 lakh, 1 lot),
+  2023-26 +Rs 248 (t 0.7). Readable rule (all momentum facts agree, z>=1, 13:00-14:30): +Rs 294/trade, 83% of years
+  positive, 2023-26 +Rs 207 - this is the live afternoon-trend edge again; on days the live trend does NOT trade,
+  2023-26 is negative. Morning version (chosen on 2015-22): 2023-26 +Rs 19/trade.
+- VERDICT: confirms the live trend strategy's edge is the real one; nothing new adopted.
+
 ## 2026-12-05 - sweep -> confirmation candle -> buy ATM CE/PE (owner's R&D request; algo/sweep_rd.py -> results/sweep_rd.md)
 - Owner's pattern: resistance rejected twice, third push sweeps the stops and falls. Raw (enter right after the sweep
   candle): 1:2 reached only 31% before the stop (33% needed before costs), -0.81R after futures charges.
