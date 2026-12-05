@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - momentum-confirmation filter on the live afternoon trend (owner: "go with what's best")
+- Tested the 4 momentum facts (above opening range, high in day's range, above day's average price, big move) on the
+  549 backtest trend trades. The live 0.9% move filter already selects them: 265 of its 292 trades have all 4 agreeing.
+- Adding the check would drop 27 trades: 2015-22 -Rs 3,430 (helps), 2023-26 4 trades +Rs 1,064 (hurts); best single
+  part (opening range) acts on 16 trades - noise. NOT adopted; live trend logic unchanged.
+- Checked Monday 7 Dec readiness: morning login, intraday, 15-min stock scans (MIS) and close/dashboard tasks enabled.
+
 ## 2026-12-05 - data-driven search for our own CE/PE rule (owner; algo/discover.py -> results/discover.md)
 - 59k decision points (every 15-min close 09:30-14:30, 2015-26), 18 facts known at that moment, IC per year vs the
   next 60 min and the rest of the day.
