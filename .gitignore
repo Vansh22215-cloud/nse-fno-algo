@@ -4,3 +4,4 @@ __pycache__/
 .env
 results/eql_trades.parquet
 results/eql_all_trades.parquet
+results/sweep_rd_trades.parquet

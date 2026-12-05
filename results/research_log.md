@@ -1,5 +1,15 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - sweep -> confirmation candle -> buy ATM CE/PE (owner's R&D request; algo/sweep_rd.py -> results/sweep_rd.md)
+- Owner's pattern: resistance rejected twice, third push sweeps the stops and falls. Raw (enter right after the sweep
+  candle): 1:2 reached only 31% before the stop (33% needed before costs), -0.81R after futures charges.
+- R&D: 5 confirmations on 5-min/1-min (break of the sweep candle, break + confirmation candle, 5m CHoCH, CHoCH+retest,
+  1m CHoCH) x 2 stops x 5 exits x 4 filters x 2 profiles = 280 variants; option P&L from the VIX+smile model with real
+  expiries, theta and Zerodha charges (no historical option prices exist).
+- Confirmation does help the INDEX before costs (+0.05 to +0.2R) but options lose ~Rs 300/trade to time decay, spread
+  and charges -> every confirmation negative on average (-Rs 40 to -300 a trade). 6 variants passed 2015-22; all 6 lost
+  on unseen 2023-26 (t -1.1 to -3.3). REJECTED, nothing promoted.
+
 ## 2026-12-05 - EQL/EQH liquidity-sweep engine, owner's full SMC spec (algo/eql.py -> results/eql_engine.md)
 - Built: multi-touch EQL/EQH pools (ATR tolerance, separation, bounce size), sweep vs breakdown vs failed breakdown,
   confirmations RECLAIM / REJECT / MSS / MSS+displacement / MSS+FVG / CHoCH+retest, entry on close or retest, structural

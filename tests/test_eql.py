@@ -84,3 +84,12 @@ def test_telegram_format_and_disabled_by_default():
     assert txt.startswith("NIFTY | 15M\n\n🟢 BUY") and "SL: 24470" in txt and "RR: 1:2.2" in txt
     assert "EQL sweep + MSS + displacement" in txt
     assert not eql_live.enabled()
+
+
+def test_sweep_rd_five_minute_candles_sit_on_the_0915_grid():
+    from algo import sweep_rd
+    t = pd.date_range("2024-01-02 09:15", periods=60, freq="1min")
+    m = pd.DataFrame(dict(open=np.arange(60.0), high=np.arange(60.0) + 1, low=np.arange(60.0) - 1, close=np.arange(60.0)), index=t)
+    M = eql.minute_arrays(m)
+    o, h, l, c, s, e = sweep_rd.bars5(M["t"], M["o"], M["h"], M["l"], M["c"], 3, 60)   # start mid-candle at 09:18
+    assert list(e - s)[:2] == [2, 5] and o[1] == 5.0 and c[1] == 9.0
