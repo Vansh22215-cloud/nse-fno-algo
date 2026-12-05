@@ -1,5 +1,18 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - EQL/EQH liquidity-sweep engine, owner's full SMC spec (algo/eql.py -> results/eql_engine.md)
+- Built: multi-touch EQL/EQH pools (ATR tolerance, separation, bounce size), sweep vs breakdown vs failed breakdown,
+  confirmations RECLAIM / REJECT / MSS / MSS+displacement / MSS+FVG / CHoCH+retest, entry on close or retest, structural
+  stop (sweep or higher low, skip if > max ATR), liquidity targets (EQH/EQL pools, untouched swings, PDH/PDL, PWH/PWL,
+  day high/low) with RR check after costs, 5 management styles (T1, T2, half+breakeven, half+structure trail, opposite
+  MSS). 1-min fills, full futures charges (STT 0.05%, ~15 pts a round trip) + slippage. Train 2015-20, validation
+  2021-22, test 2023-26. Strict + loose (sweep may extend) profiles: 155 variants.
+- Facts: half of all EQL/EQH breaches are sweeps (close back inside), ~30% real breaks; in more than half of the sweeps
+  price made a NEW low/high before any structure shift. Confirmed setups are rare (~5-13 a year).
+- Unconfirmed reclaim: -0.5 to -0.65R. Best confirmed variant (loose MSS+displacement, opposite-MSS exit): train +0.01R,
+  validation -0.30R, test -0.17R, -Rs 37.5k on 1 lot since 2015. 0 of 155 pass train+validation -> NO EDGE, nothing
+  promoted. config/eql.json live_signals/paper = false. Trade viewer: results/eql_viewer.html.
+
 ## 2026-12-05 - EQL (equal lows) on NIFTY 15-min, owner's idea (algo/eql.py -> results/eql.md)
 - Rules fixed first: equal lows = 2 confirmed swing lows within 0.1 ATR, 3-75 candles apart; setups sweep&reclaim
   long (+/- confirmation candle), decisive breakdown short (+/- retest); stop beyond the signal candle; 1/1.5/2/3R or

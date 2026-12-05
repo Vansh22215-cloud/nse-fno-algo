@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .env
 results/eql_trades.parquet
+results/eql_all_trades.parquet
