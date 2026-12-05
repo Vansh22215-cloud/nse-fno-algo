@@ -1,5 +1,10 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - CLEANUP (owner's decision)
+- Removed the rejected experiments' code and output files: price-action/MTF engine (algo/mtf, config/mtf.json,
+  docs/mtf), chart & candle patterns (algo/patterns.py), popular setups (algo/popular.py). Their verdicts stay
+  below so they are not tested again; the code is in git history (before this commit) if ever needed.
+
 ## 2026-12-04 - price-action engine on 218 F&O stocks as intraday cash (results/pa_stocks.md)
 - Same families A0/A1/B/C, context 60/30/15m, entry 5m, both sides, cost 0.08%. 9,029,487 trades 2015-26.
 - Gross avg R: A0 +0.026, A1 +0.038, B +0.014, C +0.021 vs random +0.015 to +0.025 -> no real edge.

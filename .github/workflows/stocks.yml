@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | popular | pa"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb"
         required: true
         default: download+test
 
@@ -19,7 +19,6 @@ concurrency:
 
 jobs:
   run:
-    if: github.event.inputs.step != 'pa'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -73,9 +72,6 @@ jobs:
       - name: india-trading-bot RSI2 backtest
         if: github.event.inputs.step == 'itb'
         run: python -m algo.ext_itb rsi2
-      - name: Popular internet setups on F&O stocks (OHL, CPR, Camarilla)
-        if: github.event.inputs.step == 'popular'
-        run: python -m algo.popular stocks
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
@@ -90,52 +86,3 @@ jobs:
           git diff --cached --quiet || git commit -m "stock setups test"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done
 
-  # Price-action engine on F&O stocks: 6 parallel shards (all cores each), then one merge + report.
-  pa:
-    if: github.event.inputs.step == 'pa'
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - uses: actions/cache/restore@v5
-        with:
-          path: data/stocks
-          key: stocks-none
-          restore-keys: stocks-
-      - run: python -m algo.mtf.pa stocks shard ${{ matrix.shard }} 6
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pa-part-${{ matrix.shard }}
-          path: results/pa_stocks_part${{ matrix.shard }}.parquet
-
-  pa-report:
-    needs: pa
-    if: always() && github.event.inputs.step == 'pa'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: pa-part-*
-          path: results
-          merge-multiple: true
-      - run: python -m algo.mtf.pa stocks
-      - name: Save results
-        run: |
-          git config user.name "algo-bot"
-          git config user.email "algo-bot@users.noreply.github.com"
-          git add results/pa_stocks.md results/pa_stocks_by_stock.csv results/pa_stocks_grid.csv || true
-          git diff --cached --quiet || git commit -m "price-action engine on F&O stocks"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done
