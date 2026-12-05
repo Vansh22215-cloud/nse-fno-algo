@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-05 - EQL (equal lows) on NIFTY 15-min, owner's idea (algo/eql.py -> results/eql.md)
+- Rules fixed first: equal lows = 2 confirmed swing lows within 0.1 ATR, 3-75 candles apart; setups sweep&reclaim
+  long (+/- confirmation candle), decisive breakdown short (+/- retest); stop beyond the signal candle; 1/1.5/2/3R or
+  15:15; 1-min fills; 0.012% cost; EQH mirror for comparison. 2015-Nov 2026.
+- Sweep -> long LOST (-0.16R at 1:2, -386 pts, 2023-26 -0.33R); with confirmation -0.29R. Breakdown short ~flat.
+  Best: breakdown->retest short 1:2 +0.11R (104 trades, t 0.8, ~Rs 2k/yr per lot), negative at option costs.
+- 0 variants pass in-sample -> REJECTED, nothing promoted.
+
 ## 2026-12-05 - CLEANUP (owner's decision)
 - Removed the rejected experiments' code and output files: price-action/MTF engine (algo/mtf, config/mtf.json,
   docs/mtf), chart & candle patterns (algo/patterns.py), popular setups (algo/popular.py). Their verdicts stay
