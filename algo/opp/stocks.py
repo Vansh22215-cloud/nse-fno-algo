@@ -171,6 +171,18 @@ def basket_test(X, f, bucket, side, H):
             for p in ("train", "val", "test")}, float(g.groupby("day").size().median())
 
 
+def basket_rr(X, f, bucket, o):
+    """Pre-registered bracket trade (1 ATR target / .5 ATR stop to EOD) for a RISK/REWARD cell: R x .5 ATR / price
+    minus cost, equal weight across the cell's stocks at the first observation time of each day."""
+    g = X[X[f"b_{f}"] == bucket]
+    g = g[g.tod == g.groupby("day").tod.transform("min")]
+    r = g[o] * .5 * g.A / g.ref - COST
+    d = r.groupby(g.day).mean()
+    pe = pd.Series(per(d.index.year), index=d.index)
+    return {p: (len(d[pe == p]), float(d[pe == p].mean() * 100) if (pe == p).any() else np.nan, tstat_plain(d[pe == p]))
+            for p in ("train", "val", "test")}
+
+
 def main():
     X = build()
     X["per"] = per(X.year)
@@ -215,6 +227,18 @@ def main():
                 L.append(f"- TRADE {r.feat}={r.bucket} {r.out} side {side:+d} (median {nstk:.0f} stocks/day): val "
                          f"{out['val'][1]:+.3f}% (t {out['val'][2]:+.1f}, {out['val'][0]} days), test {out['test'][1]:+.3f}% "
                          f"(t {out['test'][2]:+.1f}, {out['test'][0]} days) net per stock-trade -> {'TRADEABLE' if ok else 'not tradeable'}")
+            L.append("")
+        if name == "RISK/REWARD":
+            # added 6 Dec after the first run: the pre-registration requires this test; the first version omitted it
+            L.append(f"Median stock ATR = {float((X.A / X.ref).median()) * 100:.2f}% of price; cost 0.10% = "
+                     f"{COST / float((X.A / X.ref).median()):.3f} ATR.")
+            for r in T[T.confirmed & (T.train_mean > 0)].itertuples():
+                out = basket_rr(X, r.feat, r.bucket, r.out)
+                ok = out["val"][1] > 0 and out["test"][1] > 0 and (out["test"][2] or 0) >= 2
+                trades.append(dict(feat=r.feat, bucket=r.bucket, out=r.out, side=1, ok=ok, test=out["test"],
+                                   p_test=p1(out["test"][2], 1) if out["test"][2] == out["test"][2] else 1.0))
+                L.append(f"- BRACKET {r.feat}={r.bucket} {r.out}: val {out['val'][1]:+.3f}% (t {out['val'][2]:+.1f}), test "
+                         f"{out['test'][1]:+.3f}% (t {out['test'][2]:+.1f}, {out['test'][0]} days) -> {'TRADEABLE' if ok else 'not tradeable'}")
             L.append("")
     C = pd.concat(cells)
     C.to_csv(RESULTS / "opp_stocks_cells.csv", index=False)
