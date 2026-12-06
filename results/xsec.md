@@ -124,3 +124,22 @@ In rupees on the owner's MIS size (~Rs 25,962 a position): avg +16 a trade in 20
 | 10:30 | +0.106 | +0.040 | +0.095 | +0.028 | +0.034 |
 | 11:00 | +0.117 | +0.042 | +0.095 | +0.046 | +0.022 |
 | 12:00 | +0.142 | +0.053 | +0.124 | +0.032 | +0.033 |
+
+## 4. Breadth as confirmation for the live afternoon trend (trades with the 0.9% filter)
+
+| Filter | Period | Trades | Avg Rs/trade | Total Rs | t |
+|---|---|---|---|---|---|
+| all (live now) | 2015-22 | 208 | +728 | +151,410 | +2.6 |
+| all (live now) | 2023-26 | 84 | +662 | +55,579 | +1.5 |
+| breadth agrees (cut 0.5) | 2015-22 | 173 | +731 | +126,509 | +2.4 |
+| breadth agrees (cut 0.5) | 2023-26 | 71 | +601 | +42,669 | +1.2 |
+| breadth disagrees (cut 0.5) | 2015-22 | 35 | +711 | +24,901 | +0.9 |
+| breadth disagrees (cut 0.5) | 2023-26 | 13 | +993 | +12,909 | +0.8 |
+| breadth agrees (cut 0.6) | 2015-22 | 124 | +750 | +93,023 | +2.1 |
+| breadth agrees (cut 0.6) | 2023-26 | 59 | +605 | +35,721 | +1.1 |
+| breadth disagrees (cut 0.6) | 2015-22 | 84 | +695 | +58,386 | +1.5 |
+| breadth disagrees (cut 0.6) | 2023-26 | 25 | +794 | +19,858 | +0.9 |
+| breadth agrees (cut 0.7) | 2015-22 | 79 | +906 | +71,565 | +1.9 |
+| breadth agrees (cut 0.7) | 2023-26 | 44 | +1,054 | +46,395 | +1.5 |
+| breadth disagrees (cut 0.7) | 2015-22 | 129 | +619 | +79,845 | +1.8 |
+| breadth disagrees (cut 0.7) | 2023-26 | 40 | +230 | +9,184 | +0.4 |
