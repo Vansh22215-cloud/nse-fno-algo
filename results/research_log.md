@@ -1,5 +1,25 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - THIRD DIRECTIVE: independent audit of the NIFTY engine (results/nifty_audit.md)
+- DATA AUDIT: NIFTY/BANKNIFTY minutes clean (0 dup, 0 bad OHLC, 115 missing minutes); PDC = last 1-min close
+  differs from official close on 47% of days; VIX minutes noisy (2,547 bad OHLC rows); futures priced off spot.
+- METHOD FLAWS FOUND: R-normalisation with tiny stops made the t>=3 hurdle need +0.39R (power too low); no
+  momentum control; trend thresholds 0.9/1.2 chosen in-sample (the "out-of-sample" claim was wrong).
+- AFTERNOON TREND 1.2%: status WITHDRAWN from "validated" to PROVISIONAL. In-sample 144 trades +Rs1,542 net (model
+  options). Walk-forward futures 2023-26 +Rs2,793/trade t 2.2 (34 trades); walk-forward options +Rs799 t 1.4.
+  Carried by BANKNIFTY (108/144) and 2020 (48 trades). Kill rule pre-registered: config/trend_monitor.json.
+- WHY EVENTS FAILED (why.py): gross edge = generic momentum; stops, exits, timeframes, confirmation do not change it.
+  Only BEARISH RETEST beats momentum (+0.075 ATR, t 6.2, all periods) -> retest.py: net ~0 futures, test -2.6 pts,
+  walk-forward 2023-26 -Rs224/trade, PE option test -Rs58. DISCARDED as a trade, kept as a hypothesis.
+- FAILED DIMENSIONS (dims.py): market-profile 80% rule (test t -4.7), IB breakout, SMT divergence, NIFTY/BANKNIFTY
+  lead-lag, Gao first-15-min momentum (net negative), TWAP reversion, huge-gap fade (train +26 -> test -34 pts).
+- COMBINATIONS (combo.py): walk-forward ridge FULL and MOMENTUM-ONLY both negative; top-10% secondary (added after
+  the primary run, labelled) also negative; train corr .147 -> test .022 = overfit.
+- BUGS CAUGHT: retest short-side cost sign (net > gross, fake +Rs11 lakh) and combo exit-price-as-profit; both found
+  before any conclusion; tests/test_audit_invariants.py added.
+- NEEDS DATA: intraday option model check (optcheck.py, Monday after 'history'), Kite futures volume/OI (futprobe),
+  breadth series, SENSEX history. No live rule changed except the reader's label.
+
 ## 2026-12-06 - SECOND DIRECTIVE: NIFTY 50 market-reading engine (algo/nifty/ -> results/nifty_engine.md, nifty_hod.md)
 - BUILT: context layer (levels PDH/PDL/PDC/PWH/PWL, opening ranges, round numbers, established day high/low, TWAP;
   ATR-normalised features; 9-state classifier), event library (~90 event x side types: level BREAK/FAIL/SWEEP/RETEST,

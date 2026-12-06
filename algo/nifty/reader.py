@@ -6,7 +6,8 @@ What it reports (results/nifty_now.md; Telegram at the 11:20 and 13:20 runs):
   today (untouched / broke and held / failed / swept / retested), the day's events in order WITH their tested
   history (results/nifty_event_stats.json - gross edge, how often 1R came, net after costs on 2023-26),
   P(the day's high / low is already in) from the hod model (config/nifty_hod_model.json, AUC .85 out of sample),
-  and the VALIDATED opportunity list with its trigger status (anticipation vs confirmation).
+  and the tested-rule list (today only the afternoon trend, status 'provisional' after the 6 Dec audit) with its
+  trigger status (anticipation vs confirmation).
 It never issues a signal for an unvalidated event. A 'no trade' read is the normal output."""
 import json
 from pathlib import Path
@@ -98,7 +99,8 @@ def snapshot(x, drow, dte_ok, stats=None):
         L.append(f"P(day high already in) {P.get(1, np.nan) * 100:.0f}% · P(day low already in) {P.get(-1, np.nan) * 100:.0f}% "
                  "(model, out-of-sample AUC .85 - context, not a signal)")
     # validated opportunities
-    L.append("<b>Validated opportunities</b>:")
+    L.append("<b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, "
+             "futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):")
     tw = F5["twap"][i]
     side = 1 if (mv_pct >= TREND_MOVE and c > tw) else -1 if (mv_pct <= -TREND_MOVE and c < tw) else 0
     trend = dict(name="Afternoon trend CE/PE (13:30)", dte_ok=dte_ok, move=mv_pct, side=side)

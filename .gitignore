@@ -9,3 +9,5 @@ results/xsec_rows.parquet
 results/nifty_events.parquet
 results/nifty_baseline.parquet
 results/nifty_states.parquet
+results/nifty_why.parquet
+results/nifty_momentum_base.parquet

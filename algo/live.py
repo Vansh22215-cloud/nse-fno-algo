@@ -443,8 +443,21 @@ def history(k=None):
     The token is read from Kite's quote (not hard-coded) and the last close is checked against the live price."""
     from .download import DATA as DD, INTERVALS
     k = k or kite()
-    tok = k.token(QUOTE_SYM["SENSEX"])
     today = now().date()
+    # extend the NSE index library too (needed to check the option model against the captured real option candles)
+    for name, tk in INDICES.items():
+        for iv in ("day", "5minute", "minute"):
+            f = DD / f"{name}_{iv}.parquet"
+            if not f.exists():
+                continue
+            old = pd.read_parquet(f)
+            start = old.index.max().date() + timedelta(days=1)
+            if start <= today:
+                new = k.candles(tk, iv, start, today)
+                df = pd.concat([old, new]).sort_index()
+                df[~df.index.duplicated(keep="last")].to_parquet(f)
+                print(f"{name} {iv}: +{len(new)} candles -> {df.index.max()}", flush=True)
+    tok = k.token(QUOTE_SYM["SENSEX"])
     for iv in ("day", "15minute", "5minute", "minute"):
         f = DD / f"SENSEX_{iv}.parquet"
         old = pd.read_parquet(f) if f.exists() else None
