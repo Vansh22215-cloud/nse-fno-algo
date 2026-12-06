@@ -459,6 +459,54 @@ def history(k=None):
     assert abs(last / ltp - 1) < 0.03, "SENSEX download does not match the live price - wrong token?"
 
 
+def reader(k=None):
+    """NIFTY market read (algo/nifty/reader.py) on today's completed 1-min candles -> results/nifty_now.md.
+    Telegram only at the ~11:20 and ~13:20 runs (context, not a signal); the other runs only log."""
+    from .nifty.context import from_ohlc
+    from .nifty.reader import snapshot
+    k = k or kite()
+    t = now()
+    today = t.date()
+    x = k.candles(INDICES["NIFTY"], "minute", today, today)
+    x = x[x.index <= t.replace(second=0, microsecond=0) - timedelta(minutes=1)]   # completed minutes only
+    if x.empty:
+        return
+    dd = k.candles(INDICES["NIFTY"], "day", today - timedelta(days=150), today - timedelta(days=1))
+    vx = k.candles(INDICES["INDIAVIX"], "day", today - timedelta(days=150), today)
+    d = dd[["open", "high", "low", "close"]].copy()
+    d.index = pd.to_datetime(d.index).normalize()
+    d.loc[pd.Timestamp(today)] = [x.open.iloc[0], x.high.max(), x.low.min(), x.close.iloc[-1]]
+    inst = k.instruments()
+    exp = nearest_expiry(inst, "NIFTY", today)
+    D = from_ohlc(d, "NIFTY", vx.close, expiry_today=(exp == today))
+    text, info = snapshot(x, D.iloc[-1], dte_ok=exp in (today, next_trading_day(today)))
+    (ROOT / "results" / "nifty_now.md").write_text(text.replace("<b>", "**").replace("</b>", "**") + "\n")
+    hm = t.hour * 60 + t.minute
+    tell(text, chat=(11 * 60 + 15 <= hm <= 11 * 60 + 50) or (13 * 60 + 15 <= hm <= 13 * 60 + 45))   # Actions runs can start late
+
+
+def futprobe(k=None):
+    """Can Kite give CONTINUOUS NIFTY futures candles (real volume + OI) for past years? -> results/futprobe.md"""
+    k = k or kite()
+    r = requests.get("https://api.kite.trade/instruments/NFO", headers=k.h, timeout=60)
+    r.raise_for_status()
+    f = pd.read_csv(io.StringIO(r.text))
+    f = f[(f["name"] == "NIFTY") & (f["segment"] == "NFO-FUT")].sort_values("expiry")
+    tok = int(f.instrument_token.iloc[0])
+    L = [f"# Kite continuous NIFTY futures probe ({now():%Y-%m-%d %H:%M})", "", f"Front contract {f.tradingsymbol.iloc[0]} token {tok}", "",
+         "| Interval | Window | Candles | Volume > 0 | OI > 0 | First | Last |", "|---|---|---|---|---|---|---|"]
+    for iv, a, b in (("day", date(2015, 1, 1), date(2015, 12, 31)), ("minute", date(2016, 3, 1), date(2016, 3, 10)),
+                     ("5minute", date(2019, 6, 3), date(2019, 6, 14)), ("minute", date(2025, 6, 2), date(2025, 6, 6))):
+        try:
+            c = k.candles(tok, iv, a, b, continuous=True, oi=True)
+            L.append(f"| {iv} | {a} - {b} | {len(c)} | {(c.volume > 0).mean() * 100 if len(c) else 0:.0f}% | "
+                     f"{(c.oi > 0).mean() * 100 if len(c) else 0:.0f}% | {c.index.min() if len(c) else '-'} | {c.index.max() if len(c) else '-'} |")
+        except Exception as ex:
+            L.append(f"| {iv} | {a} - {b} | ERROR {str(ex)[:120]} ||||")
+    (ROOT / "results" / "futprobe.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def capture(k=None, width=15):
     k = k or kite()
     d = now().date()
@@ -491,4 +539,4 @@ def capture(k=None, width=15):
 
 if __name__ == "__main__":
     {"condor": condor, "trend": trend, "close": close, "capture": capture, "demand": demand,
-     "history": history}[sys.argv[1]]()
+     "history": history, "reader": reader, "futprobe": futprobe}[sys.argv[1]]()

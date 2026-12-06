@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "condor | trend | close | capture | history | demand | stockslive | dashboard | stocks | stocks-YYYY-MM-DD (replay)"
+        description: "condor | trend | close | capture | history | reader | futprobe | demand | stockslive | dashboard | stocks | stocks-YYYY-MM-DD (replay)"
         required: true
         default: capture
 
@@ -69,7 +69,8 @@ jobs:
           case "${{ steps.t.outputs.task }}" in
             closecap) python -m algo.live close; python -m algo.fnostocks paper || echo 'stock book failed'
                       python -m algo.dashboard || echo 'dashboard failed'; python -m algo.live capture ;;
-            demandstocks) python -m algo.live demand || echo 'demand failed'; python -m algo.fnostocks live ;;
+            demandstocks) python -m algo.live demand || echo 'demand failed'; python -m algo.fnostocks live || echo 'stocks failed'
+                          python -m algo.live reader || echo 'reader failed' ;;
             stockslive) python -m algo.fnostocks live ;;
             dashboard) python -m algo.dashboard ;;
             stocks) python -m algo.fnostocks paper ;;

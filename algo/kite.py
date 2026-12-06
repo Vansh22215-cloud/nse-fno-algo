@@ -60,19 +60,20 @@ class Kite:
             return r.json()["data"]
         raise RuntimeError(f"Kite {path}: too many retries")
 
-    def candles(self, token, interval, start, end):
+    def candles(self, token, interval, start, end, continuous=False, oi=False):
         """All candles start..end (dates), fetched in Kite-sized chunks. -> DataFrame indexed by IST time."""
         step = timedelta(days=MAX_DAYS[interval] - 1)
         rows, a = [], start
         while a <= end:
             b = min(a + step, end)
             d = self._get(f"/instruments/historical/{token}/{interval}",
-                          {"from": f"{a} 09:00:00", "to": f"{b} 15:35:00", "oi": 0})
+                          {"from": f"{a} 09:00:00", "to": f"{b} 15:35:00", "oi": int(oi),
+                           **({"continuous": 1} if continuous else {})})
             rows += d.get("candles", [])
             a = b + timedelta(days=1)
         if not rows:
-            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
-        df = pd.DataFrame(rows).iloc[:, :6]
-        df.columns = ["time", "open", "high", "low", "close", "volume"]
+            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"] + (["oi"] if oi else []))
+        df = pd.DataFrame(rows).iloc[:, :7 if oi else 6]
+        df.columns = ["time", "open", "high", "low", "close", "volume"] + (["oi"] if oi else [])
         df["time"] = pd.to_datetime(df["time"]).dt.tz_localize(None)
         return df.drop_duplicates("time").set_index("time").sort_index()

@@ -1,5 +1,27 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - SECOND DIRECTIVE: NIFTY 50 market-reading engine (algo/nifty/ -> results/nifty_engine.md, nifty_hod.md)
+- BUILT: context layer (levels PDH/PDL/PDC/PWH/PWL, opening ranges, round numbers, established day high/low, TWAP;
+  ATR-normalised features; 9-state classifier), event library (~90 event x side types: level BREAK/FAIL/SWEEP/RETEST,
+  VWAP reclaim/loss/pullback, compression break, displacement, FVG retest, engulfing at a level, 15-min BOS/CHoCH,
+  inside-bar, opening drive, gap fade/go, early trend at 10:30-13:30, exhaustion fade), 1-min simulator (structural
+  stops, MFE/MAE, 6 exits incl. partial/BE/trail, 50%-retrace entry, futures costs), live reader. Tests prove no
+  look-ahead (truncated days give identical context and events).
+- PRE-REGISTERED (algo/nifty/study.py docstring, written before the run): train 2015-20 n>=80, +0.08R, t>=3; val
+  2021-22 positive; test 2023-26 once.
+- RESULT: 50,370 event trades, 32,844 cells -> 0 pass the train hurdle. All events pooled -0.48R test = random
+  baseline -0.48R. Reversal events (fail/sweep/exhaustion) are <= 0 even before costs; trend-continuation events are
+  the only gross-positive family (+5..+20 pts vs ~17 pts costs). Tight structural stops (< .15 ATR) are destroyed by
+  costs (-0.75R); wide-structure trades ~ -0.1R. 15-min structure agreement helped in train (-0.28 vs -0.49R) but not
+  in test. Retrace (limit) entries are worse (-0.89R): the fills are adverse selection.
+- States: STRONG_BULL/BEAR continue (P new extreme in 60 min 69-77%, +0.015-0.037 ATR), CONTRACTION does NOT predict
+  direction; EXHAUSTION is rare and keeps going (79% new extreme) - no reversal edge.
+- Day high/low: 29% of final highs / 24% of lows are made by 09:30, ~50% by 11:15. Model 'is the extreme already in'
+  (logistic, trained 2015-20): test AUC 0.845 vs clock-only 0.763, well calibrated (0.8-0.9 bucket -> 86%). Fading on
+  it: test 16 trades +0.04R (t 0.4) -> NOT an edge; used as context in the reader only.
+- DECISION: no new signals. The reader runs in the hourly live job (Telegram 11:20 / 13:20, context + NO TRADE unless
+  a validated rule triggers). Next data step: Kite continuous futures (real volume/OI) probe on Monday.
+
 ## 2026-12-06 - afternoon trend on INDEX FUTURES instead of options (owner: "Yes"; algo/trendfut.py -> results/trendfut.md)
 - Same 13:30 signal as live; futures priced with the spot index (basis ignored), full futures charges + slippage,
   1-minute stop management, 4 move sizes x all days / dte<=1 x 4 exits (64 variants), chosen on 2015-22.

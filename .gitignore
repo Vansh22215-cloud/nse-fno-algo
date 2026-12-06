@@ -6,3 +6,6 @@ results/eql_trades.parquet
 results/eql_all_trades.parquet
 results/sweep_rd_trades.parquet
 results/xsec_rows.parquet
+results/nifty_events.parquet
+results/nifty_baseline.parquet
+results/nifty_states.parquet
