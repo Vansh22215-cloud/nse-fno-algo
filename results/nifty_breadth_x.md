@@ -55,7 +55,19 @@ Walk-forward IC gain of ACCEL over BASE+BREADTH, 2023-26: -0.0020 (CI -0.0170 to
 
 ## X5 - sector participation
 
-Sector series not built yet (run the Actions step breadth5x).
+Rows with sector data: 23,037. Walk-forward IC gain of SECTOR over BASE+BREADTH, 2023-26: -0.0030 (CI -0.0206 to +0.0150).
+
+| Feature | partial r with eod (ctrl mva, agree), train / val / test |
+|---|---|
+| sb | +0.014 / +0.010 / +0.018 |
+| disp | +0.003 / -0.094 / +0.000 |
+| fin | -0.004 / -0.048 / +0.013 |
+| lead | +0.024 / -0.031 / +0.004 |
+
+| Trades | val n / net / t | test n / net / t |
+|---|---|---|
+| BASE+BREADTH (same rows) | 309 / -40.4 / -9.3 | 453 / -48.2 / -11.8 |
+| BASE+BREADTH+SECTOR | 322 / -40.5 / -9.4 | 490 / -46.8 / -12.1 |
 
 ## X6 - timing: breadth at each scan
 
@@ -99,6 +111,7 @@ Stop distance (pts, median): ATR50 80; trades where STRUCT changes the result vs
 | X3 follow NIFTY | -1.8 | 0.065 | fail |
 | X3 follow breadth | -1.1 | 0.284 | fail |
 | X4 accel trades | -9.5 | 0.000 | fail |
+| X5 sector trades | -12.1 | 0.000 | fail |
 | X6 scan 10:00 agree>=.1 | -1.2 | 0.235 | fail |
 | X6 scan 10:30 agree>=.1 | -1.0 | 0.305 | fail |
 | X6 scan 11:00 agree>=.1 | -1.6 | 0.102 | fail |
@@ -116,5 +129,5 @@ Stop distance (pts, median): ATR50 80; trades where STRUCT changes the result vs
 | X7 stop none (all) | -6.6 | 0.000 | fail |
 | X7 stop none (agree >= .1) | -3.4 | 0.001 | fail |
 
-20 trading claims tested. Surviving Holm (p < .05) AND own rule: NONE.
+21 trading claims tested. Surviving Holm (p < .05) AND own rule: NONE.
 
