@@ -1,5 +1,19 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - OPPORTUNITY DISCOVERY (algo/opp/, pre-registered commit bd36c2b) -> NO EXECUTABLE EDGE (results/opp_report.md)
+- Engine: MFE/MAE 5-90 min, first passage to +0.5..2 ATR vs -0.25/-0.5 ATR, point thresholds, time to target, for
+  NIFTY/BANKNIFTY 1-min (61k obs each) and 218 F&O stocks 5-min (5.4M obs); 15-21 conditions with fixed buckets.
+- Confirmed (train BH + val + test + >=70% years): index 108 direction, 162 volatility, 60 risk/reward cells;
+  stocks 55 / 124 / 25. Direction effects = short-term reversion at day extremes, VWAP, opening range, PDH/PDL,
+  relative to momentum (NIFTY +-0.06 ATR/60 min; stocks 0.01-0.02 ATR). Failed PDH breaks resume up. BANKNIFTY
+  catches up to NIFTY. Stock leadership reverses slightly. Volatility strongly predictable (quiet 30 min -> next
+  hour x0.63-0.78; big falls -> x1.14-1.18).
+- Trade tests: index futures 0/138, stocks 0/68 (run 2 added the omitted pre-registered bracket test). Costs
+  (NIFTY ~16 pts = .07 ATR; stocks .10% = .033 ATR) exceed every effect.
+- No direction info: gap, VIX regime, expiry, prior-day range, relative volume, futures OI change / volume, sector.
+- Next: reversion needs a cheaper vehicle (real option captures only); volatility vs real option premiums; Kite
+  intraday futures volume/OI. Nothing added to live alerts.
+
 ## 2026-12-06 - AFTERNOON TREND VALIDATION (algo/trendval.py, pre-registered commit 74c14cf) -> DECISION C: REJECT
 - Instrument: near-month index FUTURE (spot-priced + real NSE daily futures basis stress). The live OPTION version
   is UNTESTABLE: no historical intraday option prices exist (real 1-min options only since 30 Nov 2026).
