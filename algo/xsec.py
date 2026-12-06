@@ -121,7 +121,21 @@ def build():
     X["breadth"] = g.ropen.transform(lambda s: (s > 0).mean())
     X["fwd_x"] = X.fwd - g.fwd.transform("mean")
     X["year"] = X.day.dt.year
+    X = clean(X)
     X.to_parquet(RESULTS / "xsec_rows.parquet")
+    return X
+
+
+def clean(X):
+    """Drop impossible intraday rows: unadjusted splits/bonuses and bad prints (any move or gap beyond 20%, or a
+    5-day move beyond 60%), then recompute the cross-sectional fields."""
+    bad = (X.gap.abs() > 0.2) | (X.ropen.abs() > 0.2) | (X.fwd.abs() > 0.2) | (X.long_ret.abs() > 0.2) | \
+          (X.short_ret.abs() > 0.2) | (X.r5d.abs() > 0.6) | (X.prev.abs() > 0.3)
+    X = X[~bad].copy()
+    g = X.groupby(["day", "scan"])
+    X["breadth"] = g.ropen.transform(lambda s: (s > 0).mean())
+    X["fwd_x"] = X.fwd - g.fwd.transform("mean")
+    X.attrs["dropped"] = int(bad.sum())
     return X
 
 
@@ -175,7 +189,8 @@ def tstat(x):
 
 def report(X):
     L = ["# Cross-sectional daily opportunity ranking - F&O stocks, 2015 - Nov 2026", "", "VERDICT", "", "```",
-         __doc__.split("Run on")[0].strip(), "```", "", f"{len(X):,} stock-scan rows, {X.sym.nunique()} stocks.", "",
+         __doc__.split("Run on")[0].strip(), "```", "", f"{len(X):,} stock-scan rows, {X.sym.nunique()} stocks ({X.attrs.get('dropped', 0):,} impossible rows dropped: "
+         "unadjusted splits/bonuses, bad prints).", "",
          "## 1. Which facts pick tomorrow's... today's winners? (rank correlation with the RELATIVE move to 15:10)", "",
          "IC per year averaged; t = consistency over 2015-22; 0.02+ is useful for ranking 200 stocks.", "",
          "| Fact | Scan | IC 2015-22 | t | Years same sign | IC 2023-26 |", "|---|---|---|---|---|---|"]
