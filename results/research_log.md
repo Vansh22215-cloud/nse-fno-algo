@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - EMA 9/21 BULLISH CROSSOVER, 2% STOP, F&O STOCKS DAILY (pre-registered 61324ae) -> REJECT (results/ema.md)
+- Owner's idea. Same framework/data/costs as RSI-25 and MACD. ~11,200-11,400 trades per exit.
+- Net per trade: 10 days -0.26% (t -3.0, significantly negative), 20 days -0.18%, exit on bearish cross -0.06%.
+- A 2% stop is inside a normal day's range on daily bars: stopped out on 72-80% of trades, median hold 2 days, 27%
+  of stops hit on the entry day itself. Win rate 16-25%. Loses to NIFTY (t -4.4 to -6.3); fails x2 slippage.
+- Exit on bearish cross beats random entry (+0.39%, t 2.74) - trend crossovers pick slightly better moments, as with
+  MACD - but does not cover costs. Worst trades are genuine gaps (SHREECEM Jun 2023, MFSL Sep 2026). No live change.
+
 ## 2026-12-06 - MACD(12,26,9) BULLISH CROSSOVER, 5% STOP, F&O STOCKS DAILY (pre-registered b0e6648) -> REJECT (results/macd.md)
 - Owner's idea. Same framework/data/costs as RSI-25. ~17-20k trades per exit (crossovers are frequent).
 - Net per trade: 10 days -0.13%, 20 days -0.01%, exit on bearish cross -0.01% (all t ~ 0). Gross +0.3-0.4% is eaten by
