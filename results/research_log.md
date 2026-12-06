@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - market breadth as confirmation for the live afternoon trend (algo/xsec.py breadth -> results/xsec.md s.4)
+- Breadth = share of F&O stocks above their open at 13:30 (5-min, ~200 stocks/day). 292 live-rule trend trades.
+- Trades where breadth DISAGREES are still profitable in every cut (2015-22 +Rs 619-711/trade, 2023-26 +Rs 230-993),
+  so filtering them out lowers total profit (cut 0.5: 2023-26 Rs 55.6k -> 42.7k). NOT adopted as a filter.
+- Strong agreement (cut 0.7) has the best average (2015-22 +906, 2023-26 +1,054 vs +619/+230 disagree) -> a
+  possible size-up signal, but the difference is not significant (t < 1). Watch only; live logic unchanged.
+
 ## 2026-12-06 - cross-sectional F&O stock ranking (mission research; algo/xsec.py on Actions -> results/xsec.md)
 - 218 F&O stocks, 5-min 2015-26, ranked at 10:00/10:30/11:00/12:00 on 11 facts (open move, gap, yesterday, 5-day,
   30-min, range position, VWAP, relative volume, range, vs NIFTY, vs sector); hold to 15:05, 0.08% MIS cost.
