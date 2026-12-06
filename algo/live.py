@@ -28,7 +28,7 @@ PAPER_F = ROOT / "results" / "paper_trades.json"
 LOG_F = ROOT / "results" / "paper_log.md"
 OPT_DIR = ROOT / "data" / "options"
 IST = timezone(timedelta(hours=5, minutes=30))
-QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX"}
+QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX", "SENSEX": "BSE:SENSEX"}
 CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
 TREND_MOVE = 0.012                          # filter (6 Dec, owner-approved): >= 1.2% move; 0.9-1.2% lost in 2023-26
@@ -145,13 +145,18 @@ class Live(Kite):
         d = self._get("/quote/ltp", {"i": list(symbols)})
         return {k: v["last_price"] for k, v in d.items()}
 
-    def instruments(self):
-        r = requests.get("https://api.kite.trade/instruments/NFO", headers=self.h, timeout=60)
+    def instruments(self, exchange="NFO"):
+        r = requests.get(f"https://api.kite.trade/instruments/{exchange}", headers=self.h, timeout=60)
         r.raise_for_status()
         df = pd.read_csv(io.StringIO(r.text))
-        df = df[df["name"].isin(["NIFTY", "BANKNIFTY"]) & (df["segment"] == "NFO-OPT")]
+        names = ["SENSEX"] if exchange == "BFO" else ["NIFTY", "BANKNIFTY"]
+        df = df[df["name"].isin(names) & (df["segment"] == f"{exchange}-OPT")]
         df["expiry"] = pd.to_datetime(df["expiry"]).dt.date
         return df
+
+    def token(self, symbol):
+        """Kite instrument token of a quote symbol such as 'BSE:SENSEX' (from the full quote)."""
+        return int(self._get("/quote", {"i": [symbol]})[symbol]["instrument_token"])
 
 
 def kite():
@@ -433,13 +438,40 @@ def close(k=None):
 
 
 # ----------------------------------------------------------------------------- real option data capture
+def history(k=None):
+    """Download / extend SENSEX index history (day, 5-min, minute) with today's login -> data/SENSEX_*.parquet.
+    The token is read from Kite's quote (not hard-coded) and the last close is checked against the live price."""
+    from .download import DATA as DD, INTERVALS
+    k = k or kite()
+    tok = k.token(QUOTE_SYM["SENSEX"])
+    today = now().date()
+    for iv in ("day", "15minute", "5minute", "minute"):
+        f = DD / f"SENSEX_{iv}.parquet"
+        old = pd.read_parquet(f) if f.exists() else None
+        start = (old.index.max().date() + timedelta(days=1)) if old is not None and len(old) else date(2015, 1, 1)
+        new = k.candles(tok, iv, start, today) if start <= today else None
+        df = pd.concat([x for x in (old, new) if x is not None and len(x)]).sort_index()
+        df = df[~df.index.duplicated(keep="last")]
+        df.to_parquet(f)
+        print(f"SENSEX {iv}: {df.index.min()} -> {df.index.max()} ({len(df):,} candles)", flush=True)
+    last, ltp = float(df.close.iloc[-1]), k.ltp([QUOTE_SYM["SENSEX"]])[QUOTE_SYM["SENSEX"]]
+    print(f"check: last minute close {last:,.0f} vs live {ltp:,.0f}", flush=True)
+    assert abs(last / ltp - 1) < 0.03, "SENSEX download does not match the live price - wrong token?"
+
+
 def capture(k=None, width=15):
     k = k or kite()
     d = now().date()
     inst = k.instruments()
+    try:                                                   # SENSEX (BSE) - never let it break the NSE capture
+        inst = pd.concat([inst, k.instruments("BFO")])
+        ixs = ("NIFTY", "BANKNIFTY", "SENSEX")
+    except Exception as ex:
+        print("BFO instruments failed:", ex, flush=True)
+        ixs = ("NIFTY", "BANKNIFTY")
     OPT_DIR.mkdir(parents=True, exist_ok=True)
-    spots = k.ltp([QUOTE_SYM["NIFTY"], QUOTE_SYM["BANKNIFTY"]])
-    for ix in ("NIFTY", "BANKNIFTY"):
+    spots = k.ltp([QUOTE_SYM[ix] for ix in ixs])
+    for ix in ixs:
         exps = sorted(x for x in inst[inst["name"] == ix]["expiry"].unique() if x >= d)[:2]
         S, step = spots[QUOTE_SYM[ix]], O.STEP[ix]
         atm = round(S / step) * step
@@ -458,4 +490,5 @@ def capture(k=None, width=15):
 
 
 if __name__ == "__main__":
-    {"condor": condor, "trend": trend, "close": close, "capture": capture, "demand": demand}[sys.argv[1]]()
+    {"condor": condor, "trend": trend, "close": close, "capture": capture, "demand": demand,
+     "history": history}[sys.argv[1]]()

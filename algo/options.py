@@ -4,9 +4,9 @@ and today's charges + slippage."""
 import math
 from datetime import date, timedelta
 
-STEP = {"NIFTY": 50, "BANKNIFTY": 100}
-LOT = {"NIFTY": 65, "BANKNIFTY": 30}          # NSE lot sizes (Dec 2026); rupee figures use these
-IV_X = {"NIFTY": 1.0, "BANKNIFTY": 1.25}      # BANKNIFTY options trade at ~1.25x VIX
+STEP = {"NIFTY": 50, "BANKNIFTY": 100, "SENSEX": 100}
+LOT = {"NIFTY": 65, "BANKNIFTY": 30, "SENSEX": 20}   # lot sizes (Dec 2026); SENSEX 25 for expiries from Jan 2027
+IV_X = {"NIFTY": 1.0, "BANKNIFTY": 1.25, "SENSEX": 1.0}   # BANKNIFTY ~1.25x VIX; SENSEX ASSUMED like NIFTY
 MIN_DAY = 375                                  # trading minutes 9:15-15:30
 
 
@@ -40,7 +40,10 @@ def _next_weekday(d, wd):
 def nominal_expiry(index, d):
     """The contract a trader would use on day d: the nearest expiry (weekly where it existed, else monthly)."""
     THU, WED, TUE = 3, 2, 1
-    if index == "NIFTY":
+    if index == "SENSEX":                   # BSE relaunch 15 May 2023: weekly Fri; Tue from 1 Jan 2025; Thu from Sep 2025
+        FRI = 4
+        rule = ("w", FRI) if d < date(2025, 1, 1) else ("w", TUE) if d < date(2025, 9, 1) else ("w", THU)
+    elif index == "NIFTY":
         if d < date(2019, 2, 11):
             rule = ("m", THU)
         elif d < date(2025, 9, 1):
