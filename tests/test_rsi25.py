@@ -71,3 +71,25 @@ def test_ca_events_crash_not_adjusted():
                           open=[100, 100, 70.0], high=[101, 101, 70.0], low=[99, 99, 30.0],
                           close=[100, 100, 35.0], prevclose=[100, 100, 100.0], volume=1))
     assert ca_events(E) == {}                                             # opens -30%, closes -65%: a crash, not a split
+
+
+def test_ca_events_small_bonus_only_in_fno():
+    from algo.eqbhav import ca_events
+    days = pd.bdate_range("2024-01-01", periods=4)
+    E = pd.DataFrame(dict(symbol="Z", day=days, open=[100, 100, 75.5, 75.0], high=[101, 101, 76, 76.0],
+                          low=[99, 99, 73, 74.0], close=[100, 100, 74.5, 75.0], prevclose=[100, 100, 100, 74.5], volume=1))
+    flat = [pd.DataFrame(dict(symbol=f"F{k}", day=days, open=50.0, high=51.0, low=49.0, close=50.0, prevclose=50.0, volume=1))
+            for k in range(3)]                                            # the rest of the market is calm that day
+    E = pd.concat([E, *flat], ignore_index=True)
+    assert ca_events(E) == {}                                             # without membership: could be a circuit/crash
+    ev = ca_events(E, members={("Z", d) for d in days})
+    assert ev == {("Z", days[2]): 0.75}                                   # 1:3 bonus while in F&O
+    assert ca_events(E, members={("Z", days[0])}) == {}                   # not in F&O that day -> not adjusted
+
+
+def test_macd_signal():
+    from algo import macdx
+    c = np.r_[np.linspace(100, 80, 80), np.linspace(80, 100, 40)]
+    up, ex, key = macdx.signal_fn(c)
+    assert up.sum() == 1 and 80 <= np.argmax(up) < 95                    # one bullish cross after the turn
+    assert (ex[np.argmax(up):] == 0).all()                                # no bearish cross while rising

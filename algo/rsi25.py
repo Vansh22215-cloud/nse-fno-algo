@@ -43,10 +43,10 @@ def costs(buy_px, sell_px, slip=SLIP, pos=POS):
     return (S - B - ch) / B
 
 
-def simulate(o, h, l, c, r, i_entry, kind, H):
+def simulate(o, h, l, c, r, i_entry, kind, H, stop_pct=STOP):
     """Entry at open[i_entry]. Returns (exit_idx, exit_px, reason) or None if data ends first."""
     e = o[i_entry]
-    stop = e * (1 - STOP)
+    stop = e * (1 - stop_pct)
     last = i_entry + H
     if last >= len(c):
         return None
@@ -60,25 +60,31 @@ def simulate(o, h, l, c, r, i_entry, kind, H):
     return last, c[last], "time"
 
 
-def build_trades(A, members, rng):
+def build_trades(A, members, rng, signal_fn=None, exits=None, stop_pct=STOP):
+    """signal_fn(c) -> (signal mask, exit-indicator array used by kind "rsi" (>= 50 exits), priority key per bar)."""
+    exits = exits or EXITS
     rows = []
     for s, g in A.groupby("symbol", sort=False):
         g = g.reset_index(drop=True)
         o, h, l, c = (g["adj_" + x].to_numpy(float) for x in ("open", "high", "low", "close"))
         if len(c) < 60:
             continue
-        r = rsi(c)
+        if signal_fn is None:
+            r = rsi(c)
+            mask, key = (np.roll(r, 1) < LEVEL) & (r >= LEVEL) & (np.arange(len(c)) >= 30), np.roll(r, 1)
+        else:
+            mask, r, key = signal_fn(c)
         days = g.day.to_numpy()
         inf = np.array([(s, d) in members for d in g.day.dt.date])
-        sig = np.where((np.roll(r, 1) < LEVEL) & (r >= LEVEL) & inf & (np.arange(len(c)) >= 30))[0]
+        sig = np.where(mask & inf)[0]
         sig = sig[sig + 1 < len(c)]
         years = g.day.dt.year.to_numpy()
-        for name, (kind, H) in EXITS.items():
+        for name, (kind, H) in exits.items():
             busy = -1
             for i in sig:
                 if i + 1 <= busy:
                     continue
-                res = simulate(o, h, l, c, r, i + 1, kind, H)
+                res = simulate(o, h, l, c, r, i + 1, kind, H, stop_pct)
                 if res is None:
                     continue
                 j, px, why = res
@@ -87,11 +93,11 @@ def build_trades(A, members, rng):
                 pool = np.where((years == years[i]) & (np.arange(len(c)) >= 30) & (np.arange(len(c)) + H < len(c)))[0]
                 ctrl = []
                 for k in rng.choice(pool, size=min(N_CTRL, len(pool)), replace=False) if len(pool) else []:
-                    rr = simulate(o, h, l, c, r, k, kind, H)
+                    rr = simulate(o, h, l, c, r, k, kind, H, stop_pct)
                     if rr is not None:
                         ctrl.append(costs(o[k], rr[1]))
                 rows.append(dict(exit=name, symbol=s, signal=days[i], entry=days[i + 1], exit_day=days[j], entry_px=o[i + 1],
-                                 exit_px=px, reason=why, hold=j - (i + 1), rsi_prev=r[i - 1], rsi_sig=r[i],
+                                 exit_px=px, reason=why, hold=j - (i + 1), rsi_prev=key[i], rsi_sig=r[i],
                                  gross=px / o[i + 1] - 1, net=costs(o[i + 1], px), net2=costs(o[i + 1], px, 2 * SLIP),
                                  ctrl=np.mean(ctrl) if ctrl else np.nan,
                                  path=",".join(f"{x:.5f}" for x in c[i + 1:j + 1] / o[i + 1] - 1)))
@@ -166,21 +172,48 @@ def portfolio(T):
                 worst_day=E.diff().min(), years=yrs), E
 
 
+RSI25_NOTES = ["", "## Data corrections after the first run (trading rules unchanged)", "",
+    "Run 1 (results/rsi25_run1_bad_adjustment.md) used only NSE's PREVCLOSE to detect splits/bonuses. NSE often does "
+    "not adjust PREVCLOSE on the ex-date, so ~200 splits/bonuses showed up as fake -30% to -90% one-day crashes and "
+    "the random-entry control was distorted. Fix (algo/eqbhav.ca_events): also treat an overnight gap as a "
+    "split/bonus when BOTH the open and the close sit at a standard ratio (1/2, 1/3, 2/3, 1/4, 1/5 ...). "
+    "The factor-matched ones were spot-checked against known actions (RELIANCE 2017/2024, "
+    "INFY 2015/2018, HDFCBANK 2019, TCS 2018 bonuses/splits). Genuine crashes are NOT adjusted (YESBANK 2020, "
+    "DHFL 2018, ZEEL 2024 ...). Two gaps stay unexplained (SINTEX 2017-05-25, ADANIENT 2015-06-03, likely a "
+    "demerger); no trade spans either, so excluding them changes nothing.", "",
+    "Second data fix (6 Dec, found by the MACD study's worst trades): 1:3/1:4/1:5 bonuses (factor 3/4, 4/5, 5/6) were "
+    "missed - they overlap the 20% lower circuit, so they are now detected only for stocks in F&O that day (no fixed "
+    "circuit), on a normal market day, open within 4% and close within 6% of the factor (algo/eqbhav.ca_events route c; "
+    "14 events, all checked by name). Effect here: tiny (X1 net -0.48% either way); verdict unchanged.", "",
+    "Why the random control is negative: random 10-day entries over ALL stock-years make +0.48% gross / +0.04% net, "
+    "but the control is drawn from the same stock and year as each signal, and stock-years with many oversold "
+    "signals are falling stocks (-0.88% net). That is the intended like-for-like comparison."]
+
+
 def main():
-    E = pd.read_parquet(ROOT / "data" / "eq_daily.parquet")
-    E = E[(E.open > 0) & (E.high > 0) & (E.low > 0) & (E.close > 0)]
-    A = adjusted(E)
-    M = pd.read_parquet(ROOT / "data" / "fno_members.parquet")
-    members = set(zip(M.symbol, pd.to_datetime(M.day).dt.date))
+    A, members = load()
     T = build_trades(A, members, np.random.default_rng(20261207))
     T["excess"] = nifty_excess(T)
     T.drop(columns="path").to_csv(ROOT / "results" / "rsi25_trades.csv", index=False)
-    L = ["# RSI(14) cross-up-25, 10% stop - F&O stocks, daily, 2015-2026 (pre-registered: results/rsi25_prereg.md)", "",
+    return report(T, A, EXITS, "# RSI(14) cross-up-25, 10% stop - F&O stocks, daily, 2015-2026 (pre-registered: results/rsi25_prereg.md)",
+                  "rsi25.md", RSI25_NOTES)
+
+
+def load():
+    E = pd.read_parquet(ROOT / "data" / "eq_daily.parquet")
+    E = E[(E.open > 0) & (E.high > 0) & (E.low > 0) & (E.close > 0)]
+    M = pd.read_parquet(ROOT / "data" / "fno_members.parquet")
+    A = adjusted(E, members=set(zip(M.symbol, pd.to_datetime(M.day))))
+    return A, set(zip(M.symbol, pd.to_datetime(M.day).dt.date))
+
+
+def report(T, A, exits, title, out, notes=()):
+    L = [title, "",
          f"Data: NSE CM bhavcopy, {A.symbol.nunique()} stocks ever in F&O, split/bonus-adjusted "
          f"({int(A.adj_event.sum())} adjustment events); signals only while the stock is in F&O (point in time). "
          f"Entry next open; delivery costs + 0.05% slippage per fill on Rs {POS:,.0f} positions.", ""]
     tests = []
-    for name in EXITS:
+    for name in exits:
         X = T[T.exit == name]
         m, t, n = ctstat(X.net, X.week)
         dm, dt, _ = ctstat(X.net - X.ctrl, X.week)
@@ -216,7 +249,7 @@ def main():
     L += ["## Capital: portfolio with Rs 31,155 (<= 2 positions of Rs 15,580)", "",
           "| Exit | trades taken | end equity | CAGR | max drawdown | worst day |", "|---|---|---|---|---|---|"]
     port = {}
-    for name in EXITS:
+    for name in exits:
         s, Eq = portfolio(T[T.exit == name])
         port[name] = s
         L.append(f"| {name} | {s['trades']} | Rs {s['end']:,.0f} | {s['cagr'] * 100:+.1f}% | Rs {s['maxdd']:,.0f} ({s['maxdd_pct'] * 100:.0f}%) | Rs {s['worst_day']:,.0f} |")
@@ -233,19 +266,8 @@ def main():
         v = "PAPER-TRADING CANDIDATE" if all([c1, c2, c3, c4, c5]) else ("REJECT" if not (c1 and c2) else "NOT PROVEN")
         yn = lambda b: "yes" if b else "NO"
         L.append(f"| {r.name} | {yn(c1)} (t {r.t:+.2f}, Holm {r.holm:.3f}) | {yn(c2)} ({r.dm * 100:+.2f}%, t {r.dt:+.2f}) | {yn(c3)} | {yn(c4)} | {yn(c5)} | **{v}** |")
-    L += ["", "## Data corrections after the first run (trading rules unchanged)", "",
-          "Run 1 (results/rsi25_run1_bad_adjustment.md) used only NSE's PREVCLOSE to detect splits/bonuses. NSE often does "
-          "not adjust PREVCLOSE on the ex-date, so ~200 splits/bonuses showed up as fake -30% to -90% one-day crashes and "
-          "the random-entry control was distorted. Fix (algo/eqbhav.ca_events): also treat an overnight gap as a "
-          "split/bonus when BOTH the open and the close sit at a standard ratio (1/2, 1/3, 2/3, 1/4, 1/5 ...). "
-          "773 adjustment events; the factor-matched ones were spot-checked against known actions (RELIANCE 2017/2024, "
-          "INFY 2015/2018, HDFCBANK 2019, TCS 2018 bonuses/splits). Genuine crashes are NOT adjusted (YESBANK 2020, "
-          "DHFL 2018, ZEEL 2024 ...). Two gaps stay unexplained (SINTEX 2017-05-25, ADANIENT 2015-06-03, likely a "
-          "demerger); no trade spans either, so excluding them changes nothing.", "",
-          "Why the random control is negative: random 10-day entries over ALL stock-years make +0.48% gross / +0.04% net, "
-          "but the control is drawn from the same stock and year as each signal, and stock-years with many oversold "
-          "signals are falling stocks (-0.88% net). That is the intended like-for-like comparison."]
-    (ROOT / "results" / "rsi25.md").write_text("\n".join(L) + "\n")
+    L += list(notes)
+    (ROOT / "results" / out).write_text("\n".join(L) + "\n")
     print("\n".join(L))
     return T, P
 

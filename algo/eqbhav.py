@@ -85,15 +85,27 @@ def build(start=date(2015, 1, 1), end=date(2026, 11, 27), workers=4):
 FACTORS = np.array([1 / 2, 1 / 3, 2 / 3, 1 / 4, 3 / 4, 1 / 5, 2 / 5, 3 / 5, 4 / 5, 1 / 6, 1 / 8, 1 / 10, 1 / 20, 5 / 6])
 
 
-def ca_events(E, tol_open=0.12, tol_close=0.20):
+SMALL = np.array([3 / 4, 4 / 5, 5 / 6])                 # 1:3, 1:4, 1:5 bonuses (and demergers of that size)
+
+
+def ca_events(E, tol_open=0.12, tol_close=0.20, members=None):
     """Split/bonus ex-dates -> {(symbol, day): factor}. Two routes:
     (a) NSE adjusted PREVCLOSE on the ex-date (PREVCLOSE / previous CLOSE < 0.98);
     (b) NSE did NOT adjust PREVCLOSE (it often does not): the open gaps below 0.75 x the previous close, within 12% of
         a standard split/bonus factor f <= 2/3, and the close stays within 20% of f (1/2, 1/3, 2/3, 1/4, 1/5, 2/5, 1/10, 1/20). Genuine crashes do not open
         AND close at an exact split ratio (checked by hand on YESBANK 2020, DHFL 2018, JETAIRWAYS 2019, ZEEL 2024).
+    (c) only with `members` (set of (symbol, Timestamp) in F&O): a 1:3/1:4/1:5 bonus (factor 3/4, 4/5, 5/6). These
+        overlap the 20% lower circuit, so they count only when the stock is in F&O that day (no fixed circuit), the
+        market's median open that day is > -3% (not a crash day), the open is within 4% and the close within 6% of f.
+        Checked (Dec 2026, after the MACD run exposed ASTRAL/PFC/CONCOR as fake -20% losses): ASTRAL 2023, GAIL 2017/18,
+        PFC 2023, POWERGRID 2021/23, RECLTD 2022, WIPRO 2019, NTPC 2019, CONCOR 2017/19/25 bonuses; CESC 2018, GRASIM 2017,
+        MOTHERSUMI 2022 demergers.
     Large overnight gaps matching neither route (demergers, rights, real crashes) are returned by unexplained_gaps()."""
     ev = {}
     F = FACTORS[FACTORS <= 2 / 3 + 1e-9]
+    if members is not None:
+        pcm = E.sort_values("day").groupby("symbol").close.shift(1)
+        mkt = (E.open / pcm.reindex(E.index)).groupby(E.day).median()
     for s, g in E.sort_values("day").groupby("symbol", sort=False):
         pc = g.close.shift(1).to_numpy()
         d = g.day.to_numpy()
@@ -103,6 +115,13 @@ def ca_events(E, tol_open=0.12, tol_close=0.20):
             if ratio_pc[i] < 0.98:
                 ev[(s, pd.Timestamp(d[i]))] = float(ratio_pc[i])
                 continue
+            if members is not None and 0.68 < ro[i] < 0.90:
+                f = SMALL[np.argmin(np.abs(np.log(SMALL) - np.log(ro[i])))]
+                day = pd.Timestamp(d[i])
+                if (abs(np.log(ro[i] / f)) <= 0.04 and abs(np.log(rc[i] / f)) <= 0.06 and (s, day) in members
+                        and mkt.get(day, 0) > 0.97):
+                    ev[(s, day)] = float(f)
+                    continue
             if not ro[i] < 0.75:
                 continue
             f = F[np.argmin(np.abs(np.log(F) - np.log(ro[i])))]
@@ -118,12 +137,12 @@ def unexplained_gaps(A, level=0.75):
     return A.loc[r < level, ["symbol", "day"]].assign(gap=r[r < level])
 
 
-def adjusted(E, thresh=0.02, events=None):
+def adjusted(E, thresh=0.02, events=None, members=None):
     """Back-adjust OHLC for splits/bonuses: on each event day from ca_events() (or `events`), all earlier prices of that
     symbol are multiplied by the event factor. Returns a copy with adj_* columns and 'adj_event'."""
     out = []
     if events is None:
-        events = ca_events(E)
+        events = ca_events(E, members=members)
     for s, g in E.sort_values("day").groupby("symbol", sort=False):
         g = g.copy()
         r = np.array([events.get((s, pd.Timestamp(x)), 1.0) for x in g.day])

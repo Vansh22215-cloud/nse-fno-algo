@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - MACD(12,26,9) BULLISH CROSSOVER, 5% STOP, F&O STOCKS DAILY (pre-registered b0e6648) -> REJECT (results/macd.md)
+- Owner's idea. Same framework/data/costs as RSI-25. ~17-20k trades per exit (crossovers are frequent).
+- Net per trade: 10 days -0.13%, 20 days -0.01%, exit on bearish cross -0.01% (all t ~ 0). Gross +0.3-0.4% is eaten by
+  costs (~0.44% a round trip). Win rate 31-42%. Loses to NIFTY (t -3.2 to -4.1). Only 2019-22 positive.
+- Exit on bearish cross beats a same-stock random entry (+0.43%, t 2.55) - MACD trend-following picks slightly better
+  moments - but still does not cover costs. Below-zero crossovers slightly better than above-zero (descriptive only).
+- Data fix found here: 1:3/1:4/1:5 bonuses were missed (fake -20 to -27% losses); added route (c) to the adjuster
+  (14 events, all checked by name). RSI-25 rerun: unchanged (REJECT). No change to live alerts.
+
 ## 2026-12-06 - RSI(14) CROSS-UP 25, 10% STOP, F&O STOCKS DAILY (pre-registered a5e634b) -> REJECT (results/rsi25.md)
 - Owner's idea. 2015-2026, 379 stocks ever in F&O (point-in-time membership), entry next open, delivery costs + slippage.
 - ~2,200-2,300 trades per exit. Net per trade: 10 days -0.48%, 20 days -0.34%, exit at RSI 50 -0.37% (all t < 0).
