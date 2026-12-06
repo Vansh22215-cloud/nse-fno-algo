@@ -15,3 +15,5 @@ results/nifty_breadth_x.parquet
 results/opp_NIFTY_obs.parquet
 results/opp_BANKNIFTY_obs.parquet
 raw_artifact/
+data/eq_bhav/
+data/eq_daily.parquet

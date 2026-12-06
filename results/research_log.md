@@ -1,5 +1,13 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - RSI(14) CROSS-UP 25, 10% STOP, F&O STOCKS DAILY (pre-registered a5e634b) -> REJECT (results/rsi25.md)
+- Owner's idea. 2015-2026, 379 stocks ever in F&O (point-in-time membership), entry next open, delivery costs + slippage.
+- ~2,200-2,300 trades per exit. Net per trade: 10 days -0.48%, 20 days -0.34%, exit at RSI 50 -0.37% (all t < 0).
+  Beats a same-stock same-year random entry by +0.3 to +0.6% (t 0.65-1.17, not significant); loses to NIFTY (t -1.9 to -2.5).
+  2020 worst (stops hit 61-64%). Capital Rs 31,155 with 2 positions: every exit loses money, drawdowns 76-198%.
+- Data fix after run 1 (disclosed in the report): NSE often leaves PREVCLOSE unadjusted on split/bonus ex-dates; added a
+  price-factor detector (algo/eqbhav.ca_events). Rules unchanged. No change to live alerts.
+
 ## 2026-12-06 - LIVE OPTIONS DATASET (infrastructure only; protocol results/options_data/README.md)
 - No new strategy. Capture of real executable quotes (bid/ask, depth, OI, exchange timestamps) for NIFTY/BANKNIFTY
   options, 2 expiries x ATM+-10, in 7 daily windows x 3 snapshots (workflow optsnap, own concurrency group - never
