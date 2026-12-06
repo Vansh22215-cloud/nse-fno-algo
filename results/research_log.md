@@ -1,5 +1,11 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - option OI walls as support/resistance (mission research; algo/oiwall.py -> results/oiwall.md)
+- Previous-close max-OI call/put strike (nearest expiry, ~400 NSE bhavcopy days 2019-26) vs every other 100-pt strike
+  touched the same way next day, NIFTY 1-min. Call wall from below: +0.09% next 60 min (keeps RISING, 34% reversals);
+  put wall: -0.04%. Difference vs other strikes t +0.9 / +0.9 -> NO EDGE; strikes break like any round number
+  (momentum again). REJECTED.
+
 ## 2026-12-05 - momentum-confirmation filter on the live afternoon trend (owner: "go with what's best")
 - Tested the 4 momentum facts (above opening range, high in day's range, above day's average price, big move) on the
   549 backtest trend trades. The live 0.9% move filter already selects them: 265 of its 292 trades have all 4 agreeing.
