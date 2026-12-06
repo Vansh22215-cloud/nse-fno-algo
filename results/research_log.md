@@ -1,5 +1,24 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - BREADTH: frozen study + pre-registered extensions X1-X7 (nifty_breadth.md, nifty_breadth_x.md, breadth_survivorship.md)
+- DATA: 5-min breadth series from the 218-stock cache (results/breadth_5m.csv.gz), sector series
+  (breadth_sector_5m.csv.gz), historical F&O membership from NSE bhavcopy 2015-26 (data/fno_members.parquet,
+  2,949 days, 379 stocks ever; 1 day missing: 2021-03-30).
+- ORIGINAL (frozen rules): FAIL. Breadth agreement cut momentum losses (2023-26 unfiltered -10.4 pts/trade ->
+  agree-filter -0.1) but never made it profitable; 2021-22 filter -10.4 (t -2.0). Afternoon trend with breadth
+  agreeing: 2023-26 +Rs3,014 (27 trades) vs disagreeing +Rs1,940 (7) - context only, no change.
+- X1 SURVIVORSHIP: cache holds only 54-74% of each day's F&O members before 2023 (75-105 historical members missing
+  per year), yet daily breadth of survivors vs ALL members: corr .98-.999, bias <= +.007 every year -> proxy
+  usable (pre-registered rule). Survivors out-earn members by +2-3 bp/day in 2015-18 (visible, small). Full
+  intraday reconstruction impossible: Kite keeps no 5-min history for dropped stocks.
+- X2 incremental IC +.010 (CI -.020..+.042) - not significant; model top picks -48 pts/trade (learned "big moves
+  continue", reversed in 2023-26). X3 divergence: rare (2%), exhaustion-like in 2015-22 (t -1.4), nothing in
+  2023-26; both trade directions lose. X4 acceleration leads NIFTY 15-30 min in 2021-26 (t up to 3.5) but not
+  2015-20, and +1.9 pts gross vs ~9.4 cost -> untradeable. X5 sector: no gain. X6 timing: no scan survives Holm.
+  X7 stops: structural / volatility / none do not change the verdict (reproduced original -10.4 exactly).
+- 21 trading claims, 0 pass own rule, 0 survive Holm. Breadth DESCRIBES moves; it does not pay for trades.
+  Nothing added to live alerts.
+
 ## 2026-12-06 - THIRD DIRECTIVE: independent audit of the NIFTY engine (results/nifty_audit.md)
 - DATA AUDIT: NIFTY/BANKNIFTY minutes clean (0 dup, 0 bad OHLC, 115 missing minutes); PDC = last 1-min close
   differs from official close on 47% of days; VIX minutes noisy (2,547 bad OHLC rows); futures priced off spot.
