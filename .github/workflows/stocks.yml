@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x | opp"
         required: true
         default: download+test
 
@@ -84,6 +84,9 @@ jobs:
       - name: Sector breadth series + cache symbol list (algo/nifty/breadth_x.py)
         if: github.event.inputs.step == 'breadth5x'
         run: python -m algo.nifty.breadth_x build
+      - name: Opportunity study on F&O stocks (algo/opp/stocks.py, pre-registered results/opp_prereg.md)
+        if: github.event.inputs.step == 'opp'
+        run: python -m algo.opp.stocks
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
