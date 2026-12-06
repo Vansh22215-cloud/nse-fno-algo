@@ -13,7 +13,7 @@ CAP5 = 0.05 * FUND
 def structures(o, e, F, t, st, lot):
     ser = {(k, ty): g.close for (k, ty), g in o[o.expiry == e].groupby(["strike", "type"])}
     K = round(F / st) * st
-    p = lambda k, ty: px_at(ser.get((k, ty), pd.Series(dtype=float)), t, tol=10)
+    p = lambda k, ty: px_at(ser.get((k, ty)), t, tol=3)
     out = {}
     legs = {"ATM straddle (buy CE+PE)": [(K, "CE", 1), (K, "PE", 1)],
             "+-2-strike strangle (buy)": [(K + 2 * st, "CE", 1), (K - 2 * st, "PE", 1)],
@@ -28,6 +28,9 @@ def structures(o, e, F, t, st, lot):
         if any(x != x for x in px):
             continue
         debit = sum(s * x for (_, _, s), x in zip(lg, px)) * lot
+        if ("spread" in name and not (0 <= abs(debit) <= st * (len({k for k, _, _ in lg}) - 1) * lot * (2 if "+2 strikes" in name else 1))):
+            out[name] = dict(premium=debit, maxloss=float("nan"), margin="EXCLUDED: trade prices violate no-arbitrage bounds (stale prints)")
+            continue
         fills = sum(slip(x) for x in px) * lot
         costs = sum(leg_costs(x, x, lot) for x in px)                  # round trip, 2 orders per leg
         if "SELL" in name:
@@ -39,6 +42,9 @@ def structures(o, e, F, t, st, lot):
         else:
             maxloss, margin = debit + fills + costs, "premium paid (no margin)"
         out[name] = dict(premium=debit, maxloss=maxloss, margin=margin)
+    for a, b in (("+-2-strike strangle (buy)", "ATM straddle (buy CE+PE)"), ("+-4-strike strangle (buy)", "+-2-strike strangle (buy)")):
+        if a in out and b in out and out[a]["premium"] > out[b]["premium"]:
+            out[a] = dict(premium=out[a]["premium"], maxloss=float("nan"), margin="EXCLUDED: priced above a nearer strangle/straddle (stale prints)")
     return out
 
 
@@ -46,7 +52,7 @@ def main():
     C = captured()
     L = ["# Capital feasibility on REAL captured prices (algo/optlab/capital.py)", "",
          f"Fund Rs {FUND:,.0f} (research assumption, to be confirmed by the owner). Planned loss per trade <= 5% = Rs {CAP5:,.0f}; "
-         "daily loss limit 10% = Rs 3,116. Prices: last trade at or before the time (up to 10 min old) on the LATEST captured "
+         "daily loss limit 10% = Rs 3,116. Prices: last trade at or before the time (up to 3 min old; structures whose prints violate no-arbitrage bounds are excluded) on the LATEST captured "
          "session - trades, not quotes. Max loss for bought structures = premium + slippage + charges (a stop can cut it "
          "only if fills are available; gaps and fast markets can skip a stop).", ""]
     for ix, days in C.items():
@@ -64,6 +70,9 @@ def main():
                 L += [f"## {ix} {d} {hh}, expiry {e} (forward {f:,.0f}; lot {lot})", "",
                       "| Structure | Net premium / lot | Max loss / lot | Fits 5% (Rs 1,558)? | Lots within 5% | Margin |", "|---|---|---|---|---|---|"]
                 for name, r in S.items():
+                    if r["maxloss"] != r["maxloss"]:
+                        L.append(f"| {name} | {r['premium']:+,.0f} | - | - | - | {r['margin']} |")
+                        continue
                     fits = r["maxloss"] <= CAP5
                     lots = int(CAP5 // r["maxloss"]) if np.isfinite(r["maxloss"]) and r["maxloss"] > 0 else 0
                     ml = "unlimited" if not np.isfinite(r["maxloss"]) else f"{r['maxloss']:,.0f}"

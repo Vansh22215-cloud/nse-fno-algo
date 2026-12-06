@@ -1,5 +1,18 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - OPTIONS MICROSTRUCTURE & VOLATILITY (algo/optlab/, pre-registered 3214e32 + addendum E 40bab7f) -> REJECT / INSUFFICIENT (results/opt_verdict.md)
+- Intraday real captures: 5 sessions, one regime -> INSUFFICIENT (rule: >= 60 sessions, 3 VIX terciles). No bid/ask
+  or OI in candles; forward by put-call parity; IV inverted from real prices. Long ATM straddles lost at 30/60 min/EOD.
+- EOD bhavcopy 2019-26 (734 pairs): straddle implies 0.68%/0.93% (NIFTY/BANKNIFTY) vs realised 0.52%/0.70% median.
+  Long straddle/strangle/expiry-day straddle: 0/32 accepted, 31/32 negative, none fits Rs 1,558. Short straddle +603 /
+  +1,283 per lot (t 1.8/2.5) - premium for tail risk, capital-infeasible.
+- Addendum E (disclosed post-S3, in-sample): iron butterfly 1/2-strike wings 0/20, t -2 to -10; gross ~0 -> wings
+  buy the premium back. Settlement-price robustness check keeps every sign.
+- Fixes before reading results: IV time grid started at midnight (no rows); empty-series lookup; share/Roll display;
+  capital check excludes stale prints violating no-arbitrage bounds (10 -> 3 min tolerance).
+- Infrastructure: capture now with OI; hourly bid/ask snapshot (algo/optlab/snap.py, failure-isolated). Nothing added
+  to live alerts.
+
 ## 2026-12-06 - OPPORTUNITY DISCOVERY (algo/opp/, pre-registered commit bd36c2b) -> NO EXECUTABLE EDGE (results/opp_report.md)
 - Engine: MFE/MAE 5-90 min, first passage to +0.5..2 ATR vs -0.25/-0.5 ATR, point thresholds, time to target, for
   NIFTY/BANKNIFTY 1-min (61k obs each) and 218 F&O stocks 5-min (5.4M obs); 15-21 conditions with fixed buckets.

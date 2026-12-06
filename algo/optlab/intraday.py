@@ -27,10 +27,12 @@ def roll_spread(px):
     if len(dp) < 20:
         return np.nan
     c = np.cov(dp[1:], dp[:-1])[0, 1]
-    return 2 * math.sqrt(-c) if c < 0 else 0.0
+    return 2 * math.sqrt(-c) if c < 0 else np.nan   # undefined when serial covariance >= 0
 
 
 def px_at(series, t, tol=2):
+    if series is None or len(series) == 0:
+        return np.nan
     s = series[(series.index <= t) & (series.index > t - pd.Timedelta(minutes=tol + 1))]
     return float(s.iloc[-1]) if len(s) else np.nan
 
@@ -54,7 +56,7 @@ def quality(C, tdays):
             st = STEP[ix]
             o = o.assign(dist=((o.strike - f0) / st).round().abs())
             g = o[o.expiry == e].groupby(["strike", "type"])
-            share = g.size() / 375
+            share = (g.size() / 376).clip(upper=1)               # 09:15..15:30 = 376 one-minute candles
             dist = o[o.expiry == e].groupby(["strike", "type"]).dist.first()
             atm = o[(o.expiry == e) & (o.dist <= 1)]
             rs = [roll_spread(x.close) for _, x in atm.groupby(["strike", "type"])]
@@ -94,7 +96,7 @@ def behaviour(C, tdays, A_last):
                 ser = {(k, ty): g.close for (k, ty), g in oe.groupby(["strike", "type"])}
                 day0 = pd.Timestamp(d)
                 f_open = float(F.iloc[:5].median())
-                for t in [day0 + pd.Timedelta(minutes=m) for m in range(15, 361, 5)]:
+                for t in [day0 + pd.Timedelta(hours=9, minutes=15 + m) for m in range(15, 361, 5)]:  # 09:30 .. 15:15
                     f = px_at(F, t)
                     if f != f:
                         continue

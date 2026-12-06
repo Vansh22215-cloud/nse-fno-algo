@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 import pandas as pd
 
@@ -33,3 +34,40 @@ def test_option_pnl_costs():
     assert pnl_short([100, 100], [100, 100], 65) < 0
     assert pnl_long([100, 100], [200, 0], 65) < 0       # straddle with no net premium change still loses costs
     assert pnl_long([100], [150], 65) > 0
+
+
+# ---- addendum E / robustness / snapshot -------------------------------------------------------------------------
+def test_ironfly_loss_bounded_by_width_at_settlement():
+    from algo.optlab.settle_check import settle_pnl
+    legs = [(100, "CE", -1), (100, "PE", -1), (110, "CE", 1), (90, "PE", 1)]
+    px = [4.0, 4.0, 1.0, 1.0]                       # credit 6 per unit, width 10
+    worst = settle_pnl(legs, px, 111, 1)
+    for fsp in (112, 150, 200, 400):                 # beyond the wing the loss is capped (only exercise STT grows)
+        assert worst - settle_pnl(legs, px, fsp, 1) <= 0.00125 * (fsp - 110) + 1e-9
+    assert settle_pnl(legs, px, 89, 1) == pytest.approx(settle_pnl(legs, px, 50, 1), abs=0.00125 * 40 + 1e-9)
+    assert settle_pnl(legs, px, 100, 1) > settle_pnl(legs, px, 200, 1)
+
+
+def test_settlement_intrinsic():
+    from algo.optlab.settle_check import intrinsic
+    assert intrinsic(105, 100, "CE") == 5 and intrinsic(105, 100, "PE") == 0 and intrinsic(95, 100, "PE") == 5
+
+
+def test_fly_pnl_symmetry_and_costs():
+    from algo.optlab.ironfly import fly_pnl
+    legs_in, sg = [10.0, 10.0, 3.0, 3.0], [-1, -1, 1, 1]
+    flat = fly_pnl(legs_in, legs_in, sg, lot=65)
+    assert flat < 0                                  # unchanged prices -> lose exactly the costs
+    assert fly_pnl(legs_in, legs_in, sg, lot=65, mult=2) < flat
+
+
+def test_snap_parse():
+    from algo.optlab.snap import parse
+    q = {"NFO:X": {"last_price": 101.0, "volume": 5, "oi": 7,
+                   "depth": {"buy": [{"price": 100.0, "quantity": 65}], "sell": [{"price": 102.0, "quantity": 130}]}},
+         "NFO:Y": {"last_price": 3.0, "depth": {"buy": [{"price": 0, "quantity": 0}], "sell": [{"price": 3.5, "quantity": 65}]}}}
+    meta = {"NFO:X": ("NIFTY", "2026-12-08", 25000, "CE"), "NFO:Y": ("NIFTY", "2026-12-08", 25500, "CE"),
+            "NFO:Z": ("NIFTY", "2026-12-08", 26000, "CE")}
+    r = parse(q, meta, "t")
+    assert len(r) == 2 and r[0]["spread"] == 2.0 and r[0]["oi"] == 7
+    assert r[1]["spread"] != r[1]["spread"]          # no bid -> spread NaN, not a fake number

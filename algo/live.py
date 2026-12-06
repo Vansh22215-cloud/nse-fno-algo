@@ -541,7 +541,7 @@ def capture(k=None, width=15):
             sel = inst[(inst["name"] == ix) & (inst["expiry"] == e) &
                        (inst["strike"].between(atm - width * step, atm + width * step))]
             for r in sel.itertuples():
-                c = k.candles(int(r.instrument_token), "minute", d, d)
+                c = k.candles(int(r.instrument_token), "minute", d, d, oi=True)   # oi column: research data only
                 if len(c):
                     c = c.assign(expiry=e, strike=r.strike, type=r.instrument_type)
                     frames.append(c)
