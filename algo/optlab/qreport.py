@@ -467,7 +467,7 @@ def coverage():
     first = pd.to_datetime(S.day).min() if len(S) else None
     rate = len(C) / max(1, len(S))
     need = max(0, TARGETS["complete sessions (minimum)"] - len(C))
-    eta = (datetime.now().date() + timedelta(days=int(need / max(rate, .05) * 7 / 5))) if need else None
+    eta = (datetime.now().date() + timedelta(days=int(need / rate * 7 / 5))) if need and len(C) else None
     met = all(cnt[k] >= v for k, v in TARGETS.items() if k != "complete sessions (target)")
     R = ["# Live options dataset - DATA SUFFICIENCY", "",
          "Targets fixed before data (6 Dec 2026). Only COMPLETE sessions count. No intraday options strategy may be tested "
@@ -475,8 +475,8 @@ def coverage():
          "| Requirement | have | need | met |", "|---|---|---|---|"]
     for k, v in TARGETS.items():
         R.append(f"| {k} | {cnt[k]} | {v} | {'yes' if cnt[k] >= v else 'no'} |")
-    R += ["", f"**Status: {'SUFFICIENT for a pre-registered test (minimum)' if met else 'INSUFFICIENT'}.** "
-          f"Completion rate so far {pct(rate)}" + (f"; at this rate the 60-session minimum is reached around {eta} "
+    R += ["", f"**Status: {'SUFFICIENT for a pre-registered test (minimum)' if met else 'INSUFFICIENT'}.** " +
+          (f"Completion rate so far {pct(rate)}" if len(S) else "No session captured yet") + (f"; at this rate the 60-session minimum is reached around {eta} "
                                                    "(condition quotas may take longer - they depend on the market)." if eta else "."), ""]
     _write("sufficiency.md", R)
 
@@ -643,6 +643,8 @@ def main():
     a = sys.argv[1:]
     cmd = a[0] if a else "all"
     d = date.fromisoformat(a[1]) if len(a) > 1 else (datetime.utcnow() + timedelta(hours=5, minutes=30)).date()
+    if d.weekday() >= 5 and cmd == "all":                             # weekends: only the cumulative coverage
+        cmd = "coverage"
     if cmd in ("api", "all"):
         api_validation(d)
     if cmd in ("daily", "all"):
