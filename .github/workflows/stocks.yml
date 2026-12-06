@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth"
         required: true
         default: download+test
 
@@ -75,6 +75,9 @@ jobs:
       - name: Cross-sectional ranking study (F&O stocks)
         if: github.event.inputs.step == 'xsec'
         run: python -m algo.xsec
+      - name: Breadth as confirmation for the live trend trades
+        if: github.event.inputs.step == 'breadth'
+        run: python -m algo.xsec breadth
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |

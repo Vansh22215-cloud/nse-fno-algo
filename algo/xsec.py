@@ -256,5 +256,56 @@ def report(X):
 
 if __name__ == "__main__":
     import sys
-    X = pd.read_parquet(RESULTS / "xsec_rows.parquet") if "--cached" in sys.argv else build()
-    report(X)
+    if "breadth" in sys.argv:
+        trend_breadth()
+    else:
+        X = pd.read_parquet(RESULTS / "xsec_rows.parquet") if "--cached" in sys.argv else build()
+        report(X)
+
+
+def trend_breadth():
+    """Breadth at 13:30 as a confirmation for the live afternoon-trend trades (results/exits_trades.csv, 'cap').
+    Breadth = share of F&O stocks above today's open at 13:30 (27 completed 5-min candles). A CE trade 'agrees'
+    when breadth is above the cut, a PE trade when it is below 1 - cut."""
+    files = sorted(SDIR.glob("*_5minute.parquet"))
+    up, tot = {}, {}
+    for f in files:
+        df = pd.read_parquet(f)
+        df = df[(df.index.time >= time(9, 15)) & (df.index.time <= time(13, 25))]
+        for d, b in df.groupby(df.index.date):
+            if len(b) < 27 or b.index[0].time() != time(9, 15):
+                continue
+            o0, c = b.open.iloc[0], b.close.iloc[26]
+            if o0 <= 0 or abs(c / o0 - 1) > 0.2:
+                continue
+            tot[d] = tot.get(d, 0) + 1
+            up[d] = up.get(d, 0) + (c > o0)
+    br = pd.Series({pd.Timestamp(d): up[d] / tot[d] for d in tot if tot[d] >= 50})
+    e = pd.read_csv(RESULTS / "exits_trades.csv", parse_dates=["t_in"])
+    e = e[(e.strat == "trend") & (e.variant == "cap")].copy()
+    rows = []
+    for ix, g in e.groupby("index"):
+        d = pd.read_parquet(DATA / f"{ix}_15minute.parquet").sort_index()
+        for r in g.itertuples():
+            day = d[d.index.normalize() == r.t_in.normalize()]
+            x = day[day.index + pd.Timedelta(minutes=15) <= r.t_in]
+            if len(x) < 3:
+                continue
+            mv = x.close.iloc[-1] / x.open.iloc[0] - 1
+            rows.append(dict(i=r.Index, move=mv, side=np.sign(mv), breadth=br.get(r.t_in.normalize(), np.nan)))
+    e = e.join(pd.DataFrame(rows).set_index("i")).dropna(subset=["breadth"])
+    e = e[e.move.abs() >= 0.009]                                    # the live 0.9% filter
+    e["per"] = np.where(e.year <= 2022, "2015-22", "2023-26")
+    L = ["", "## 4. Breadth as confirmation for the live afternoon trend (trades with the 0.9% filter)", "",
+         "| Filter | Period | Trades | Avg Rs/trade | Total Rs | t |", "|---|---|---|---|---|---|"]
+    for cut in (0.5, 0.6, 0.7):
+        agree = ((e.side > 0) & (e.breadth >= cut)) | ((e.side < 0) & (e.breadth <= 1 - cut))
+        for name, g in (("all (live now)", e), (f"breadth agrees (cut {cut})", e[agree]), (f"breadth disagrees (cut {cut})", e[~agree])):
+            if name.startswith("all") and cut != 0.5:
+                continue
+            for p in ("2015-22", "2023-26"):
+                h = g[g.per == p].pnl
+                L.append(f"| {name} | {p} | {len(h)} | {h.mean():+,.0f} | {h.sum():+,.0f} | {tstat(h):+.1f} |")
+    with open(RESULTS / "xsec.md", "a") as fh:
+        fh.write("\n".join(L) + "\n")
+    print("\n".join(L))
