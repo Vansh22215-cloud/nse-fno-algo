@@ -1,5 +1,11 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - EMA 9/21 with a 5% stop (addendum A 41ef901, owner's request after the 2% result) -> REJECT (results/ema5.md)
+- Wider stop helps (stops 39-54% vs 72-80%) but net per trade is still ~0: 10 days -0.13%, 20 days +0.06%, bearish-cross
+  exit +0.20% (t 0.89, not significant). Lags NIFTY (t -2.7 to -4.0). 2015-18 negative on all exits.
+- Bearish-cross exit again beats random entry (+0.64%, t 2.97) - the third crossover test showing the same small timing
+  effect that does not survive costs. Rs 31,155 portfolio: all fail (drawdowns 39-168%). No live change.
+
 ## 2026-12-06 - EMA 9/21 BULLISH CROSSOVER, 2% STOP, F&O STOCKS DAILY (pre-registered 61324ae) -> REJECT (results/ema.md)
 - Owner's idea. Same framework/data/costs as RSI-25 and MACD. ~11,200-11,400 trades per exit.
 - Net per trade: 10 days -0.26% (t -3.0, significantly negative), 20 days -0.18%, exit on bearish cross -0.06%.
