@@ -14,3 +14,4 @@ results/nifty_momentum_base.parquet
 results/nifty_breadth_x.parquet
 results/opp_NIFTY_obs.parquet
 results/opp_BANKNIFTY_obs.parquet
+raw_artifact/

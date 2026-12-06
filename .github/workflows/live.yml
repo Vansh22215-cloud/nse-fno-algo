@@ -70,8 +70,7 @@ jobs:
             closecap) python -m algo.live close; python -m algo.fnostocks paper || echo 'stock book failed'
                       python -m algo.dashboard || echo 'dashboard failed'; python -m algo.live capture ;;
             demandstocks) python -m algo.live demand || echo 'demand failed'; python -m algo.fnostocks live || echo 'stocks failed'
-                          python -m algo.live reader || echo 'reader failed'
-                          python -m algo.optlab.snap || echo 'snap failed' ;;
+                          python -m algo.live reader || echo 'reader failed' ;;
             stockslive) python -m algo.fnostocks live ;;
             dashboard) python -m algo.dashboard ;;
             stocks) python -m algo.fnostocks paper ;;

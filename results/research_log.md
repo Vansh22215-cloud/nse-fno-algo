@@ -1,5 +1,14 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - LIVE OPTIONS DATASET (infrastructure only; protocol results/options_data/README.md)
+- No new strategy. Capture of real executable quotes (bid/ask, depth, OI, exchange timestamps) for NIFTY/BANKNIFTY
+  options, 2 expiries x ATM+-10, in 7 daily windows x 3 snapshots (workflow optsnap, own concurrency group - never
+  blocks alerts). Raw API responses kept. Missing values are NaN, never 0. Executable buy = ask, sell = bid; 1-lot
+  prices walk the displayed book.
+- Window mode chosen for Actions budget (private repo, ~1,000 min/month used; full-minute capture ~8,000/month).
+- Completeness and sufficiency rules fixed before any data. Reports: API validation, daily quality, weekly coverage,
+  descriptive market, sufficiency. Removed the hourly snap step added to live.yml earlier the same day.
+
 ## 2026-12-06 - OPTIONS MICROSTRUCTURE & VOLATILITY (algo/optlab/, pre-registered 3214e32 + addendum E 40bab7f) -> REJECT / INSUFFICIENT (results/opt_verdict.md)
 - Intraday real captures: 5 sessions, one regime -> INSUFFICIENT (rule: >= 60 sessions, 3 VIX terciles). No bid/ask
   or OI in candles; forward by put-call parity; IV inverted from real prices. Long ATM straddles lost at 30/60 min/EOD.

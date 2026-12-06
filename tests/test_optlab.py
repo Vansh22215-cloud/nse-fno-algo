@@ -59,15 +59,3 @@ def test_fly_pnl_symmetry_and_costs():
     flat = fly_pnl(legs_in, legs_in, sg, lot=65)
     assert flat < 0                                  # unchanged prices -> lose exactly the costs
     assert fly_pnl(legs_in, legs_in, sg, lot=65, mult=2) < flat
-
-
-def test_snap_parse():
-    from algo.optlab.snap import parse
-    q = {"NFO:X": {"last_price": 101.0, "volume": 5, "oi": 7,
-                   "depth": {"buy": [{"price": 100.0, "quantity": 65}], "sell": [{"price": 102.0, "quantity": 130}]}},
-         "NFO:Y": {"last_price": 3.0, "depth": {"buy": [{"price": 0, "quantity": 0}], "sell": [{"price": 3.5, "quantity": 65}]}}}
-    meta = {"NFO:X": ("NIFTY", "2026-12-08", 25000, "CE"), "NFO:Y": ("NIFTY", "2026-12-08", 25500, "CE"),
-            "NFO:Z": ("NIFTY", "2026-12-08", 26000, "CE")}
-    r = parse(q, meta, "t")
-    assert len(r) == 2 and r[0]["spread"] == 2.0 and r[0]["oi"] == 7
-    assert r[1]["spread"] != r[1]["spread"]          # no bid -> spread NaN, not a fake number
