@@ -1,5 +1,22 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - AFTERNOON TREND VALIDATION (algo/trendval.py, pre-registered commit 74c14cf) -> DECISION C: REJECT
+- Instrument: near-month index FUTURE (spot-priced + real NSE daily futures basis stress). The live OPTION version
+  is UNTESTABLE: no historical intraday option prices exist (real 1-min options only since 30 Nov 2026).
+- Reconstruction (in-sample, matches earlier audit): 143 trades, +Rs1,747/trade net, t 3.1; BANKNIFTY 107 trades
+  +2,019 (t 2.9), NIFTY 36 +939 (t 1.0); dte0 +1,798, dte1 +1,701; same rule on ordinary days (dte>=2) -539 (343).
+  5 best trades = 38% of profit. Threshold curve 0.3/0.6/0.9/1.2/1.5% = -82/+238/+520/+1,747/+1,593: 1.2% is a peak.
+- Walk-forward over the full 80-rule grid (threshold x days x exit), frozen yearly: 268 OOS trades, -Rs86/trade,
+  CI -915..+784; blocks 2018-19 -12k, 2020-21 -76k, 2022-23 -38k, 2024-26 +103k. Unstable picks (2020 chose
+  1.5%|all|T2 and lost -97k). Rule vs simple momentum: +389/trade, CI -347..+1,127. Fails slippage x2, costs x1.5,
+  1-min delay, basis. 5 of 6 acceptance criteria FAIL.
+- Post-hoc sensitivity (trendval_sens.py, cannot change decision): even the earlier audit's narrow grid (dte<=1 +
+  live exit fixed with hindsight) gives +755/trade, t 1.8, CI -134..+1,721 - not significant.
+- Drivers: afternoon continuation exists (+0.046 ATR, t 5.2) but is ~1/8 directional; expiry window helps (dte<=1 vs
+  >=2: +238 vs -357, t 2.2, Holm .16); trend quality, pullback, VIX, 20-day trend, index: no difference.
+- Capital: futures margin ~Rs1.1 lakh/lot vs Rs31,155 fund; planned risk fits 5% of fund on 7% of trades.
+- Live alerts NOT changed (owner decision). Recommendation to owner: treat the live trend alert as unvalidated.
+
 ## 2026-12-06 - BREADTH: frozen study + pre-registered extensions X1-X7 (nifty_breadth.md, nifty_breadth_x.md, breadth_survivorship.md)
 - DATA: 5-min breadth series from the 218-stock cache (results/breadth_5m.csv.gz), sector series
   (breadth_sector_5m.csv.gz), historical F&O membership from NSE bhavcopy 2015-26 (data/fno_members.parquet,
