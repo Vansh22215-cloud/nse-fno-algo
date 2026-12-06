@@ -1,5 +1,16 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - cross-sectional F&O stock ranking (mission research; algo/xsec.py on Actions -> results/xsec.md)
+- 218 F&O stocks, 5-min 2015-26, ranked at 10:00/10:30/11:00/12:00 on 11 facts (open move, gap, yesterday, 5-day,
+  30-min, range position, VWAP, relative volume, range, vs NIFTY, vs sector); hold to 15:05, 0.08% MIS cost.
+  2.17M rows; 1,202 impossible rows dropped (split/bad-print jumps). Walk-forward: chosen on 2018-22, test 2023-26.
+- Stock-level REVERSAL is the consistent fact (gap IC -0.03, t -10, 92-100% of years; heavy volume negative every
+  year) but it has weakened to about a third in 2023-26. Above-VWAP at 11:00/12:00 mildly positive.
+- Best rule (10:00 short the top-ranked stock): 2018-22 +0.33%/trade, 2023-26 +0.061% (t 1.1) vs random -0.05%;
+  2024 -0.01, 2025 +0.01, 2026 -0.09 -> about Rs 16/trade at Rs 26k. Long side negative. VERDICT: NO TRADEABLE
+  EDGE YET; not added. Side finding: market breadth (share of stocks up on the day) predicts NIFTY's rest-of-day move
+  beyond NIFTY's own move in both periods (residual IC +0.02-0.05) -> being tested as a filter on the live trend.
+
 ## 2026-12-06 - option OI walls as support/resistance (mission research; algo/oiwall.py -> results/oiwall.md)
 - Previous-close max-OI call/put strike (nearest expiry, ~400 NSE bhavcopy days 2019-26) vs every other 100-pt strike
   touched the same way next day, NIFTY 1-min. Call wall from below: +0.09% next 60 min (keeps RISING, 34% reversals);
