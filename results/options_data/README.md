@@ -16,10 +16,36 @@ Why windows, not every minute: GitHub Actions minutes. The repository is private
 month; a full-minute capture needs ~380 minutes a day (~8,000 a month), which would exhaust the allowance and stop
 the live alert jobs. Windows cost ~28 minutes a day. `full` mode exists in the workflow if the owner decides to fund it.
 
+## What the dataset can and cannot reconstruct (read before any analysis)
+| Data | Granularity | What it is | What it is NOT |
+|---|---|---|---|
+| NIFTY / BANKNIFTY / INDIA VIX 1-minute candles | every minute | underlying index prices | option prices |
+| Option trade candles (15:36 capture) | every minute, +-15 strikes | last-trade OHLCV + OI | bid/ask; an executable price |
+| Option quotes (optsnap windows) | 7 windows x 3 snapshots | bid/ask, 5-level depth, OI, exchange time | anything BETWEEN windows |
+Seven daily windows cannot reconstruct option bid/ask between them - not from trades, not from the underlying, not from
+a model. A future executable-price test may only enter and exit at window snapshots.
+
+## Observation rules
+- Independent observation: a snapshot counts only if its raw payload differs from the previous snapshot AND >= 50% of
+  ATM+-1 quotes carry a newer exchange timestamp (owner requirement, 7 Dec, before any live data). Repeated identical
+  responses are recorded but not counted. Window completeness counts independent snapshots only.
+- Strike selection: per expiry, the listed strike nearest the spot index LTP and the 10 listed strikes below and
+  above it, by position in THAT expiry's strike list (expiry-specific interval). Spot and its age are recorded.
+- Timing chain per run: scheduled window -> workflow dispatched -> runner start -> first API request -> exchange ts.
+- Retries: file names carry start second + run id + attempt; the writer refuses to overwrite; duplicate records and
+  windows served by more than one run are reported.
+- One-lot executability: level-1 quantity and the 5 displayed levels are both checked; displayed depth is an upper bound.
+
+## Actions budget (results/options_data/actions_usage.md, rebuilt daily)
+Measured per job (rounded up per job). As of 6 Dec 2026: 1,612 minutes used in December (one 1,102-minute stock
+research run on 4 Dec), recurring live + telegram ~74 min per trading day (~1,550/month), optsnap ~28 per session.
+If the plan is GitHub Free (2,000/month) December runs out before month end even without optsnap - live alerts would
+stop. Owner decision required; the schedule is not changed without approval.
+
 ## Files (data/options/quotes/<day>/)
-- `q_<HHMM>.parquet` - one row per REQUESTED instrument per snapshot (`returned=False` when Kite omitted it).
-- `raw_<HHMM>.jsonl.gz` - the raw API responses (every response in window mode) for re-parsing and audits.
-- `log_<HHMM>.jsonl` - per call: request/response local time, latency, requested/returned counts, API error.
+- `q_<HHMMSS>_r<run>a<attempt>.parquet` - one row per REQUESTED instrument per snapshot (`returned=False` when Kite omitted it).
+- `raw_<...>.jsonl.gz` - the raw API responses (every response in window mode) for re-parsing and audits.
+- `log_<...>.jsonl` - per call: request/response local time, latency, requested/returned counts, API error.
 - `nologin_*.txt` - no Kite login when the job ran.
 
 Record fields (missing -> NaN, never 0): `t_req`/`t_resp` (local IST), `exch_ts` (exchange quote timestamp),
@@ -30,7 +56,7 @@ when the displayed depth cannot fill one lot - displayed depth is not assumed to
 `volume`, `oi`, day OHLC, circuit limits, `ltp_outside` (LTP outside bid/ask).
 
 ## Session completeness (window mode) - all must hold
->= 6 of 7 windows with >= 2 snapshots, including 09:19 and 15:19; median share of requested instruments returned
+>= 6 of 7 windows with >= 2 INDEPENDENT snapshots, including 09:19 and 15:19; median share of requested instruments returned
 >= 98%; ATM+-1 near-expiry options of both indices two-sided and not crossed in >= 95% of snapshots; ATM median
 quote age <= 60 s; spot and futures present in >= 95% of snapshots; 15:36 trade candles saved for both indices.
 

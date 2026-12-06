@@ -17,7 +17,9 @@ the displayed depth cannot fill one lot.
 """
 import argparse
 import gzip
+import hashlib
 import io
+import os
 import json
 import math
 import time
@@ -116,22 +118,33 @@ def instruments(headers):
     return df
 
 
-def universe(inst, spot, d):
-    """{symbol: meta} for one snapshot. Options: 2 nearest expiries x ATM+-WIDTH x CE/PE; near-month futures; spots."""
+def universe(inst, spot, d, spot_t=None):
+    """{symbol: meta} for one snapshot. Options: 2 nearest expiries; for EACH expiry the listed strike nearest the spot
+    and the WIDTH listed strikes below and above it (by position in that expiry's own strike list, so the interval is
+    whatever NSE lists for that expiry); near-month future; spot indices. Records the spot and its time used to centre."""
     out = {}
-    for ix, st in STEP.items():
+    for ix in STEP:
         s = spot.get(ix)
         if s is None or s != s:
             continue
-        atm = round(s / st) * st
         o = inst[(inst["name"] == ix) & (inst["segment"] == "NFO-OPT") & (inst["expiry"] >= d)]
-        for e in sorted(o["expiry"].unique())[:2]:
-            sel = o[(o["expiry"] == e) & o["strike"].between(atm - WIDTH * st, atm + WIDTH * st)]
-            near = e == min(o["expiry"].unique())
-            for r in sel.itertuples():
-                out[f"NFO:{r.tradingsymbol}"] = dict(index=ix, kind="OPT", expiry=e, near=near, strike=float(r.strike),
+        exps = sorted(o["expiry"].unique())
+        for e in exps[:2]:
+            oe = o[o["expiry"] == e]
+            ks = sorted(oe["strike"].unique())
+            if not ks:
+                continue
+            i = min(range(len(ks)), key=lambda j: abs(ks[j] - s))
+            lo, hi = max(0, i - WIDTH), min(len(ks), i + WIDTH + 1)
+            nb = [ks[j + 1] - ks[j] for j in range(max(0, i - 1), min(len(ks) - 1, i + 1))]
+            step = float(min(nb)) if nb else math.nan
+            pos = {k: j - i for j, k in enumerate(ks) if lo <= j < hi}
+            for r in oe[oe["strike"].isin(list(pos))].itertuples():
+                out[f"NFO:{r.tradingsymbol}"] = dict(index=ix, kind="OPT", expiry=e, near=e == exps[0], strike=float(r.strike),
                                                      type=r.instrument_type, token=int(r.instrument_token),
-                                                     lot=float(r.lot_size), moneyness=round((r.strike - atm) / st), atm=atm)
+                                                     lot=float(r.lot_size), moneyness=pos[r.strike], atm=float(ks[i]),
+                                                     step_local=step, centre_spot=float(s), centre_t=spot_t,
+                                                     n_below=i - lo, n_above=hi - i - 1)
         f = inst[(inst["name"] == ix) & (inst["segment"] == "NFO-FUT") & (inst["expiry"] >= d)].sort_values("expiry")
         if len(f):
             r = f.iloc[0]
@@ -165,29 +178,39 @@ def ist_now():
     return datetime.utcnow() + timedelta(hours=5, minutes=30)
 
 
+def run_meta(start):
+    """Timing chain + run identity (from the workflow's environment; absent locally)."""
+    env = os.environ
+    return dict(sched_window=env.get("OPTSNAP_WINDOW") or None, run_created=env.get("OPTSNAP_RUN_CREATED") or None,
+                runner_start=env.get("OPTSNAP_RUNNER_START") or None, run_id=env.get("GITHUB_RUN_ID") or "local",
+                run_attempt=env.get("GITHUB_RUN_ATTEMPT") or "1", job_start=str(start))
+
+
 def run(minutes, k=None, sleep=time.sleep, clock=ist_now, snaps=None):
     from ..live import kite
     k = k or kite()
     start = clock()
+    rm = run_meta(start)
     d = start.date()
     end = min(start + timedelta(minutes=minutes), datetime.combine(d, datetime.min.time()) + timedelta(hours=CLOSE[0], minutes=CLOSE[1] + 1))
     out = QROOT / str(d)
     out.mkdir(parents=True, exist_ok=True)
-    tag = start.strftime("%H%M")
+    tag = f"{start:%H%M%S}_r{rm['run_id']}a{rm['run_attempt']}"          # unique per run AND attempt: never overwrites
     inst = instruments(k.h)
     spot = {}
     rows, raws, logs = [], [], []
     full_raw = d <= FULL_RAW_UNTIL or snaps is not None              # window mode: every raw response is kept
     n = 0
     try:
-        n = _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock)
+        n = _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock, rm)
     finally:                                                          # write whatever was captured, even after an error
         _save(out, tag, d, rows, raws, logs)
     return n
 
 
-def _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock):
+def _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock, rm):
     n = 0
+    spot_t = None
     while clock() < end and (snaps is None or n < snaps):
         now = clock()
         if (now.hour, now.minute) < OPEN:
@@ -196,12 +219,13 @@ def _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock
         if not spot:                                                   # first snapshot: centre from spot LTP
             try:
                 q = k._get("/quote/ltp", {"i": [SPOT["NIFTY"], SPOT["BANKNIFTY"]]})
-                spot = {"NIFTY": q[SPOT["NIFTY"]]["last_price"], "BANKNIFTY": q[SPOT["BANKNIFTY"]]["last_price"]}
+                spot.update({"NIFTY": q[SPOT["NIFTY"]]["last_price"], "BANKNIFTY": q[SPOT["BANKNIFTY"]]["last_price"]})
+                spot_t = clock()
             except Exception as ex:
-                logs.append(dict(t_req=str(now), ok=False, error=f"ltp: {ex}"[:300]))
+                logs.append(dict(rm, t_req=str(now), ok=False, error=f"ltp: {ex}"[:300]))
                 sleep(10)
                 continue
-        meta = universe(inst, spot, d)
+        meta = universe(inst, spot, d, spot_t)
         t0 = clock()
         try:
             raw = k._get("/quote", {"i": list(meta)})
@@ -209,17 +233,22 @@ def _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock
         except Exception as ex:
             raw, err = {}, str(ex)[:300]
         t1 = clock()
-        snap = dict(snap_id=f"{d}T{t0:%H:%M:%S}", t_req=t0, t_resp=t1, minute=t0.replace(second=0, microsecond=0))
+        digest = hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest() if raw else None
+        snap = dict(snap_id=f"{d}T{t0:%H:%M:%S}", t_req=t0, t_resp=t1, minute=t0.replace(second=0, microsecond=0),
+                    payload_sha1=digest, snap_seq=n, run_id=rm["run_id"], run_attempt=rm["run_attempt"],
+                    sched_window=rm["sched_window"])
         rr = records(raw, meta, snap) if err is None else []
         for r in rr:
             if r["kind"] == "IDX" and r["returned"] and r["index"] in STEP and r["last_price"] == r["last_price"]:
                 spot[r["index"]] = r["last_price"]
+                spot_t = t1
         rows += rr
         keep = full_raw or n % RAW_EVERY == 0 or (rr and anomaly(rr)) or err is not None
         line = json.dumps(dict(snap_id=snap["snap_id"], t_req=str(t0), t_resp=str(t1), requested=list(meta),
                                error=err, data=raw), default=str)
         raws.append((keep, line))
-        logs.append(dict(snap_id=snap["snap_id"], t_req=str(t0), t_resp=str(t1), latency_s=(t1 - t0).total_seconds(),
+        logs.append(dict(rm, snap_id=snap["snap_id"], snap_seq=n, t_req=str(t0), t_resp=str(t1),
+                         latency_s=(t1 - t0).total_seconds(), payload_sha1=digest,
                          requested=len(meta), returned=sum(1 for s in meta if s in raw), ok=err is None, error=err))
         n += 1
         nxt = t0.replace(second=2, microsecond=0) + timedelta(minutes=1)   # one snapshot per minute, at :02 s
@@ -231,6 +260,9 @@ def _loop(k, inst, d, end, spot, rows, raws, logs, full_raw, snaps, sleep, clock
 
 
 def _save(out, tag, d, rows, raws, logs):
+    for x in ("q", "raw", "log"):                                       # refuse to overwrite an existing observation file
+        if list(out.glob(f"{x}_{tag}.*")):
+            raise FileExistsError(f"{x}_{tag} exists - not overwriting")
     if rows:
         df = pd.DataFrame(rows)
         df["expiry"] = pd.to_datetime(df["expiry"], errors="coerce")

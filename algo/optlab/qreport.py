@@ -36,10 +36,105 @@ def windows(d, cfg=None):
     return [pd.Timestamp(f"{d} {w}") for w in cfg.get("windows_ist", [])]
 
 
-def window_counts(d, Q, cfg=None):
-    """{window start: snapshots captured in [start, start + 15 min)}."""
-    t = Q.groupby("snap_id").t_req.first()
+def window_counts(d, Q, cfg=None, independent=True):
+    """{window start: snapshots in [start, start + 15 min)}; by default only INDEPENDENT snapshots count (see
+    snapshot_independence: a repeated identical response is not a new observation)."""
+    if independent:
+        I = snapshot_independence(Q)
+        t = I[I.independent].t_req if len(I) else pd.Series(dtype="datetime64[ns]")
+    else:
+        t = Q.groupby("snap_id").t_req.first()
     return {w: int(((t >= w) & (t < w + WIN_SPAN)).sum()) for w in windows(d, cfg)}
+
+
+QFIELDS = ["bid", "ask", "bid_qty", "ask_qty", "last_price", "volume", "oi"]
+
+
+def snapshot_independence(Q):
+    """One row per snapshot (ordered in time). A snapshot is INDEPENDENT of the previous one only if (a) its raw payload
+    differs (sha1) AND (b) at least half of the ATM+-1 option quotes carry a newer exchange timestamp than in the
+    previous snapshot. The first snapshot of a day is independent by definition. Also: share of ATM+-1 contracts whose
+    exchange timestamp advanced, and share whose bid/ask/qty/LTP/volume/OI changed."""
+    if Q.empty:
+        return pd.DataFrame()
+    Q = Q[~Q.get("dup_row", False)] if "dup_row" in Q else Q
+    A = Q[(Q.kind == "OPT") & (Q.moneyness.abs() <= 1) & Q.returned].sort_values("t_req")
+    snaps = Q.groupby("snap_id").agg(t_req=("t_req", "first"), sha=("payload_sha1", "first") if "payload_sha1" in Q else ("t_req", "first"),
+                                     run_id=("run_id", "first")).sort_values("t_req").reset_index()
+    out, prev = [], None
+    for r in snaps.itertuples():
+        cur = A[A.snap_id == r.snap_id].set_index("symbol")
+        if prev is None:
+            adv = chg = math.nan
+            ind = True
+        else:
+            j = cur.join(prev, rsuffix="_p", how="inner")
+            adv = float((j.exch_ts > j.exch_ts_p).mean()) if len(j) else math.nan
+            ch = np.zeros(len(j), bool)
+            for c in QFIELDS:
+                a, b = j[c], j[c + "_p"]
+                ch |= ~((a == b) | (a.isna() & b.isna())).to_numpy()
+            chg = float(ch.mean()) if len(j) else math.nan
+            same = r.sha is not None and r.sha == prev_sha
+            ind = (not same) and adv == adv and adv >= .5
+        out.append(dict(snap_id=r.snap_id, t_req=r.t_req, run_id=r.run_id, ts_advanced=adv, quote_changed=chg,
+                        same_payload=(prev is not None and r.sha == prev_sha), independent=ind))
+        prev, prev_sha = cur, r.sha
+    return pd.DataFrame(out)
+
+
+def timing_table(d, Q, L):
+    """Per run: scheduled window -> dispatch (run created) -> runner start -> first API request -> exchange time."""
+    if L.empty or "run_id" not in L:
+        return pd.DataFrame()
+    rows = []
+    for rid, g in L.groupby("run_id"):
+        g = g[g.ok.astype(bool)] if "ok" in g else g
+        if g.empty:
+            continue
+        sw = g.sched_window.dropna().iloc[0] if "sched_window" in g and g.sched_window.notna().any() else None
+        sched = pd.Timestamp(f"{d} {sw}") if sw else pd.NaT
+        conv = lambda x: pd.Timestamp(x).tz_convert("Asia/Kolkata").tz_localize(None) if x and pd.Timestamp(x).tzinfo else (pd.Timestamp(x) if x else pd.NaT)
+        created = conv(g.run_created.dropna().iloc[0]) if "run_created" in g and g.run_created.notna().any() else pd.NaT
+        runner = conv(g.runner_start.dropna().iloc[0]) if "runner_start" in g and g.runner_start.notna().any() else pd.NaT
+        t1 = pd.Timestamp(g.t_req.min())
+        sid = g.sort_values("t_req").snap_id.iloc[0]
+        ex = Q[(Q.snap_id == sid) & (Q.kind == "OPT") & (Q.moneyness.abs() <= 1)].exch_ts.max()
+        rows.append(dict(run_id=rid, attempt=g.run_attempt.iloc[0] if "run_attempt" in g else "1", window=sw or "-",
+                         scheduled=sched, dispatched=created, runner_start=runner, first_request=t1, exch_ts=ex,
+                         snaps=int(g.snap_id.nunique())))
+    return pd.DataFrame(rows).sort_values("first_request")
+
+
+def depth_table(O):
+    """One-lot fills: at the displayed best price alone vs walking the 5 displayed levels."""
+    R = O[O.returned]
+    out = []
+    for (ix, e, b), g in R.groupby(["index", "exp", "bucket"]):
+        out.append(dict(index=ix, exp=e, bucket=b, n=len(g),
+                        buy_best=float((g.ask_qty >= g.lot).mean()), buy_5=float(g.buy_exec_1lot.notna().mean()),
+                        sell_best=float((g.bid_qty >= g.lot).mean()), sell_5=float(g.sell_exec_1lot.notna().mean()),
+                        buy_slip=float((g.buy_exec_1lot - g.ask).median()), sell_slip=float((g.bid - g.sell_exec_1lot).median())))
+    return pd.DataFrame(out)
+
+
+def centre_check(Q):
+    """ATM used = listed strike nearest the spot that centred the request; compare with the strike nearest the spot
+    returned IN THE SAME snapshot, and the centring spot's age. Also strikes listed below/above and the local step."""
+    O = Q[(Q.kind == "OPT")]
+    s = Q[(Q.kind == "IDX") & Q.returned].set_index(["snap_id", "index"]).last_price
+    res = []
+    for (sid, ix, e), g in O.groupby(["snap_id", "index", "expiry"]):
+        sp = s.get((sid, ix), math.nan)
+        ks = np.sort(g.strike.unique())
+        near = ks[np.argmin(np.abs(ks - sp))] if sp == sp and len(ks) else math.nan
+        r0 = g.iloc[0]
+        age = (pd.Timestamp(r0.t_req) - pd.Timestamp(r0.centre_t)).total_seconds() if "centre_t" in g and pd.notna(r0.centre_t) else math.nan
+        res.append(dict(snap_id=sid, index=ix, expiry=e, atm=r0.atm, same_snap_atm=near, match=near == r0.atm,
+                        off=abs(near - r0.atm) / r0.step_local if "step_local" in g and r0.step_local == r0.step_local and near == near else math.nan,
+                        age_s=age, below=r0.get("n_below", math.nan), above=r0.get("n_above", math.nan),
+                        step=r0.get("step_local", math.nan), centre_spot=r0.get("centre_spot", math.nan), spot_now=sp))
+    return pd.DataFrame(res)
 
 
 def candle_check(d):
@@ -72,7 +167,10 @@ def load_day(d):
     if len(Q):
         for c in ("t_req", "t_resp", "minute", "exch_ts", "last_trade_time"):
             Q[c] = pd.to_datetime(Q[c], errors="coerce")
-        Q = Q.sort_values(["t_req", "symbol"]).drop_duplicates(["minute", "symbol"], keep="first")
+        if "run_id" not in Q:
+            Q["run_id"], Q["run_attempt"] = "unknown", "1"
+        Q["dup_row"] = Q.duplicated(["run_id", "snap_id", "symbol"], keep="first")   # same record saved twice
+        Q = Q.sort_values(["t_req", "symbol"])
     nologin = sorted(x.name for x in p.glob("nologin_*"))
     return Q, L, nologin
 
@@ -139,14 +237,14 @@ def api_validation(d):
     lots = O.groupby("index").lot.unique()
     R += ["## 2. Contract identity (expiry, strike, CE/PE)", "",
           f"- Symbol ends with its CE/PE type: {pct(ok_type.mean())}; strike appears in the symbol: {pct(ok_strike.mean())}; "
-          f"strike on the index step: {pct(ok_step.mean())}; expiry on/after today: {pct(ok_exp.mean())}.",
+          f"strike on the usual 50/100 step (informational): {pct(ok_step.mean())}; expiry on/after today: {pct(ok_exp.mean())}.",
           "- Expiries captured: " + "; ".join(f"{ix}: " + ", ".join(str(e.date()) for e in sorted(g.expiry.unique()))
                                               for ix, g in O.groupby("index")),
           "- Distinct strikes per index x expiry x type (21 per snapshot window; more if the window re-centred): " +
           ", ".join(f"{r['index']} {r.expiry.date()} {r.type} {r.strike}" for _, r in per.iterrows()),
           "- Lot sizes from the instrument file: " + ", ".join(f"{k} {[int(x) for x in v if x == x]}" for k, v in lots.items()), ""]
-    checks.append(("CE/PE, strike, step and expiry consistent with the tradingsymbol (100%)",
-                   all(x.mean() == 1 for x in (ok_type, ok_strike, ok_step, ok_exp))))
+    checks.append(("CE/PE, strike and expiry consistent with the tradingsymbol (100%)",
+                   all(x.mean() == 1 for x in (ok_type, ok_strike, ok_exp))))      # step: informational (expiry-specific, see 11)
     # 3. parity sanity (would expose swapped CE/PE)
     par = parity_vs_future(Q)
     R += ["## 3. Put-call parity sanity (exposes swapped CE/PE or wrong strikes)", "",
@@ -207,7 +305,83 @@ def api_validation(d):
         if k0:
             R += ["## 8. One raw option quote from the first saved response (verbatim)", "", "```json",
                   json.dumps(ex[0]["data"][k0], indent=1, default=str)[:3000], "```", ""]
-    R += ["## Checks", "", "| Check | Result |", "|---|---|"] + [f"| {c} | {'PASS' if bool(ok) else 'FAIL'} |" for c, ok in checks]
+    # 9. timing chain (scheduled task -> workflow -> API -> exchange)
+    T = timing_table(d, Q, L)
+    R += ["## 9. Timing chain per run (IST)", "",
+          "Scheduled = window in config/optsnap.json (passed by the scheduled task); dispatched = workflow run created; "
+          "runner start = first workflow step; first request = first /quote call; exchange = newest ATM+-1 exchange "
+          "timestamp in that first response.", "",
+          "| Run | attempt | window | scheduled | dispatched | runner start | first request | exchange ts | sched->request (s) | request-exchange (s) | snapshots |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
+    fmt = lambda x: "-" if pd.isna(x) else f"{pd.Timestamp(x):%H:%M:%S}"
+    for r in T.itertuples():
+        d1 = (r.first_request - r.scheduled).total_seconds() if pd.notna(r.scheduled) else math.nan
+        d2 = (r.first_request - r.exch_ts).total_seconds() if pd.notna(r.exch_ts) else math.nan
+        R.append(f"| {r.run_id} | {r.attempt} | {r.window} | {fmt(r.scheduled)} | {fmt(r.dispatched)} | {fmt(r.runner_start)} | "
+                 f"{fmt(r.first_request)} | {fmt(r.exch_ts)} | {num(d1, '{:.0f}')} | {num(d2, '{:.1f}')} | {r.snaps} |")
+    late = [(r.first_request - r.scheduled).total_seconds() for r in T.itertuples() if pd.notna(r.scheduled)]
+    R.append("")
+    checks.append(("every run starts its first request within 5 min of the scheduled window",
+                   None if not late else all(0 <= x <= 300 for x in late)))
+    # 10. independence of the snapshots
+    I = snapshot_independence(Q)
+    R += ["## 10. Are the snapshots separate observations?", "",
+          "A snapshot counts as a NEW observation only if its raw payload differs from the previous snapshot AND at least "
+          "half of the ATM+-1 quotes carry a newer exchange timestamp. Repeated identical responses are not counted.", "",
+          "| Snapshot | run | identical payload | ATM+-1 exch ts advanced | ATM+-1 any bid/ask/qty/LTP/vol/OI change | independent |",
+          "|---|---|---|---|---|---|"]
+    for r in I.itertuples():
+        R.append(f"| {r.snap_id[11:]} | {r.run_id} | {'YES' if r.same_payload else 'no'} | {pct(r.ts_advanced)} | {pct(r.quote_changed)} | "
+                 f"{'yes' if r.independent else 'NO'} |")
+    R += ["", f"Independent snapshots: {int(I.independent.sum()) if len(I) else 0} of {len(I)}.", ""]
+    checks.append(("no repeated identical responses counted as observations", None if len(I) < 2 else bool(I.independent.iloc[1:].all())))
+    # 11. strike centre and interval
+    Cc = centre_check(Q)
+    if len(Cc):
+        st = Cc.groupby(["index", "expiry"]).agg(step=("step", lambda x: sorted(set(x.dropna()))), below=("below", "min"),
+                                                  above=("above", "min"), match=("match", "mean"), off=("off", "max"),
+                                                  age=("age_s", "median"))
+        R += ["## 11. ATM +-10 selection: underlying, centre and strike interval", "",
+              "ATM = the listed strike (of THAT expiry) nearest the spot index LTP that centred the request; strikes are taken "
+              "by position in that expiry's own listed strikes, so the interval is the one NSE lists for the expiry.", "",
+              "| Index | Expiry | listed interval near ATM | min strikes below / above | ATM = strike nearest the same-snapshot spot | max miss (strikes) | centring spot age (s, median) |",
+              "|---|---|---|---|---|---|---|"]
+        for (ix, e), r in st.iterrows():
+            R.append(f"| {ix} | {pd.Timestamp(e).date()} | {r.step} | {r.below:.0f} / {r.above:.0f} | {pct(r.match)} | {num(r.off, '{:.0f}')} | {num(r.age, '{:.0f}')} |")
+        R.append("")
+        checks.append(("10 strikes listed below and above ATM for every expiry", bool((st.below >= 10).all() and (st.above >= 10).all())))
+        checks.append(("ATM within 1 strike of the same-snapshot spot", bool((Cc.off.fillna(0) <= 1).all())))
+    # 12. depth for one complete lot
+    Dp = depth_table(O)
+    R += ["## 12. Can one complete lot be filled at the displayed prices?", "",
+          "Best-only = level-1 quantity >= 1 lot. 5-level = the 5 displayed levels add up to >= 1 lot (fill price = walk "
+          "of the book; NaN otherwise). Displayed depth can change before an order arrives - this is an upper bound.", "",
+          "| Index | Expiry | Bucket | rows | BUY: best >= 1 lot | BUY: 5 levels >= 1 lot | SELL: best >= 1 lot | SELL: 5 levels >= 1 lot | median extra cost vs best, buy / sell (Rs/unit) |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for r in Dp.itertuples():
+        R.append(f"| {r.index} | {r.exp} | {r.bucket} | {r.n:,} | {pct(r.buy_best)} | {pct(r.buy_5)} | {pct(r.sell_best)} | {pct(r.sell_5)} | "
+                 f"{num(r.buy_slip)} / {num(r.sell_slip)} |")
+    R.append("")
+    atmD = Dp[Dp.bucket == "ATM+-1"]
+    checks.append(("ATM+-1: one lot fillable within displayed depth on both sides in >= 95% of rows",
+                   None if atmD.empty else bool((atmD.buy_5 >= .95).all() and (atmD.sell_5 >= .95).all())))
+    # 13. retries / duplicates
+    files = sorted(x.name for x in (QROOT / str(d)).glob("q_*.parquet"))
+    multi = I.groupby(I.t_req.dt.floor("15min")).run_id.nunique() if len(I) else pd.Series(dtype=int)
+    R += ["## 13. Retries and duplicates", "",
+          f"- Observation files: {len(files)} ({', '.join(files[:12])}{' ...' if len(files) > 12 else ''}). File names carry the "
+          "start time to the second, the run id and the attempt, and the writer refuses to overwrite an existing file.",
+          f"- Duplicate records (same run, snapshot and instrument): {int(Q.dup_row.sum()) if 'dup_row' in Q else 0}.",
+          f"- 15-minute blocks served by more than one run (retry / double dispatch): {int((multi > 1).sum())}.", ""]
+    checks.append(("no duplicate records; no window served twice", bool((Q.get("dup_row", pd.Series(False)).sum() == 0) and (multi <= 1).all())))
+    # 14. what the data can and cannot do
+    R += ["## 14. What this dataset can and cannot reconstruct", "",
+          "- Underlying (NIFTY/BANKNIFTY/VIX) 1-minute candles: every minute of the session (history download).",
+          "- Option TRADE candles (15:36 capture): last-trade OHLCV + OI every minute for +-15 strikes - trades, NOT quotes.",
+          "- Option BID/ASK and depth: ONLY at the 7 windows x 3 snapshots. Between windows there is NO executable price; "
+          "it cannot be reconstructed from trades, the underlying, or a model. Any later test must enter and exit inside windows.", ""]
+    res = lambda ok: "INCONCLUSIVE" if ok is None else ("PASS" if bool(ok) else "FAIL")
+    R += ["## Checks", "", "| Check | Result |", "|---|---|"] + [f"| {c} | {res(ok)} |" for c, ok in checks]
     return _write(f"{d}_api_validation.md", R)
 
 

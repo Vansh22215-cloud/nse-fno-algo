@@ -114,7 +114,7 @@ def test_capture_and_reports_end_to_end(env):
     qreport.api_validation(DAY)
     txt = (env / "out" / f"{DAY}_api_validation.md").read_text()
     assert "parser matches raw responses | PASS" in txt
-    assert "CE/PE, strike, step and expiry consistent with the tradingsymbol (100%) | PASS" in txt
+    assert "CE/PE, strike and expiry consistent with the tradingsymbol (100%) | PASS" in txt
     qreport.daily(DAY)
     q = (env / "out" / f"{DAY}_quality.md").read_text()
     assert "INCOMPLETE" in q and "coverage" in q                         # 12 minutes is not a session
@@ -155,3 +155,86 @@ def test_window_mode_session_complete(env, monkeypatch):
     qreport.market(DAY)
     m = (env / "out" / f"{DAY}_market.md").read_text()
     assert "| 09:19 |" in m and "| 15:19 |" in m
+
+
+class FrozenKite(FakeKite):
+    """Returns the very first /quote response again and again (a stale feed)."""
+    first = None
+
+    def _get(self, path, params):
+        if path != "/quote":
+            return super()._get(path, params)
+        if FrozenKite.first is None:
+            FrozenKite.first = super()._get(path, params)
+        return FrozenKite.first
+
+
+def test_identical_responses_are_not_independent(env):
+    FrozenKite.first = None
+    clk = Clock(datetime(2026, 12, 7, 9, 20, 40))
+    assert snap.run(6, k=FrozenKite(clk), sleep=clk.sleep, clock=clk, snaps=3) == 3
+    Q, _, _ = qreport.load_day(DAY)
+    I = qreport.snapshot_independence(Q)
+    assert len(I) == 3 and I.independent.tolist() == [True, False, False]
+    assert I.same_payload.tolist() == [False, True, True]
+    assert qreport.window_counts(DAY, Q)[pd.Timestamp(f"{DAY} 09:19")] == 1          # 3 responses, 1 observation
+    assert qreport.window_counts(DAY, Q, independent=False)[pd.Timestamp(f"{DAY} 09:19")] == 3
+
+
+def test_expiry_specific_strike_interval():
+    inst = fake_instruments()
+    far = inst[(inst.name == "NIFTY") & (inst.expiry == date(2026, 12, 15))]
+    wide = pd.DataFrame([dict(instrument_token=90000 + i, tradingsymbol=f"NIFTY261215{k}{ty}", name="NIFTY",
+                              expiry=date(2026, 12, 15), strike=float(k), lot_size=65, instrument_type=ty, segment="NFO-OPT")
+                         for i, (k, ty) in enumerate((k, ty) for k in range(23000, 29001, 100) for ty in ("CE", "PE"))])
+    inst = pd.concat([inst.drop(far.index), wide])                                   # next expiry listed every 100
+    u = snap.universe(inst, {"NIFTY": 26020.0, "BANKNIFTY": 60000.0}, DAY)
+    nx = [m for m in u.values() if m["kind"] == "OPT" and m["index"] == "NIFTY" and m["expiry"] == date(2026, 12, 15)]
+    ne = [m for m in u.values() if m["kind"] == "OPT" and m["index"] == "NIFTY" and m["expiry"] == date(2026, 12, 8)]
+    assert {m["step_local"] for m in nx} == {100.0} and {m["step_local"] for m in ne} == {50.0}
+    assert {m["atm"] for m in ne} == {26000.0} and {m["atm"] for m in nx} == {26000.0}
+    assert sorted({m["moneyness"] for m in nx}) == list(range(-10, 11))           # 10 listed strikes each side
+    assert max(m["strike"] for m in nx) == 27000.0 and min(m["strike"] for m in nx) == 25000.0
+
+
+def test_retry_never_overwrites(env, monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "77")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    clk = Clock(datetime(2026, 12, 7, 9, 20, 40))
+    snap.run(6, k=FakeKite(clk), sleep=clk.sleep, clock=clk, snaps=1)
+    clk2 = Clock(datetime(2026, 12, 7, 9, 20, 40))                                    # same second, same run+attempt
+    with pytest.raises(FileExistsError):
+        snap.run(6, k=FakeKite(clk2), sleep=clk2.sleep, clock=clk2, snaps=1)
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")                                     # a re-run attempt: new file
+    clk3 = Clock(datetime(2026, 12, 7, 9, 20, 40))
+    snap.run(6, k=FakeKite(clk3), sleep=clk3.sleep, clock=clk3, snaps=1)
+    assert len(list((env / "quotes" / str(DAY)).glob("q_*.parquet"))) == 2
+
+
+def test_timing_chain_recorded(env, monkeypatch):
+    monkeypatch.setenv("OPTSNAP_WINDOW", "09:19")
+    monkeypatch.setenv("OPTSNAP_RUN_CREATED", "2026-12-07T03:49:31Z")
+    monkeypatch.setenv("OPTSNAP_RUNNER_START", "2026-12-07T09:20:05+05:30")
+    monkeypatch.setenv("GITHUB_RUN_ID", "5")
+    clk = Clock(datetime(2026, 12, 7, 9, 20, 40))
+    snap.run(6, k=FakeKite(clk), sleep=clk.sleep, clock=clk, snaps=2)
+    Q, L, _ = qreport.load_day(DAY)
+    T = qreport.timing_table(DAY, Q, L)
+    r = T.iloc[0]
+    assert r.scheduled == pd.Timestamp(f"{DAY} 09:19") and r.dispatched == pd.Timestamp(f"{DAY} 09:19:31")
+    assert r.runner_start == pd.Timestamp(f"{DAY} 09:20:05") and r.first_request == pd.Timestamp(f"{DAY} 09:20:40")
+    assert pd.notna(r.exch_ts) and r.exch_ts < r.first_request
+
+
+def test_usage_projection(tmp_path, monkeypatch):
+    from algo.optlab import usage
+    monkeypatch.setattr(usage, "OUT", tmp_path)
+    rows = [dict(run_id=1, workflow="stocks", created="2026-12-04T19:00:00Z", minutes=1100, status="completed")]
+    for i, d in enumerate(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]):
+        rows.append(dict(run_id=10 + i, workflow="live", created=f"{d}T05:00:00Z", minutes=50, status="completed"))
+        rows.append(dict(run_id=20 + i, workflow="telegram", created=f"{d}T03:00:00Z", minutes=20, status="completed"))
+    level, end = usage.report(pd.DataFrame(rows), now=pd.Timestamp("2026-12-06T12:00:00Z"))
+    # used 1,100 + 4 x 70 = 1,380; 18 trading days left x (70 + 28 estimated) = 1,764 -> 3,144
+    assert end == pytest.approx(1380 + 18 * 98) and level == "ALERT"
+    assert "ESTIMATE" in (tmp_path / "actions_usage.md").read_text()
+    assert usage.trading_days_left(date(2026, 12, 6)) == 18
