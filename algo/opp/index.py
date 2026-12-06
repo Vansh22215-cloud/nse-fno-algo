@@ -114,6 +114,7 @@ def build(ix):
     vd = pd.read_parquet(DATA / "INDIAVIX_day.parquet").close
     vmed = vd.rolling(60).median().shift(1)
     vmed.index = pd.to_datetime(vmed.index).normalize()
+    vmed = vmed[~vmed.index.duplicated(keep="last")]              # INDIAVIX day file has duplicate dates
     days = sorted(set(m.index.date))
     dte = {}
     for i, d in enumerate(days):
