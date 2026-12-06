@@ -178,9 +178,24 @@
 | rvol | >2 | RS | 9.1% | +0.022 (+3.1) | +0.020 (+1.6) | +0.010 (+1.2) | 100% | no |
 | st15 | down | RS | 12.4% | -0.022 (-3.1) | -0.032 (-2.7) | -0.028 (-3.4) | 92% | YES |
 
+Median stock ATR = 3.01% of price; cost 0.10% = 0.033 ATR.
+- BRACKET mv=+.2..+.5 RS: val +0.014% (t +0.5), test -0.071% (t -3.9, 962 days) -> not tradeable
+- BRACKET mv=+.5..+1 RS: val +0.036% (t +1.0), test -0.090% (t -4.1, 962 days) -> not tradeable
+- BRACKET mv=<-1 RL: val -0.153% (t -2.5), test -0.181% (t -5.0, 941 days) -> not tradeable
+- BRACKET mv=>+1 RS: val +0.101% (t +1.6), test -0.100% (t -2.7, 958 days) -> not tradeable
+- BRACKET r30=<-.3 RL: val -0.173% (t -4.4), test -0.115% (t -4.8, 962 days) -> not tradeable
+- BRACKET r30=>+.3 RS: val +0.092% (t +2.4), test -0.085% (t -3.8, 962 days) -> not tradeable
+- BRACKET vw=<-.3 RL: val -0.188% (t -3.7), test -0.133% (t -4.3, 962 days) -> not tradeable
+- BRACKET orp=above RS: val +0.028% (t +0.9), test -0.085% (t -4.1, 962 days) -> not tradeable
+- BRACKET orp=below RL: val -0.160% (t -4.3), test -0.048% (t -2.0, 962 days) -> not tradeable
+- BRACKET pdp=above PDH RS: val +0.029% (t +0.9), test -0.054% (t -2.9, 962 days) -> not tradeable
+- BRACKET pdp=below PDL RL: val -0.162% (t -4.1), test -0.070% (t -3.1, 961 days) -> not tradeable
+- BRACKET ext=at low RL: val -0.192% (t -6.2), test -0.079% (t -4.1, 962 days) -> not tradeable
+- BRACKET st15=down RL: val -0.192% (t -5.9), test -0.108% (t -5.2, 962 days) -> not tradeable
+
 ## Summary
 
-Cells 469, discovered 249, confirmed 204; tradeable after costs 0 of 55.
+Cells 469, discovered 249, confirmed 204; tradeable after costs 0 of 68.
 - mv=+.2..+.5 y30: test -0.103%/trade, Holm p 1.0000, fails
 - mv=+.2..+.5 y60: test -0.101%/trade, Holm p 1.0000, fails
 - mv=+.2..+.5 yeod: test -0.095%/trade, Holm p 1.0000, fails
@@ -236,3 +251,16 @@ Cells 469, discovered 249, confirmed 204; tradeable after costs 0 of 55.
 - rs=>+1 y30: test -0.101%/trade, Holm p 1.0000, fails
 - rs=>+1 y60: test -0.106%/trade, Holm p 1.0000, fails
 - rs=>+1 yeod: test -0.117%/trade, Holm p 1.0000, fails
+- mv=+.2..+.5 RS: test -0.071%/trade, Holm p 1.0000, fails
+- mv=+.5..+1 RS: test -0.090%/trade, Holm p 1.0000, fails
+- mv=<-1 RL: test -0.181%/trade, Holm p 1.0000, fails
+- mv=>+1 RS: test -0.100%/trade, Holm p 1.0000, fails
+- r30=<-.3 RL: test -0.115%/trade, Holm p 1.0000, fails
+- r30=>+.3 RS: test -0.085%/trade, Holm p 1.0000, fails
+- vw=<-.3 RL: test -0.133%/trade, Holm p 1.0000, fails
+- orp=above RS: test -0.085%/trade, Holm p 1.0000, fails
+- orp=below RL: test -0.048%/trade, Holm p 1.0000, fails
+- pdp=above PDH RS: test -0.054%/trade, Holm p 1.0000, fails
+- pdp=below PDL RL: test -0.070%/trade, Holm p 1.0000, fails
+- ext=at low RL: test -0.079%/trade, Holm p 1.0000, fails
+- st15=down RL: test -0.108%/trade, Holm p 1.0000, fails
