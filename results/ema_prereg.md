@@ -25,3 +25,9 @@ if ALL: (1) mean net > 0, t >= 2, Holm p < .05; (2) beats random entry, t >= 2; 
 2023-26; (4) positive with x2 slippage; (5) portfolio Rs 31,155, <= 2 positions, no entries after a Rs 3,116 losing
 day, ends positive, max drawdown < 30%. Portfolio priority: alphabetical. Otherwise REJECT (1 or 2 fail) / NOT PROVEN.
 Descriptive only: crossovers with the close above vs below the 50-day EMA.
+
+## Addendum A (6 Dec 2026, owner's request AFTER the 2% result was seen: "replace 2% with 5%")
+Same rules, data, exits, costs, controls and acceptance; only the stop changes to 5% (Rs 779 on a Rs 15,580 position).
+Output results/ema5.md. Because this is a second try of the same idea chosen after seeing the first result, it is
+reported with BOTH a Holm correction across its own 3 exits (as pre-registered) and, more strictly, across all 6
+EMA tests (2% and 5%). It cannot be promoted on the 3-test correction alone.
