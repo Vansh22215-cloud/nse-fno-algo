@@ -1,5 +1,20 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-06 - afternoon trend on INDEX FUTURES instead of options (owner: "Yes"; algo/trendfut.py -> results/trendfut.md)
+- Same 13:30 signal as live; futures priced with the spot index (basis ignored), full futures charges + slippage,
+  1-minute stop management, 4 move sizes x all days / dte<=1 x 4 exits (64 variants), chosen on 2015-22.
+- ALL DAYS do NOT work on futures (NIFTY 0.9% 2023-26 -Rs 629/trade); the edge is only on expiry day / day before,
+  even without option decay. Random side baseline -Rs 420 to -1,000/trade.
+- Chosen on 2015-22: move >= 1.2%, dte<=1, stop to break-even after 1R: 109 trades +Rs 1,583 (t 2.5) -> 2023-26
+  34 trades +Rs 2,851 (t 2.2); 10 of 11 years positive; max drawdown -Rs 42.5k.
+- On the live rule's own days, futures are WORSE than the option (2023-26 +325 vs +662/trade).
+- FIT: NOT TRADEABLE with Rs 31k. Margin ~Rs 2 lakh/lot (estimate, 12%) and median planned loss Rs 4-4.4k/lot vs the
+  Rs 1,558 limit (only 9-13% of trades fit). REJECTED for this fund.
+- KEY SIDE FINDING (option P&L, model-priced, same trades): the live trend's edge is all in moves >= 1.2%.
+  0.9-1.2% bucket: 2015-22 +Rs 15/trade, 2023-26 -Rs 331 (50 trades, 3 of 4 years negative); >= 1.2%: +1,352 / +2,121,
+  10 of 11 years positive. Raising TREND_MOVE 0.9% -> 1.2% would have lifted 2023-26 from +Rs 55.6k to ~+Rs 72k with
+  half the trades. PROPOSED to the owner; live logic NOT changed (needs approval).
+
 ## 2026-12-06 - market breadth as confirmation for the live afternoon trend (algo/xsec.py breadth -> results/xsec.md s.4)
 - Breadth = share of F&O stocks above their open at 13:30 (5-min, ~200 stocks/day). 292 live-rule trend trades.
 - Trades where breadth DISAGREES are still profitable in every cut (2015-22 +Rs 619-711/trade, 2023-26 +Rs 230-993),
