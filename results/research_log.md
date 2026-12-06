@@ -13,7 +13,8 @@
 - KEY SIDE FINDING (option P&L, model-priced, same trades): the live trend's edge is all in moves >= 1.2%.
   0.9-1.2% bucket: 2015-22 +Rs 15/trade, 2023-26 -Rs 331 (50 trades, 3 of 4 years negative); >= 1.2%: +1,352 / +2,121,
   10 of 11 years positive. Raising TREND_MOVE 0.9% -> 1.2% would have lifted 2023-26 from +Rs 55.6k to ~+Rs 72k with
-  half the trades. PROPOSED to the owner; live logic NOT changed (needs approval).
+  half the trades. Owner APPROVED on 6 Dec: live TREND_MOVE raised 0.9% -> 1.2% (algo/live.py); days that pass
+  only the old 0.9% rule are reported as watch-only in the 13:30 log so the change can be checked.
 
 ## 2026-12-06 - market breadth as confirmation for the live afternoon trend (algo/xsec.py breadth -> results/xsec.md s.4)
 - Breadth = share of F&O stocks above their open at 13:30 (5-min, ~200 stocks/day). 292 live-rule trend trades.

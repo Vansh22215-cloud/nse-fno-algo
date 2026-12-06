@@ -31,7 +31,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX"}
 CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
-TREND_MOVE = 0.009                          # filter (30 Nov): >= 0.9% move - better in 8/12 years than 0.6-0.9%
+TREND_MOVE = 0.012                          # filter (6 Dec, owner-approved): >= 1.2% move; 0.9-1.2% lost in 2023-26
+                                            # (results/trendfut.md). Was 0.9% (30 Nov), 0.6% before that.
 MAX_LOSS_TRADE = 0.05 * CAPITAL            # GOAL.md: planned loss per trade <= 5% of the fund (Rs 2,400)
 MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's losses reach 10% (Rs 4,800)
 
@@ -287,7 +288,9 @@ def trend(k=None, until=time(15, 15)):
         mv = c / o0 - 1
         side = 1 if (mv >= TREND_MOVE and c > vwap) else -1 if (mv <= -TREND_MOVE and c < vwap) else 0
         if not side:
-            tell(chat=False, text=f"{ix} 13:30: move {mv * 100:+.2f}% / VWAP {vwap:,.0f} - no afternoon trend.")
+            old = (mv >= 0.009 and c > vwap) or (mv <= -0.009 and c < vwap)          # the pre-6-Dec 0.9% rule
+            tell(chat=False, text=f"{ix} 13:30: move {mv * 100:+.2f}% / VWAP {vwap:,.0f} - no afternoon trend."
+                 + (" (Would have traded under the old 0.9% rule - skipped, watch only.)" if old else ""))
             continue
         step, lot = O.STEP[ix], O.LOT[ix]
         typ = "CE" if side > 0 else "PE"

@@ -29,7 +29,7 @@ Live paper plan under these rules (results/portfolio_48k_goal.md, results/exits_
 - **Stock signals** (gap & go, institutional momentum) as INTRADAY CASH (Zerodha MIS) from 7 Dec 2026 (owner's decision, 4 Dec): position <= 2.5/3 of the real balance (half the 5x limit, 3 trades can be open), loss at the stop incl. costs <= 5%, SL-M order at the signal stop, square off by 3:15 PM. Before 7 Dec: 1-lot 1-ITM stock options. The option version stays as a tracking line.
 - **Expiry condor switched OFF**: 94% winners but avg win Rs 514 vs avg loss Rs 2,275, worst -Rs 11,837 - the
   opposite of low-risk/high-reward.
-- Filters (30 Nov): demand zone only on nervous days (VIX >= 60-day median); trend only on moves >= 0.9%.
+- Filters (30 Nov): demand zone only on nervous days (VIX >= 60-day median); trend only on moves >= 0.9%; raised to >= 1.2% on 6 Dec (owner-approved, results/trendfut.md).
   Rejected the same day: bearish supply-zone shorts, gap & go as index options (results/research_2026-11-30.md).
 - Drawdown brake: money only while the last 10 trades are net positive (else paper-only) - protects the small fund
   from losing streaks. Lots: 1 per Rs 48,000 of fund, max 3. Owner's Rs 10,000/day target shown in the dashboard.
