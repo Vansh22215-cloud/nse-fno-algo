@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m"
         required: true
         default: download+test
 
@@ -78,6 +78,9 @@ jobs:
       - name: Breadth as confirmation for the live trend trades
         if: github.event.inputs.step == 'breadth'
         run: python -m algo.xsec breadth
+      - name: Breadth 5-min series for the NIFTY breadth study (algo/nifty/breadth.py)
+        if: github.event.inputs.step == 'breadth5m'
+        run: python -m algo.nifty.breadth build
       - name: Test
         if: github.event.inputs.step == 'download+test' || github.event.inputs.step == 'test'
         run: |
