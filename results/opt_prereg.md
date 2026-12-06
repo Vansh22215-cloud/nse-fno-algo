@@ -52,3 +52,20 @@ margin exceeds the fund, is REJECTED for this capital.
 ## D. Verdict rule
 ELIGIBLE FOR PAPER TRADING only if B-acceptance AND C pass. REJECT if every long strategy x condition is net <= 0
 (or fails capital). Otherwise INSUFFICIENT DATA. Intraday (A) is INSUFFICIENT until its sufficiency rule is met.
+
+## E. ADDENDUM (6 Dec 2026, written AFTER B's results were seen; committed before E is run)
+Disclosure: B showed the short ATM straddle (S3, information only) positive (NIFTY t 1.8, BANKNIFTY t 2.5) and every
+long test negative. E asks whether that volatility premium can be harvested within Rs 31,155 with DEFINED risk.
+Because the hypothesis was generated from S3 on the same 2019-26 sample, a pass here is IN-SAMPLE evidence: the best
+possible verdict is "candidate for forward paper validation", never "validated".
+- E1 short iron butterfly, wings w = 1 strike; E2 the same with w = 2 strikes. Sell ATM CE + ATM PE (ATM = nearest the
+  index close at t), buy CE K+w and PE K-w, same expiry; open at close t, close at close of the expiry day e (same
+  pairs and quotes as B; all four legs must have traded on both days). Code: algo/optlab/ironfly.py.
+- Costs: options.charges per leg (2 orders) + slippage max(Rs .5, .5%) per fill; stress x2 and x4.
+- Max loss per lot = w x step x lot - net credit + slippage + charges (recorded per pair).
+- Conditions C0-C4 exactly as in B. Holm across the 2 indices x 2 widths x 5 conditions = 20 tests.
+- ACCEPT (candidate only): net mean > 0 with t >= 2 in BOTH 2019-22 and 2023-26, Holm p < .05 on the full sample,
+  mean > 0 at x2 AND x4 slippage, and median max loss per lot <= Rs 1,558 (5% rule). Reported also: worst trade,
+  max drawdown of the 1-lot equity curve, share of pairs whose max loss fits Rs 1,558.
+- Margin for a hedged short structure is NOT fetched (needs Kite login): labelled; the owner must confirm the broker
+  margin fits the fund before any paper trade.
