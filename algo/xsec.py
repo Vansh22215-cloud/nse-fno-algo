@@ -254,15 +254,6 @@ def report(X):
     print(txt)
 
 
-if __name__ == "__main__":
-    import sys
-    if "breadth" in sys.argv:
-        trend_breadth()
-    else:
-        X = pd.read_parquet(RESULTS / "xsec_rows.parquet") if "--cached" in sys.argv else build()
-        report(X)
-
-
 def trend_breadth():
     """Breadth at 13:30 as a confirmation for the live afternoon-trend trades (results/exits_trades.csv, 'cap').
     Breadth = share of F&O stocks above today's open at 13:30 (27 completed 5-min candles). A CE trade 'agrees'
@@ -309,3 +300,12 @@ def trend_breadth():
     with open(RESULTS / "xsec.md", "a") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))
+
+
+if __name__ == "__main__":
+    import sys
+    if "breadth" in sys.argv:
+        trend_breadth()
+    else:
+        X = pd.read_parquet(RESULTS / "xsec_rows.parquet") if "--cached" in sys.argv else build()
+        report(X)
