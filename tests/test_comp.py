@@ -238,3 +238,12 @@ def test_activation_checks_on_a_full_synthetic_day(tmp_path):
     assert res["NIFTY contract specs from the exchange list"][0]
     assert not res["SENSEX near-the-money options two-sided"][0]      # no SENSEX options in this tape -> FAIL
     assert res["Paper only: no order endpoint in the competition code"][0]
+
+
+def test_atlas_demand_is_intraday_in_the_competition(tmp_path):
+    o = dict(trader="ATLAS", id="A-d", t=f"{DAY} 10:20:30", action="open", symbol=SYM, lots=1, loss_cap=C.MAX_LOSS_TRADE,
+             strategy="demand", idx_stop=dict(level=25000, dir="below"), idx_target=dict(level=27000, dir="above"),
+             check_times=["11:20"], max_bars=35, bar=f"{DAY} 09:15:00")
+    tp = tape(tmp_path, [("10:21", 25900, 104, 105), ("15:20", 25950, 110, 111)])
+    t = engine.simulate([o], tp)["ATLAS"].trades[0]
+    assert t["exit_reason"].startswith("square-off")

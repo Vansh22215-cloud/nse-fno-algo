@@ -1,6 +1,6 @@
 # ATLAS vs Claude: paper options competition. Plan, rules and pre-registration
 
-Written 7 Dec 2026, before any competition data existed. Rules version 1.0. Any later change gets a new version and is
+Written 7 Dec 2026, before any competition data existed. Rules version 1.1 (same day: both traders intraday). Any later change gets a new version and is
 logged in `results/comp/CHANGES.md`. Paper only: no code here can place, modify or cancel an order.
 
 ## 1. What I found in the current system
@@ -53,7 +53,7 @@ logged in `results/comp/CHANGES.md`. Paper only: no code here can place, modify 
 | Entry | when its live rule fires | own judgement, as a limit order (no chasing) |
 | Max planned loss / trade (incl. charges) | ₹1,550: its programmed "5% of fund" applied to ₹31,000 | ₹1,550 |
 | Daily loss stop | ₹3,100 realised: its programmed "10% of fund" | same |
-| Overnight | only its programmed multi-day demand-zone trade | none (intraday) |
+| Overnight | none: intraday only, squared off 15:20 (rules 1.1; the live system still holds its demand trade for days) | none: intraday only |
 | Size | programmed 1 lot | Claude's choice, inside the limits above |
 | Exits | programmed (index stop, loss cap, 15:15 / 2R / 35 h) | Claude's recorded plan, executed every minute by the engine; changes are timestamped `modify` decisions |
 | Fills, costs, data | the same engine, tape and charges | same |
@@ -112,7 +112,7 @@ afternoon trend rule is eligible.
   only a handful of trades in 20 sessions. A comparison with few ATLAS trades will be reported as inconclusive, not as a win.
 - Every loss, unfilled order and data gap is reported. Rules are not changed on one day's outcome.
 
-## 7. Open decisions for the owner
+## 7. Owner's decisions (7 Dec 2026)
 
-1. **Overnight:** ATLAS's programmed demand-zone trade is multi-day, while Claude is intraday only. Keep it, or give Claude the same overnight allowance?
-2. **Claude's existing stock and options paper line:** keep it running alongside, or stop it so the competition is Claude's only book?
+1. Both traders are intraday only and book profit within the day. ATLAS's demand-zone trade is squared off at 15:20 in the competition (rules 1.1). The live system is unchanged.
+2. Claude's older separate stock and options paper trader is retired. The competition is Claude's only book. Its old file `results/claude_trades.csv` had no open positions.
