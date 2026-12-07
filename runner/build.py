@@ -64,7 +64,10 @@ def transform(text, name):
     t = t.replace('echo "::add-mask::$KITE_ACCESS_TOKEN"', 'echo "::add-mask::$KITE_ACCESS_TOKEN" >&3')
     t = t.replace("          print('::add-mask::' + t)\n", "")
     t = t.replace("          mkdir -p .kite\n", "          echo \"::add-mask::$(cat tok.txt)\" >&3\n          mkdir -p .kite\n", 1) if name == "login.yml" else t
-    t = re.sub(r"permissions:\n(  .*\n)+", "permissions:\n  contents: read\n  actions: write\n", t, count=1)
+    if "\npermissions:" in t:
+        t = re.sub(r"permissions:\n(  .*\n)+", "permissions:\n  contents: read\n  actions: write\n", t, count=1)
+    else:
+        t = t.replace("\njobs:\n", "\npermissions:\n  contents: read\n  actions: write\n\njobs:\n", 1)
     t = t.replace("in this private repository's Actions cache", "in the Actions cache (encrypted with the Kite secret)")
     t = t.rstrip("\n") + "\n" + SAVE_LOG
     return HEADER + t
