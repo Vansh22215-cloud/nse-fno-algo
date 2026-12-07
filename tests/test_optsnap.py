@@ -229,6 +229,7 @@ def test_timing_chain_recorded(env, monkeypatch):
 def test_usage_projection(tmp_path, monkeypatch):
     from algo.optlab import usage
     monkeypatch.setattr(usage, "OUT", tmp_path)
+    monkeypatch.setitem(usage.CFG, "public_repo", False)
     rows = [dict(run_id=1, workflow="stocks", created="2026-12-04T19:00:00Z", minutes=1100, status="completed")]
     for i, d in enumerate(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]):
         rows.append(dict(run_id=10 + i, workflow="live", created=f"{d}T05:00:00Z", minutes=50, status="completed"))
@@ -238,3 +239,6 @@ def test_usage_projection(tmp_path, monkeypatch):
     assert end == pytest.approx(1380 + 18 * 98) and level == "ALERT"
     assert "ESTIMATE" in (tmp_path / "actions_usage.md").read_text()
     assert usage.trading_days_left(date(2026, 12, 6)) == 18
+    monkeypatch.setitem(usage.CFG, "public_repo", True)          # public repo: minutes are not billed
+    level, _ = usage.report(pd.DataFrame(rows), now=pd.Timestamp("2026-12-06T12:00:00Z"))
+    assert level == "OK" and "PUBLIC REPOSITORY" in (tmp_path / "actions_usage.md").read_text()
