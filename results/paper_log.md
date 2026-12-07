@@ -176,3 +176,8 @@ P(day high already in) 59% · P(day low already in) 59% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: decided at 13:30 by the trend job (see its alert).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-07 15:39** F&O stock futures (paper) 2026-12-07: 3 trade(s), Rs -29,914 today, Rs +38,810 since start (218 stocks scanned)
+gap & go: LONG DRREDDY26DECFUT x625 in 1430.0 @ 10:15, stop 1412.9, out 1412.9 (stop) -> Rs -11,402
+gap & go: LONG MANAPPURAM26DECFUT x3000 in 272.95 @ 10:20, stop 269.25, out 269.25 (stop) -> Rs -11,755
+gap & go: LONG CUB26DECFUT x2325 in 220.5 @ 11:05, stop 217.77, out 217.77 (stop) -> Rs -6,757

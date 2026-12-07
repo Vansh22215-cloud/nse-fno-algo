@@ -418,5 +418,77 @@
    "free_fund": 15305,
    "note": "needs \u20b923,250, only \u20b915,305 free"
   }
+ },
+ {
+  "day": "2026-12-07",
+  "strat": "gap & go",
+  "sym": "DRREDDY",
+  "contract": "DRREDDY26DECFUT",
+  "lot": 625,
+  "side": "LONG",
+  "t_in": "2026-12-07 10:15:00",
+  "t_out": "2026-12-07 11:20:00",
+  "px_in": 1430.0,
+  "stop": 1412.9,
+  "px_out": 1412.9,
+  "exit": "stop",
+  "pct": -1.276,
+  "rupees": -11402,
+  "opt": {
+   "sym": "DRREDDY26DEC1420CE",
+   "note": "stock trade was over before the alert - not taken"
+  },
+  "mis": {
+   "note": "signal over before the alert - not taken",
+   "fits": false
+  }
+ },
+ {
+  "day": "2026-12-07",
+  "strat": "gap & go",
+  "sym": "MANAPPURAM",
+  "contract": "MANAPPURAM26DECFUT",
+  "lot": 3000,
+  "side": "LONG",
+  "t_in": "2026-12-07 10:20:00",
+  "t_out": "2026-12-07 11:30:00",
+  "px_in": 272.95,
+  "stop": 269.25,
+  "px_out": 269.25,
+  "exit": "stop",
+  "pct": -1.436,
+  "rupees": -11755,
+  "opt": {
+   "sym": "MANAPPURAM26DEC270CE",
+   "note": "stock trade was over before the alert - not taken"
+  },
+  "mis": {
+   "note": "signal over before the alert - not taken",
+   "fits": false
+  }
+ },
+ {
+  "day": "2026-12-07",
+  "strat": "gap & go",
+  "sym": "CUB",
+  "contract": "CUB26DECFUT",
+  "lot": 2325,
+  "side": "LONG",
+  "t_in": "2026-12-07 11:05:00",
+  "t_out": "2026-12-07 12:45:00",
+  "px_in": 220.5,
+  "stop": 217.77,
+  "px_out": 217.77,
+  "exit": "stop",
+  "pct": -1.318,
+  "rupees": -6757,
+  "opt": {
+   "sym": "CUB26DEC215CE",
+   "note": "stock trade was over before the alert - not taken"
+  },
+  "mis": {
+   "note": "signal over before the alert - not taken",
+   "fits": false
+  }
  }
 ]
