@@ -3,6 +3,10 @@
 name: telegram
 
 on:
+  # Backup timer for the morning link (8:17 IST). GitHub's timer can fire very late, so a late fire is dropped below
+  # (only 07:45-11:00 IST sends anything). The main timers are the Claude scheduled tasks (8:27 and 8:31 IST).
+  schedule:
+    - cron: "47 2 * * 1-5"
   workflow_dispatch:
     inputs:
       task:
@@ -28,15 +32,23 @@ jobs:
           INPUT_TASK: ${{ github.event.inputs.task }}
         run: |
           case "${{ github.event.schedule }}" in
-            "0 3 * * 1-5") T=morning ;;
+            "47 2 * * 1-5") T=morning ;;
             "") T="$INPUT_TASK" ;;
             *) T=poll ;;
           esac
+          if [ "${{ github.event_name }}" = schedule ]; then
+            NOW=$(TZ=Asia/Kolkata date +%H%M)
+            if [ "$NOW" -lt 0745 ] || [ "$NOW" -gt 1100 ]; then
+              echo "GitHub timer fired late ($NOW IST) - no link sent."; echo "task=late" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           case "$T" in pair|morning|poll|test) ;; *) echo "unknown task"; exit 1 ;; esac
           echo "task=$T" >> "$GITHUB_OUTPUT"
           echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
+        if: steps.t.outputs.task != 'late'
       - uses: actions/cache/restore@v5
+        if: steps.t.outputs.task != 'late'
         id: c
         with:
           path: .kite
@@ -45,6 +57,7 @@ jobs:
       - name: Already logged in today
         id: skip
         run: |
+          if [ "${{ steps.t.outputs.task }}" = late ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -n "${{ steps.c.outputs.cache-matched-key }}" ] && { [ "${{ steps.t.outputs.task }}" = poll ] || [ "${{ steps.t.outputs.task }}" = morning ]; }; then
             echo "Kite already logged in today - nothing to do."; echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
