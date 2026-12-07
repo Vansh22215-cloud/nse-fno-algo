@@ -185,5 +185,37 @@
    "real_fits": false,
    "real_invested": 22971
   }
+ },
+ "2026-12-07": {
+  "DRREDDY": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1430.0,
+   "stop": 1412.9,
+   "t_in": "2026-12-07 10:15:00",
+   "exited": true,
+   "alerted": "2026-12-07 14:22:33.047090",
+   "missed": true
+  },
+  "MANAPPURAM": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 272.95,
+   "stop": 269.25,
+   "t_in": "2026-12-07 10:20:00",
+   "exited": true,
+   "alerted": "2026-12-07 14:22:33.047090",
+   "missed": true
+  },
+  "CUB": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 220.5,
+   "stop": 217.77,
+   "t_in": "2026-12-07 11:05:00",
+   "exited": true,
+   "alerted": "2026-12-07 14:22:33.047090",
+   "missed": true
+  }
  }
 }
