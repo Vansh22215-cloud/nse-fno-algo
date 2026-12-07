@@ -184,6 +184,11 @@ def live():
     nfo = _nfo(k)
     lots, contract = _futures(k, today, nfo)
     frames, nifty = _frames(k, today, cutoff=t_now)
+    try:                                   # market snapshot for Claude's own paper trader (algo/claude_trader.py)
+        from .market_snap import write as snap_write
+        snap_write(frames, nifty, pd.Timestamp(t_now), ban_list())
+    except Exception as e:
+        print("market snapshot failed:", str(e)[:80], flush=True)
     b = signals(frames, nifty, ss.sectors(), live=True)
     b = b[b.day == today] if len(b) else b
     try:
@@ -461,7 +466,14 @@ def paper(day=None):
     try:                                    # the stock's own 5-min candles: prices Claude's paper book (claude_book.py)
         out_dir = Path(__file__).resolve().parent.parent / "data" / "options" / "stocks"
         out_dir.mkdir(parents=True, exist_ok=True)
-        for sym in {x["sym"] for x in rows}:
+        try:                                # + every stock Claude's own paper trader touched today
+            import csv
+            since = str(today - timedelta(days=20))          # also positions Claude may still be carrying (CNC)
+            ct = [x for x in csv.DictReader(open(RESULTS / "claude_trades.csv")) if x["time_ist"][:10] >= since]
+            extra = {x["instrument"] for x in ct if "|" not in x["instrument"]}
+        except Exception:
+            extra = set()
+        for sym in {x["sym"] for x in rows} | extra:
             if sym in frames:
                 f = frames[sym]
                 f[pd.Index(f.index).date == today].to_parquet(out_dir / f"{today}_{sym}_EQ.parquet")
