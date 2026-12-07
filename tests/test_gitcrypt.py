@@ -55,7 +55,7 @@ def test_committed_data_is_encrypted():
     shas = [ln.split()[1] for ln in files if ln.strip()]
     if not shas:
         return
-    out = subprocess.run(["git", "cat-file", "--batch"], cwd=root, input="\n".join(shas) + "\n",
+    out = subprocess.run(["git", "cat-file", "--batch"], cwd=root, input=("\n".join(shas) + "\n").encode(),
                          capture_output=True).stdout
     i, bad = 0, 0
     for sha in shas:
