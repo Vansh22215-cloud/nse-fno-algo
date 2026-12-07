@@ -3,10 +3,13 @@
 name: telegram
 
 on:
-  # Backup timer for the morning link (8:17 IST). GitHub's timer can fire very late, so a late fire is dropped below
-  # (only 07:45-11:00 IST sends anything). The main timers are the Claude scheduled tasks (8:27 and 8:31 IST).
+  # Morning-link timers that do not depend on Claude (8:07, 8:37, 9:07 IST). GitHub's timer can fire late, so:
+  # a fire outside 07:45-11:00 IST sends nothing, and only the FIRST telegram run of the day sends the link
+  # (later fires, and the Claude 8:31 task, see it and stop).
   schedule:
-    - cron: "47 2 * * 1-5"
+    - cron: "37 2 * * 1-5"
+    - cron: "7 3 * * 1-5"
+    - cron: "37 3 * * 1-5"
   workflow_dispatch:
     inputs:
       task:
@@ -16,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: telegram
@@ -30,9 +34,10 @@ jobs:
         id: t
         env:
           INPUT_TASK: ${{ github.event.inputs.task }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           case "${{ github.event.schedule }}" in
-            "47 2 * * 1-5") T=morning ;;
+            "37 2 * * 1-5"|"7 3 * * 1-5"|"37 3 * * 1-5") T=morning ;;
             "") T="$INPUT_TASK" ;;
             *) T=poll ;;
           esac
@@ -40,6 +45,16 @@ jobs:
             NOW=$(TZ=Asia/Kolkata date +%H%M)
             if [ "$NOW" -lt 0745 ] || [ "$NOW" -gt 1100 ]; then
               echo "GitHub timer fired late ($NOW IST) - no link sent."; echo "task=late" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            DAY=$(TZ=Asia/Kolkata date +%F)
+            EARLIER=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/telegram.yml/runs?per_page=30" |
+              python3 -c "import sys, json, datetime as dt
+          d = json.load(sys.stdin)['workflow_runs']
+          ist = lambda s: (dt.datetime.fromisoformat(s.replace('Z', '+00:00')) + dt.timedelta(hours=5, minutes=30)).date().isoformat()
+          print(sum(1 for r in d if r['id'] < ${{ github.run_id }} and ist(r['created_at']) == '$DAY'))") || EARLIER=0
+            if [ "$EARLIER" -gt 0 ]; then
+              echo "A telegram run already happened today ($EARLIER) - no second link."; echo "task=late" >> "$GITHUB_OUTPUT"; exit 0
             fi
           fi
           case "$T" in pair|morning|poll|test) ;; *) echo "unknown task"; exit 1 ;; esac
