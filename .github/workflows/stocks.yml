@@ -20,6 +20,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    env:
+      CRYPT_KEY: ${{ secrets.KITE_API_SECRET }}
     timeout-minutes: 300
     steps:
       - id: d
@@ -29,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Decrypt data
+        run: python3 tools/gitcrypt.py setup
       - uses: actions/cache/restore@v5
         with:
           path: data/stocks

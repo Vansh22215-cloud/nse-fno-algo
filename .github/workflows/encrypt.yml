@@ -1,0 +1,40 @@
+# One-off: encrypt data/ in git before the repository goes public (tools/gitcrypt.py). Kite/NSE market data must
+# not be readable in a public repository; workflows decrypt it with the Kite secret.
+name: encrypt-data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CRYPT_KEY: ${{ secrets.KITE_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q "cryptography>=41"
+      - name: Encrypt data/
+        run: |
+          git config filter.crypt.process "python3 $PWD/tools/gitcrypt.py process"
+          git config filter.crypt.required true
+          echo "data/** filter=crypt" > .gitattributes
+          git add .gitattributes
+          git add --renormalize data
+          N=$(git ls-files data | wc -l)
+          ENC=$(git ls-files -s data | awk '{print $2}' | git cat-file --batch | grep -c -a "^NSECRYPT1" || true)
+          echo "data files: $N, stored encrypted: $ENC"
+          [ "$N" = "$ENC" ] || { echo "not all encrypted"; exit 1; }
+          git config user.name "algo-bot"; git config user.email "algo-bot@users.noreply.github.com"
+          git commit -qm "Encrypt data/ (Kite/NSE market data) before the repository goes public"
+          git push

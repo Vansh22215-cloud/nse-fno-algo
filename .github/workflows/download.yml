@@ -19,6 +19,8 @@ concurrency:
 jobs:
   download:
     runs-on: ubuntu-latest
+    env:
+      CRYPT_KEY: ${{ secrets.KITE_API_SECRET }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -26,6 +28,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Decrypt data
+        run: python3 tools/gitcrypt.py setup
       - name: Download from Kite
         env:
           KITE_API_KEY: ${{ secrets.KITE_API_KEY }}

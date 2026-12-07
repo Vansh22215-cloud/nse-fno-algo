@@ -20,6 +20,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    env:
+      CRYPT_KEY: ${{ secrets.KITE_API_SECRET }}
     timeout-minutes: 130
     steps:
       - name: Pick the task
@@ -56,6 +58,9 @@ jobs:
           cache: pip
       - if: steps.c.outputs.cache-matched-key != ''
         run: pip install -r requirements.txt
+      - name: Decrypt data
+        if: steps.c.outputs.cache-matched-key != ''
+        run: python3 tools/gitcrypt.py setup
       - name: Run ${{ steps.t.outputs.task }}
         if: steps.c.outputs.cache-matched-key != ''
         env:
