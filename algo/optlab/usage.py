@@ -99,12 +99,16 @@ def report(C, now=None):
     full = SESSIONS_PER_MONTH * (rate_base + rate_opt)
     worst = max(month_end, full)
     level = "ALERT" if worst > ALERT * ALLOWANCE else ("WARN" if worst > WARN * ALLOWANCE else "OK")
+    if CFG.get("public_repo"):              # public repository since 7 Dec 2026: standard runners are not billed
+        level = "OK"
     by_m = month.groupby("workflow").agg(runs=("run_id", "size"), minutes=("minutes", "sum")).sort_values("minutes", ascending=False)
     big = month[~month.workflow.isin(RECURRING)].sort_values("minutes", ascending=False).head(5)
     L = ["# GitHub Actions minutes (measured)", "",
          f"Billing: each job rounded up to a whole minute (private repository). Allowance assumed {ALLOWANCE:,} min/month "
          "(GitHub Free; the plan is not readable with this token - set config/optsnap.json 'actions_allowance' if it differs). "
          "WARN > 70%, ALERT > 90% of the allowance.", "",
+         *(["PUBLIC REPOSITORY (since 7 Dec 2026): GitHub-hosted standard runners are free and unlimited - the minutes "
+            "below are measured for information only and are not billed.", ""] if CFG.get("public_repo") else []),
          f"**Status: {level}**", "",
          f"- Used this calendar month: **{used:,.0f}** min.",
          f"- Recurring live + telegram + login: {rate_base:.0f} min per trading day (median, last {len(base)} trading days); "
