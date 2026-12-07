@@ -4,27 +4,27 @@ Source: Kite `/quote` (read-only), parsed by `algo/optlab/snap.py`. Checks below
 
 ## 1. Requested vs returned instruments
 
-Snapshots: 3 (expected 375 for a full session); requested rows 519; returned 519 (100.0%). By kind: FUT 100.0%, IDX 100.0%, OPT 100.0%.
+Snapshots: 6 (expected 375 for a full session); requested rows 1,038; returned 1,038 (100.0%). By kind: FUT 100.0%, IDX 100.0%, OPT 100.0%.
 Instruments never returned: 0.
 
 ## 2. Contract identity (expiry, strike, CE/PE)
 
 - Symbol ends with its CE/PE type: 100.0%; strike appears in the symbol: 100.0%; strike on the usual 50/100 step (informational): 100.0%; expiry on/after today: 100.0%.
 - Expiries captured: BANKNIFTY: 2026-12-29, 2027-01-25; NIFTY: 2026-12-08, 2026-12-15
-- Distinct strikes per index x expiry x type (21 per snapshot window; more if the window re-centred): BANKNIFTY 2026-12-29 CE 21, BANKNIFTY 2026-12-29 PE 21, BANKNIFTY 2027-01-25 CE 21, BANKNIFTY 2027-01-25 PE 21, NIFTY 2026-12-08 CE 21, NIFTY 2026-12-08 PE 21, NIFTY 2026-12-15 CE 21, NIFTY 2026-12-15 PE 21
+- Distinct strikes per index x expiry x type (21 per snapshot window; more if the window re-centred): BANKNIFTY 2026-12-29 CE 22, BANKNIFTY 2026-12-29 PE 22, BANKNIFTY 2027-01-25 CE 22, BANKNIFTY 2027-01-25 PE 22, NIFTY 2026-12-08 CE 23, NIFTY 2026-12-08 PE 23, NIFTY 2026-12-15 CE 23, NIFTY 2026-12-15 PE 23
 - Lot sizes from the instrument file: BANKNIFTY [30], NIFTY [65]
 
 ## 3. Put-call parity sanity (exposes swapped CE/PE or wrong strikes)
 
-Synthetic forward K + C_mid - P_mid at the ATM strike (near expiry) minus the near-month future LTP, same snapshot, in index points: NIFTY: median -120.00, p95 |diff| 120.31, n 3; BANKNIFTY: median -48.97, p95 |diff| 53.61, n 3. (The future can expire later than the weekly option, so a small carry difference is expected.)
+Synthetic forward K + C_mid - P_mid at the ATM strike (near expiry) minus the near-month future LTP, same snapshot, in index points: NIFTY: median -113.98, p95 |diff| 120.26, n 6; BANKNIFTY: median -4.14, p95 |diff| 52.84, n 6. (The future can expire later than the weekly option, so a small carry difference is expected.)
 
 ## 4. Field availability for options (share of RETURNED rows where the field is missing)
 
 | Bucket | n | last_price | bid | ask | volume | oi | exch_ts | last_trade_time | no bid | no ask | crossed | locked | LTP outside bid/ask |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| +-2..5 | 192 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 51.0% |
-| +-6..10 | 240 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 52.9% |
-| ATM+-1 | 72 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 37.5% |
+| +-2..5 | 384 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 51.8% |
+| +-6..10 | 480 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 52.1% |
+| ATM+-1 | 144 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 37.5% |
 
 ## 5. Timestamps and freshness
 
@@ -32,13 +32,13 @@ Quote age = local response time (IST) - exchange `timestamp`; trade age = local 
 
 | Bucket | quote age median s | p95 | max | share > 60 s | trade age median s | p95 |
 |---|---|---|---|---|---|---|
-| +-2..5 | 1.4 | 22.4 | 59 | 0.0% | 4 | 11213 |
-| +-6..10 | 1.4 | 22.4 | 171 | 1.2% | 16 | 14005 |
-| ATM+-1 | 1.3 | 9.3 | 31 | 0.0% | 3 | 935 |
+| +-2..5 | 1.3 | 29.8 | 59 | 0.0% | 4 | 8903 |
+| +-6..10 | 1.3 | 32.4 | 302 | 1.7% | 14 | 13419 |
+| ATM+-1 | 1.3 | 10.2 | 31 | 0.0% | 3 | 641 |
 
 - Exchange timestamp unchanged from the previous snapshot (median over contracts): 0.0%.
-- API latency per /quote call: median 0.34 s, max 0.44 s. Failed calls: 0.
-- Snapshot spacing: median 44 s.
+- API latency per /quote call: median 0.32 s, max 0.44 s. Failed calls: 0.
+- Snapshot spacing: median 60 s.
 
 ## 6. Volume and open interest
 
@@ -47,7 +47,7 @@ Quote age = local response time (IST) - exchange `timestamp`; trade age = local 
 
 ## 7. Parser cross-check (raw response re-parsed vs stored record)
 
-Records compared: 519; mismatches in bid/ask/LTP/volume/OI: 0.
+Records compared: 1,038; mismatches in bid/ask/LTP/volume/OI: 0.
 
 ## 8. One raw option quote from the first saved response (verbatim)
 
@@ -146,6 +146,7 @@ Scheduled = window in config/optsnap.json (passed by the scheduled task); dispat
 | Run | attempt | window | scheduled | dispatched | runner start | first request | exchange ts | sched->request (s) | request-exchange (s) | snapshots |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 47784315526 | 1 | 14:19 | 14:19:00 | 14:21:54 | 14:21:58 | 14:22:34 | 14:22:35 | 215 | -0.0 | 3 |
+| 47793955285 | 1 | 15:19 | 15:19:00 | 15:19:54 | 15:19:59 | 15:20:32 | 15:20:32 | 93 | 0.6 | 3 |
 
 ## 10. Are the snapshots separate observations?
 
@@ -156,8 +157,11 @@ A snapshot counts as a NEW observation only if its raw payload differs from the 
 | 14:22:34 | 47784315526 | no | n/a | n/a | yes |
 | 14:23:02 | 47784315526 | no | 95.8% | 91.7% | yes |
 | 14:24:02 | 47784315526 | no | 100.0% | 100.0% | yes |
+| 15:20:32 | 47793955285 | no | 100.0% | 100.0% | yes |
+| 15:21:02 | 47793955285 | no | 100.0% | 100.0% | yes |
+| 15:22:02 | 47793955285 | no | 100.0% | 100.0% | yes |
 
-Independent snapshots: 3 of 3.
+Independent snapshots: 6 of 6.
 
 ## 11. ATM +-10 selection: underlying, centre and strike interval
 
@@ -165,10 +169,10 @@ ATM = the listed strike (of THAT expiry) nearest the spot index LTP that centred
 
 | Index | Expiry | listed interval near ATM | min strikes below / above | ATM = strike nearest the same-snapshot spot | max miss (strikes) | centring spot age (s, median) |
 |---|---|---|---|---|---|---|
-| BANKNIFTY | 2026-12-29 | [100.0] | 10 / 10 | 100.0% | 0 | 27 |
-| BANKNIFTY | 2027-01-25 | [100.0] | 10 / 10 | 100.0% | 0 | 27 |
-| NIFTY | 2026-12-08 | [50.0] | 10 / 10 | 100.0% | 0 | 27 |
-| NIFTY | 2026-12-15 | [50.0] | 10 / 10 | 100.0% | 0 | 27 |
+| BANKNIFTY | 2026-12-29 | [100.0] | 10 / 10 | 83.3% | 1 | 28 |
+| BANKNIFTY | 2027-01-25 | [100.0] | 10 / 10 | 83.3% | 1 | 28 |
+| NIFTY | 2026-12-08 | [50.0] | 10 / 10 | 100.0% | 0 | 28 |
+| NIFTY | 2026-12-15 | [50.0] | 10 / 10 | 100.0% | 0 | 28 |
 
 ## 12. Can one complete lot be filled at the displayed prices?
 
@@ -176,22 +180,22 @@ Best-only = level-1 quantity >= 1 lot. 5-level = the 5 displayed levels add up t
 
 | Index | Expiry | Bucket | rows | BUY: best >= 1 lot | BUY: 5 levels >= 1 lot | SELL: best >= 1 lot | SELL: 5 levels >= 1 lot | median extra cost vs best, buy / sell (Rs/unit) |
 |---|---|---|---|---|---|---|---|---|
-| BANKNIFTY | near | +-2..5 | 48 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| BANKNIFTY | near | +-6..10 | 60 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| BANKNIFTY | near | ATM+-1 | 18 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| BANKNIFTY | next | +-2..5 | 48 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| BANKNIFTY | next | +-6..10 | 60 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| BANKNIFTY | next | ATM+-1 | 18 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | near | +-2..5 | 48 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | near | +-6..10 | 60 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | near | ATM+-1 | 18 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | next | +-2..5 | 48 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | next | +-6..10 | 60 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
-| NIFTY | next | ATM+-1 | 18 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | near | +-2..5 | 96 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | near | +-6..10 | 120 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | near | ATM+-1 | 36 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | next | +-2..5 | 96 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | next | +-6..10 | 120 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| BANKNIFTY | next | ATM+-1 | 36 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | near | +-2..5 | 96 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | near | +-6..10 | 120 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | near | ATM+-1 | 36 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | next | +-2..5 | 96 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | next | +-6..10 | 120 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
+| NIFTY | next | ATM+-1 | 36 | 100.0% | 100.0% | 100.0% | 100.0% | 0.00 / 0.00 |
 
 ## 13. Retries and duplicates
 
-- Observation files: 1 (q_142233_r47784315526a1.parquet). File names carry the start time to the second, the run id and the attempt, and the writer refuses to overwrite an existing file.
+- Observation files: 2 (q_142233_r47784315526a1.parquet, q_152031_r47793955285a1.parquet). File names carry the start time to the second, the run id and the attempt, and the writer refuses to overwrite an existing file.
 - Duplicate records (same run, snapshot and instrument): 0.
 - 15-minute blocks served by more than one run (retry / double dispatch): 0.
 
