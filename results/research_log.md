@@ -527,3 +527,10 @@
 ## 30 Nov 2026 - filters and new ideas
 See results/research_2026-11-30.md: supply-zone shorts and gap & go options rejected; VIX filter (demand) and
 0.9% move (trend) adopted; Rs 2,400 option loss cap adopted; profit booking at 2R / trailing rejected.
+
+## 7 Dec 2026 - owner's NIFTY breakout strategies (prereg results/rangebo_prereg.md) -> both REJECTED
+A range breakout (15-day range <=5%, 15-min close beyond, target 0.85x range, exit on a daily close back inside):
+long +0.17%/trade but random longs made +0.19% (no edge); short -0.09%. B resistance-twice + two higher lows +
+break (5-min, 2R, out 15:15): beats random entries (t 3.65) but nets only +0.03%/trade (~7 pts) and is positive in
+1 of 3 eras -> REJECT under the pre-registered rule; would be negative after option decay/spread. The 7 Dec 25,814
+break came ~15:00, after the rule's 14:45 cut-off. Details results/rangebo.md.
