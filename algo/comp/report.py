@@ -27,7 +27,8 @@ def metrics(b):
                  wins=len(w), losses=len(l), win_rate=round(len(w) / len(t) * 100, 1),
                  avg_win=round(float(w.net.mean()), 2) if len(w) else None,
                  avg_loss=round(float(l.net.mean()), 2) if len(l) else None,
-                 largest_win=round(float(t.net.max()), 2), largest_loss=round(float(t.net.min()), 2),
+                 largest_win=round(float(w.net.max()), 2) if len(w) else None,
+                 largest_loss=round(float(l.net.min()), 2) if len(l) else None,
                  profit_factor=round(float(w.net.sum() / -l.net.sum()), 2) if len(l) and l.net.sum() < 0 else None,
                  avg_return_per_trade_pct=round(float(t.net.mean()) / C.CAPITAL * 100, 3),
                  avg_planned_loss=round(float(pd.to_numeric(t.planned_loss).mean()), 2),
@@ -177,7 +178,7 @@ def line_svg(series, lo=None, hi=None, w=900, h=240, zero=None):
         d = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(s))
         g.append(f"<polyline points='{d}' fill='none' stroke='{COL[name]}' stroke-width='2.5'/>"
                  f"<text x='{X(len(s) - 1) + 6:.1f}' y='{Y(s[-1][1]) + 4:.1f}' style='fill:{COL[name]};font-weight:600'>"
-                 f"{name.title()}</text>")
+                 f"{'ATLAS' if name == 'ATLAS' else 'Claude'}</text>")
     first = next(iter(series.values()))
     if first:
         g.append(f"<text x='60' y='{h - 6}'>{html.escape(first[0][0])}</text>"
@@ -228,7 +229,7 @@ def dashboard(books, ms, meta, dd):
         return "<ul>" + "".join(f"<li>{html.escape(p['symbol'][4:])} × {p['qty']} @ {p['entry_px']}, bid {p.get('mark')}, "
                                 f"stop {p['stop_px']}</li>" for p in o) + "</ul>"
     cards = "".join(
-        f"<div class='f' style='border-top:4px solid {COL[n]}'><span>{n.title()}</span><b class='{'neg' if ms[n]['realised'] < 0 else ''}'>"
+        f"<div class='f' style='border-top:4px solid {COL[n]}'><span>{'ATLAS' if n == 'ATLAS' else 'Claude'}</span><b class='{'neg' if ms[n]['realised'] < 0 else ''}'>"
         f"{fmt(ms[n]['realised'])}</b><span>{ms[n]['trades']} trades · equity {fmt(ms[n]['capital_now'])}</span></div>"
         for n in C.TRADERS)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
