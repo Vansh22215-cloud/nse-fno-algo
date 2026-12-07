@@ -1,1 +1,1 @@
-results/*.md merge=union
+data/** filter=crypt
