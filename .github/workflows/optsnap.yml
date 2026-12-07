@@ -78,6 +78,7 @@ jobs:
                    for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done; }
           if [ "${{ steps.t.outputs.mode }}" = window ]; then
             python -m algo.optlab.snap --snaps 3 --minutes 6 || echo "snap failed"
+            python -m algo.optlab.latest || echo "latest summary failed"
           else
             STOP=$(( $(date +%s) + 320 * 60 )); CLOSE=$(TZ=Asia/Kolkata date -d "15:31" +%s); [ $STOP -gt $CLOSE ] && STOP=$CLOSE
             while :; do
@@ -105,7 +106,7 @@ jobs:
         if: always()
         run: |
           git config user.name "algo-bot"; git config user.email "algo-bot@users.noreply.github.com"
-          git add data/options/quotes results/options_data 2>/dev/null || true
+          git add data/options/quotes results/options_data results/market 2>/dev/null || true
           git diff --cached --quiet || git commit -qm "optsnap: ${{ steps.t.outputs.mode }} ${{ steps.t.outputs.day }} ${{ steps.t.outputs.hm }}"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done
       - uses: actions/upload-artifact@v4

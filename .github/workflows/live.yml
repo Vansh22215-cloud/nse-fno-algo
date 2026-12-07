@@ -74,7 +74,8 @@ jobs:
           case "${{ steps.t.outputs.task }}" in
             closecap) python -m algo.live close; python -m algo.fnostocks paper || echo 'stock book failed'
                       python -m algo.dashboard || echo 'dashboard failed'; python -m algo.live capture
-                      python -m algo.pattern_paper || echo 'pattern paper failed' ;;
+                      python -m algo.pattern_paper || echo 'pattern paper failed'
+                      python -m algo.claude_trader || echo 'claude trader failed' ;;
             demandstocks) python -m algo.live demand || echo 'demand failed'; python -m algo.fnostocks live || echo 'stocks failed'
                           python -m algo.live reader || echo 'reader failed' ;;
             stockslive) python -m algo.fnostocks live ;;
