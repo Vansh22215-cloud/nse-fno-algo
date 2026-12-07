@@ -534,3 +534,13 @@ long +0.17%/trade but random longs made +0.19% (no edge); short -0.09%. B resist
 break (5-min, 2R, out 15:15): beats random entries (t 3.65) but nets only +0.03%/trade (~7 pts) and is positive in
 1 of 3 eras -> REJECT under the pre-registered rule; would be negative after option decay/spread. The 7 Dec 25,814
 break came ~15:00, after the rule's 14:45 cut-off. Details results/rangebo.md.
+
+## 7 Dec 2026 - deferred Monday checks
+- history: SENSEX/NIFTY/BANKNIFTY/VIX minute data now to 7 Dec 15:29. trendsensex (model-priced, 2023-05 ->):
+  SENSEX 16 trades +Rs 721/lot avg (t 0.7), NIFTY 11 +2,444 (t 2.1), BANKNIFTY 22 +1,940 (t 1.6). Watch only.
+- optcheck: 24 real-vs-model comparisons (30 Nov - 7 Dec). Model premium at 13:30 is BELOW real (median -38%);
+  13:30->15:15 P&L per lot model minus real median -418. On this small sample the model does NOT overstate the
+  trend P&L; audit figures unchanged.
+- futprobe: continuous NIFTY futures give daily candles only (minute/5minute: 'invalid interval for continuous data').
+- trend monitor: 1 live trend trade so far (30 Nov +334/lot); first threshold check at 5 trades.
+- Note: nifty_now's 'last week's high 26,151 / low 25,457' are the owner's WhatsApp range levels (26,150 / 25,450).
