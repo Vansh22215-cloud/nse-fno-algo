@@ -150,7 +150,7 @@ def levels(H, L, C, sh_idx, side, start, end):
     return sorted(set(lv))
 
 
-def strat_b(a, need_hl=True):
+def strat_b(a, need_hl=True, ctrl=True):
     O, H, L, C = (a[x].to_numpy() for x in ("open", "high", "low", "close"))
     t = a.index
     dd = np.array(t.date)
@@ -199,6 +199,8 @@ def strat_b(a, need_hl=True):
                               **res, net=side * (res["exit"] / entry - 1) - COST, pts=side * (res["exit"] - entry)))
                 break
     T = pd.DataFrame(T)
+    if not ctrl or T.empty:
+        return T
     rng = np.random.default_rng(11)
     ctrl = []
     for r in T.itertuples():

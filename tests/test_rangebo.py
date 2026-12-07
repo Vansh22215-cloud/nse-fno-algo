@@ -19,3 +19,13 @@ def test_level_needs_two_rejections_and_no_close_above():
     assert levels(h, l, c, np.where(sh)[0], 1, 0, len(h)) == [110.1]
     c2 = c.copy(); c2[-1] = 111
     assert levels(h, l, c2, np.where(sh)[0], 1, 0, len(h)) == []
+
+
+def test_pattern_paper_no_signal_without_level():
+    import pandas as pd
+    from datetime import date
+    from algo.pattern_paper import evaluate
+    t = pd.date_range("2026-11-02 09:15", periods=75 * 12, freq="5min")
+    t = t[(t.time >= pd.Timestamp("09:15").time()) & (t.time <= pd.Timestamp("15:25").time())]
+    n5 = pd.DataFrame(dict(open=100., high=100.1, low=99.9, close=100.), index=t)
+    assert evaluate(t[-1].date(), n5, n5, None) == []
