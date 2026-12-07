@@ -49,3 +49,16 @@ def test_option_costs_and_open_position():
     gross = (55 - 50) * 65
     assert r["pnl"] < gross and r["pnl"] > gross - 0.012 * 55 * 65 - 60
     assert CT.simulate(O(["2026-12-08 09:59", "o", "OPEN", "X", "LONG", 1, "MIS", None, None, "x"]), None)["status"] == "NO DATA"
+
+
+def test_replay_hides_future_candles(tmp_path, monkeypatch):
+    import pandas as pd
+    from algo import claude_replay as cr
+    t = pd.date_range("2026-12-07 09:15", periods=10, freq="5min")
+    A = pd.DataFrame(dict(time=t, open=1.0, high=1.0, low=1.0, close=1.0, volume=1, sym="ABC"))
+    (tmp_path / "data" / "replay").mkdir(parents=True)
+    A.to_parquet(tmp_path / "data" / "replay" / "2026-12-07_5m.parquet", index=False)
+    monkeypatch.setattr(cr, "ROOT", tmp_path)
+    F = cr.frames("2026-12-07", pd.Timestamp("2026-12-07 09:30"))
+    assert F["ABC"].index.max() == pd.Timestamp("2026-12-07 09:25")      # 09:25 candle closes at 09:30
+    assert len(F["ABC"]) == 3

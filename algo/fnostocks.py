@@ -498,5 +498,30 @@ def paper(day=None):
          f"({len(frames)} stocks scanned)\n" + ("\n".join(lines) if lines else "no signal today"))
 
 
+def dump(day=None, keep=20):
+    """Save the day's 5-min candles of every F&O stock + NIFTY (with `keep` days of history) for an honest
+    candle-by-candle replay (algo/claude_replay.py). -> data/replay/<day>_5m.parquet"""
+    from datetime import date
+    from .live import kite, now
+    k = kite()
+    today = date.fromisoformat(day) if day else now().date()
+    frames, nifty = _frames(k, today)
+    out = []
+    for sym, df in list(frames.items()) + [("NIFTY", nifty.drop(columns=["day"], errors="ignore"))]:
+        df = df[pd.Index(df.index).date > today - timedelta(days=keep * 7 // 5 + 4)].copy()
+        df["sym"] = sym
+        out.append(df)
+    d = Path(__file__).resolve().parent.parent / "data" / "replay"
+    d.mkdir(parents=True, exist_ok=True)
+    A = pd.concat(out)
+    A.index.name = "time"
+    A.reset_index().to_parquet(d / f"{today}_5m.parquet", index=False)
+    try:
+        (d / f"{today}_ban.json").write_text(json.dumps(sorted(ban_list())))
+    except Exception:
+        pass
+    print(f"dump {today}: {len(frames)} stocks, {len(A)} candles")
+
+
 if __name__ == "__main__":
-    {"report": report, "paper": paper, "live": live}[sys.argv[1]](*sys.argv[2:])
+    {"report": report, "paper": paper, "live": live, "dump": dump}[sys.argv[1]](*sys.argv[2:])

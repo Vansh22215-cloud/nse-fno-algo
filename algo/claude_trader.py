@@ -144,8 +144,9 @@ def load_orders():
     return O.sort_values("time_ist", kind="stable")
 
 
-def run():
-    O = load_orders()
+def run(O=None, candle_fn=None):
+    O = load_orders() if O is None else O
+    candle_fn = candle_fn or candles
     if O.empty:
         return pd.DataFrame()
     days = sorted({str(d) for d in O.time_ist.dt.date})
@@ -157,7 +158,7 @@ def run():
         if first.empty:
             continue
         g = pd.concat([first.iloc[:1], g[g.time_ist > first.time_ist.iloc[0]]])
-        res = simulate(g, candles(first.instrument.iloc[0], all_days))
+        res = simulate(g, candle_fn(first.instrument.iloc[0], all_days))
         f = first.iloc[0]
         rows.append(dict(trade_id=tid, opened=str(f.time_ist), instrument=f.instrument, side=f.side, product=f["product"],
                          reason=f.reason, **res))
