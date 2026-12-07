@@ -1,0 +1,182 @@
+"""TRADER B - Claude's discretionary decisions. Claude (the model, at scheduled checkpoints in its Claude Code
+session) reads the readable market summaries, forms its own view and records a structured decision here BEFORE the
+outcome exists. This module does not decide anything: it validates, timestamps and appends.
+
+Decision log results/comp/claude/decisions.jsonl - append-only, hash-chained (each line carries the SHA-256 of the
+previous line), so an edited or deleted past decision is detected (verify). The engine fills a decision only on a
+snapshot taken after its timestamp.
+
+  python -m algo.comp.claude show                 market now + Claude's own book (never the ATLAS book or signals)
+  python -m algo.comp.claude decide '<json>'      open | modify | close | skip | review | note
+  python -m algo.comp.claude verify
+
+open requires: symbol (from results/comp/market/chain_<IX>.csv), qty (lots x lot size), limit (max premium),
+stop_px (premium stop), direction, thesis, observations, invalidation, wrong_if, exit_plan; optional targets
+[{px, qty}], trail {after, gap}, idx_stop {level, dir}, idx_target {level, dir}, time_exit "HH:MM".
+The planned loss at the limit (entry) and the stop, incl. both orders' charges, must be <= Rs 1,550 (5%)."""
+import hashlib
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+from . import config as C
+from .engine import planned_loss
+
+NEED_OPEN = ("symbol", "qty", "limit", "stop_px", "direction", "thesis", "observations", "invalidation", "wrong_if",
+             "exit_plan")
+
+
+def ist_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=5, minutes=30)
+
+
+def lines(path=None):
+    path = path or C.CLAUDE_LOG
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+
+
+def h(rec):
+    body = {k: v for k, v in rec.items() if k != "hash"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+def verify(path=None):
+    prev = "genesis"
+    for i, r in enumerate(lines(path)):
+        if r.get("prev") != prev or r.get("hash") != h(r) or r.get("seq") != i:
+            return False, i
+        prev = r["hash"]
+    return True, None
+
+
+def chain():
+    out = {}
+    for f in C.MARKET.glob("chain_*.csv"):
+        try:
+            out.update({r.symbol: r for r in pd.read_csv(f).itertuples()})
+        except Exception:
+            pass
+    return out
+
+
+def free_cash():
+    try:
+        return float(json.loads((C.OUT / "claude" / "book.json").read_text())["cash"])
+    except Exception:
+        return C.CAPITAL
+
+
+def validate(d, ch=None, cash=None):
+    ch = chain() if ch is None else ch
+    a = d.get("action")
+    if a not in ("open", "modify", "close", "skip", "review", "note"):
+        return f"unknown action {a}"
+    if a == "open":
+        miss = [k for k in NEED_OPEN if d.get(k) in (None, "", [])]
+        if miss:
+            return f"missing {miss}"
+        r = ch.get(d["symbol"])
+        if r is None:
+            return "symbol not in the latest NIFTY/SENSEX chain"
+        if not str(d["symbol"]).startswith(("NFO:NIFTY", "BFO:SENSEX")) or str(d["symbol"]).startswith("NFO:NIFTYNXT"):
+            return "only NIFTY and SENSEX options are allowed"
+        if int(d["qty"]) % int(r.lot):
+            return f"qty must be a multiple of the lot {int(r.lot)}"
+        if not 0 < float(d["stop_px"]) < float(d["limit"]):
+            return "stop_px must be below the limit"
+        exch = d["symbol"][:3]
+        pl = planned_loss(float(d["limit"]), float(d["stop_px"]), int(d["qty"]), exch)
+        if pl > C.MAX_LOSS_TRADE:
+            return f"planned loss {pl:,.0f} > {C.MAX_LOSS_TRADE:,.0f}"
+        need = float(d["limit"]) * int(d["qty"]) * 1.001 + 25
+        cash = free_cash() if cash is None else cash
+        if need > cash:
+            return f"needs ~{need:,.0f}, free cash {cash:,.0f}"
+        if d.get("time_exit") and d["time_exit"] > C.FLAT_BY:
+            return f"time_exit after {C.FLAT_BY}"
+        d["planned_loss_at_limit"] = round(pl, 2)
+    if a in ("modify", "close", "review") and not d.get("id"):
+        return "id required"
+    if a in ("modify", "close", "skip") and not d.get("reason"):
+        return "reason required"
+    return None
+
+
+def decide(d, path=None, now=None):
+    path = path or C.CLAUDE_LOG
+    err = validate(d)
+    if err:
+        raise ValueError(err)
+    ok, bad = verify(path)
+    if not ok:
+        raise RuntimeError(f"decision log tampered at line {bad} - refusing to append")
+    old = lines(path)
+    t = now or ist_now()
+    if d["action"] == "open" and not d.get("id"):
+        n = sum(1 for x in old if x["action"] == "open" and x["t"][:10] == f"{t:%Y-%m-%d}") + 1
+        d["id"] = f"C-{t:%Y%m%d}-{n:02d}"
+    rec = dict(seq=len(old), t=f"{t:%Y-%m-%d %H:%M:%S}", rules_version=C.RULES_VERSION,
+               market_snapshot=_snap_ref(), **d, prev=old[-1]["hash"] if old else "genesis")
+    rec["hash"] = h(rec)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(rec, sort_keys=True) + "\n")
+    return rec
+
+
+def _snap_ref():
+    """Which market snapshot the decision was made on (time + SHA-256 of the summary files)."""
+    out = {}
+    try:
+        out["now_snapshot_ist"] = json.loads((C.MARKET / "now.json").read_text()).get("snapshot_ist")
+    except Exception:
+        pass
+    hs = hashlib.sha256()
+    for f in sorted(C.MARKET.glob("*.csv")) + [C.MARKET / "now.json"]:
+        if f.exists():
+            hs.update(f.read_bytes())
+    out["summary_sha256"] = hs.hexdigest()[:16]
+    return out
+
+
+def orders(start, path=None):
+    out = []
+    for r in lines(path):
+        if r["t"][:10] < str(start) or r["action"] not in ("open", "modify", "close"):
+            continue
+        o = dict(r, trader="CLAUDE")
+        for k in ("limit", "stop_px"):
+            if k in o:
+                o[k] = float(o[k])
+        out.append(o)
+    return out
+
+
+def show():
+    try:
+        now = json.loads((C.MARKET / "now.json").read_text())
+    except Exception:
+        now = {}
+    print(json.dumps(now, indent=1))
+    try:
+        print((C.OUT / "claude" / "book.md").read_text())
+    except Exception:
+        print("no Claude book yet")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "show"
+    if cmd == "show":
+        show()
+    elif cmd == "verify":
+        print(verify())
+    elif cmd == "decide":
+        print(json.dumps(decide(json.loads(sys.argv[2])), indent=1))
+
+
+if __name__ == "__main__":
+    main()

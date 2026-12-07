@@ -1,0 +1,82 @@
+"""Build both books from the shared tape and write every competition output (paper only).
+
+  python -m algo.comp.run            intraday (the newest day is still being captured)
+  python -m algo.comp.run --final    after the close
+Outputs (results/comp/): state.json, ledger_<T>.csv, fills_<T>.csv, events_<T>.csv, equity_<T>.csv, daily.csv,
+summary.md, dashboard.html; claude/book.json + book.md (Claude's own book only - what its checkpoints may read)."""
+import argparse
+import json
+import os
+from datetime import date, datetime, timedelta
+
+import pandas as pd
+
+from . import atlas, claude
+from . import config as C
+from .engine import load_tape, simulate, tape_days
+from .report import write_reports
+
+
+def comp_cfg():
+    try:
+        return json.loads((C.ROOT / "config" / "comp.json").read_text())
+    except Exception:
+        return {"status": "validation", "start": None}
+
+
+SEEN = C.OUT / "claude" / "seen.json"
+LATE_S = (C.FEED_EVERY_MIN + 2) * 60
+
+
+def mark_seen(log=None, path=SEEN, now=None):
+    """Anti-backdating: the first time the feed (in GitHub Actions) sees each Claude decision line. A decision first
+    seen more than LATE_S after its own timestamp can only fill on snapshots after it was seen."""
+    try:
+        seen = json.loads(path.read_text())
+    except Exception:
+        seen = {}
+    t = now or datetime.utcnow() + timedelta(hours=5, minutes=30)
+    for r in claude.lines(log):
+        seen.setdefault(str(r["seq"]), f"{t:%Y-%m-%d %H:%M:%S}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(seen, indent=0))
+    return seen
+
+
+def effective(orders, seen):
+    for o in orders:
+        s = seen.get(str(o.get("seq")))
+        if s and (pd.Timestamp(s) - pd.Timestamp(o["t"])).total_seconds() > LATE_S:
+            o["t_decided"], o["t"], o["late"] = o["t"], s, True
+    return orders
+
+
+def build(final=False, start=None, tape_root=None, paper=None, log=None, out=None, seen=None):
+    cfg = comp_cfg()
+    start = start or cfg.get("start") or cfg.get("first_candidate_session") or str(date.today())
+    days = [d for d in tape_days(tape_root) if d >= str(start)]
+    a_orders, a_skipped = atlas.orders(start, **({"path": paper} if paper else {}))
+    if seen is None and os.environ.get("GITHUB_ACTIONS"):
+        seen = mark_seen(log)
+    c_orders = effective(claude.orders(start, path=log), seen or {})
+    syms = {o["symbol"] for o in a_orders + c_orders if o.get("symbol")}
+    tape = load_tape(days, syms, root=tape_root)
+    books = simulate(a_orders + c_orders, tape, final=final)
+    books["ATLAS"].events = a_skipped + books["ATLAS"].events
+    ok, bad = claude.verify(log)
+    meta = dict(status=cfg.get("status"), start=start, days=days, final=final, rules_version=C.RULES_VERSION,
+                claude_log_intact=ok, claude_log_bad_line=bad, tape_snapshots=int(tape.t_req.nunique()) if len(tape) else 0)
+    write_reports(books, meta, out or C.OUT)
+    return books, meta
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--final", action="store_true")
+    x = a.parse_args()
+    _, meta = build(final=x.final)
+    print(json.dumps(meta, default=str))
+
+
+if __name__ == "__main__":
+    main()
