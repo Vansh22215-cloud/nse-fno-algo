@@ -17,3 +17,4 @@ results/opp_BANKNIFTY_obs.parquet
 raw_artifact/
 data/eq_bhav/
 data/eq_daily.parquet
+runner/out/
