@@ -458,6 +458,15 @@ def paper(day=None):
         capture_stock_options(k, nfo, rows, today)
     except Exception as e:
         print("stock option capture failed:", str(e)[:80])
+    try:                                    # the stock's own 5-min candles: prices Claude's paper book (claude_book.py)
+        out_dir = Path(__file__).resolve().parent.parent / "data" / "options" / "stocks"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for sym in {x["sym"] for x in rows}:
+            if sym in frames:
+                f = frames[sym]
+                f[pd.Index(f.index).date == today].to_parquet(out_dir / f"{today}_{sym}_EQ.parquet")
+    except Exception as e:
+        print("stock candle save failed:", str(e)[:80])
     if replay:
         print(f"REPLAY {today}: {len(frames)} stocks scanned, {len(rows)} trade(s), Rs {sum(x['rupees'] for x in rows):+,}")
         for x in rows:
