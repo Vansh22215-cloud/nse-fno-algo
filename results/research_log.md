@@ -1,5 +1,12 @@
 # Research log - every idea tested toward GOAL.md (newest first)
 
+## 2026-12-07 - DAILY EMA 9/21 TREND FILTER ON THE LIVE STOCK SIGNALS (pre-registered a4c8b2c) -> NOT ADOPTED (results/emafilter.md)
+- Owner's follow-up to the crossover tests. 6,649 backtested MIS signals 2015-Nov 2026, trend from the previous close.
+- With-trend trades +0.062%/trade vs against-trend +0.071%: no difference (t -0.17). Filtering halves the money
+  (Rs +176,560 -> +88,433 at 2% risk) with the same drawdown.
+- The sign flips by era: 2015-18 against-trend better (t -3.0), 2023-26 with-trend better (t +2.6). Not stable -> not
+  used; 2023-26 effect noted for monitoring only (would need fresh out-of-sample data). No live change.
+
 ## 2026-12-06 - EMA 9/21 with a 5% stop (addendum A 41ef901, owner's request after the 2% result) -> REJECT (results/ema5.md)
 - Wider stop helps (stops 39-54% vs 72-80%) but net per trade is still ~0: 10 days -0.13%, 20 days +0.06%, bearish-cross
   exit +0.20% (t 0.89, not significant). Lags NIFTY (t -2.7 to -4.0). 2015-18 negative on all exits.
