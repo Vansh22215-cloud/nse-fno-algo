@@ -16,3 +16,4 @@
 - 12:20 SKIP: NIFTY broke 26,050, tested 26,006 (VWAP / 26000 PE wall) and bounced to 26,036. Range 26,000-26,060 at midday; calls need 26,060 reclaimed, puts need 26,000 broken.
 - 12:35 SKIP: inside the 26,006-26,056 range; the 12:28 push to 26,056 failed. No trigger.
 - 12:50 SKIP: tight coil 26,022-26,048; waiting for it to break (26,060 up / 26,000 down).
+- 13:05 SKIP: 13:02 wick to 25,987 was rejected at once (26000 PE wall held). Waiting for a second test of 26,000.
