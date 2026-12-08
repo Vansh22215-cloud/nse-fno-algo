@@ -50,11 +50,17 @@ def test_model_is_pinned_newest_stable_pro(tmp_path, monkeypatch):
     models = {"models": [{"name": f"models/{n}", "supportedGenerationMethods": ["generateContent"]} for n in
                          ("gemini-2.5-pro", "gemini-3.0-pro", "gemini-3.0-pro-preview-11", "gemini-3.0-flash",
                           "gemini-2.5-flash")]}
-    def post(url, **k):                                    # the newest pro is listed but not callable (404)
-        return R(status=404) if "gemini-3.0-pro:" in url else R(body={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
-    m = gemini.pick_model("k", get=lambda *a, **k: R(body=models), post=post)
+    calls = []
+
+    def post(url, **k):                     # newest pro not callable (404); newest flash overloaded once (503), then fine
+        calls.append(url)
+        if "gemini-3.0-pro:" in url or ("gemini-3.0-flash:" in url and calls.count(url) == 1):
+            return R(status=404 if "pro" in url else 503)
+        return R(body={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+    m = gemini.pick_model("k", get=lambda *a, **k: R(body=models), post=post, wait=0)
     assert m["primary"] == "gemini-2.5-pro" and m["fallback"] == "gemini-3.0-flash"
     assert any("gemini-3.0-pro" in x for x in m["probe_failures"])
+    assert sum("gemini-3.0-pro:" in u for u in calls) == 1                 # 4xx is not retried
     assert gemini.pick_model("k", get=None)["primary"] == "gemini-2.5-pro"     # pinned: no second lookup
 
 

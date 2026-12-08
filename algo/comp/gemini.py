@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
@@ -177,13 +178,14 @@ def user_text(now, heads, review_only):
 
 
 # ------------------------------------------------------------------------------------------------ model
-def pick_model(key, get=requests.get, post=requests.post):
+def pick_model(key, get=requests.get, post=requests.post, repin=False, wait=5):
     """The pinned model (results/comp/gemini/model.json) or, on first use, the newest stable Gemini 'pro' model that
     actually answers with this key (probed with a one-line call), falling back to 'flash'. Pinned so the trader does not
     change mid-competition."""
     f = DIR / "model.json"
     try:
-        return json.loads(f.read_text())
+        if not repin:
+            return json.loads(f.read_text())
     except Exception:
         pass
     r = get(f"{API}/models", params={"pageSize": 1000}, headers={"x-goog-api-key": key}, timeout=20)
@@ -197,12 +199,16 @@ def pick_model(key, get=requests.get, post=requests.post):
         return [n for _, n in sorted(c, reverse=True)]
 
     def works(model):
-        try:
-            call(key, model, "Answer with JSON only.", 'Reply exactly {"ok": true}', post=post)
-            return True
-        except Exception as ex:
-            tried.append(f"{model}: {str(ex)[:60]}")
-            return False
+        for attempt in range(3):                           # 4xx: not available to this key; 5xx/timeout: retry
+            try:
+                call(key, model, "Answer with JSON only.", 'Reply exactly {"ok": true}', post=post, timeout=60)
+                return True
+            except Exception as ex:
+                tried.append(f"{model} try {attempt + 1}: {str(ex)[:60]}")
+                if re.search(r"HTTP 4\d\d", str(ex)):
+                    return False
+                time.sleep(wait)
+        return False
     tried = []
     pro = next((n for n in ranked("pro") if works(n)), None)
     flash = next((n for n in ranked("flash") if works(n)), None)
@@ -214,11 +220,11 @@ def pick_model(key, get=requests.get, post=requests.post):
     return pick
 
 
-def call(key, model, system, user, post=requests.post):
+def call(key, model, system, user, post=requests.post, timeout=180):
     body = {"system_instruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
-    r = post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=180)
+    r = post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=timeout)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
     cand = (r.json().get("candidates") or [{}])[0]
@@ -335,6 +341,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("cmd", choices=["checkpoint", "verify", "ping"])
     a.add_argument("--force", action="store_true")
+    a.add_argument("--repin", action="store_true", help="ping: choose and pin the model again")
     x = a.parse_args()
     if x.cmd == "verify":
         print(claude.verify(C.GEMINI_LOG))
@@ -345,7 +352,7 @@ def main():
             print("GEMINI_API_KEY is not set")
             sys.exit(1)
         try:
-            m = pick_model(key)
+            m = pick_model(key, repin=x.repin)
         except Exception as ex:
             print("model check failed:", str(ex)[:1500])
             sys.exit(1)

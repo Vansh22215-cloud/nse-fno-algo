@@ -105,7 +105,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python -m algo.comp.gemini ping
+          python -m algo.comp.gemini ping --repin
           bash tools/comp_save.sh "gemini model pinned"
       - name: Dry run on captured optsnap quotes
         if: steps.t.outputs.mode == 'dryrun'
