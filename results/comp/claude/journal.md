@@ -21,3 +21,4 @@
 - 13:35 SKIP: 4th test of 26,000 with lower highs (26,142 > 26,077 > 26,022) and call writing at 26000. The bias is turning down, but no close below 25,990 yet. Puts on acceptance.
 - 13:50 OPEN C-20261208-04: NIFTY 15-Dec 26000 PE ×65, limit 161. Lower highs all afternoon, closes now under 26,000, and heavy call writing at 26000. Index stop 26,025, premium stop 142, target 190, out by 15:00.
 - 14:05 HOLD C-04 (filled 154.5, bid 156): the 13:52 lower high at 26,007; index stop tightened to 26,012.
+- 14:20 HOLD C-04 (bid 156.25): slow drift in a 25,966-25,988 channel. Index stop 26,001, premium stop 147.
