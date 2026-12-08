@@ -178,8 +178,22 @@ def test_hourly_bar_count():
 def test_backdated_decision_fills_only_after_it_was_seen():
     from algo.comp.run import effective
     o = [dict(seq=0, t=f"{DAY} 10:00:00"), dict(seq=1, t=f"{DAY} 10:00:00")]
-    e = effective(o, {"0": f"{DAY} 10:03:00", "1": f"{DAY} 11:00:00"})
+    e = effective(o, {"0": f"{DAY} 10:03:00", "1": f"{DAY} 11:00:00"})          # legacy format
     assert e[0]["t"] == f"{DAY} 10:00:00" and e[1]["t"] == f"{DAY} 11:00:00" and e[1]["late"]
+
+
+def test_pull_bound_anti_backdating(tmp_path, monkeypatch):
+    from algo.comp import run
+    log, sp = tmp_path / "d.jsonl", tmp_path / "seen.json"
+    monkeypatch.setattr(claude, "chain", _chain)
+    monkeypatch.setattr(claude, "free_cash", lambda: C.CAPITAL)
+    run.mark_seen(log, sp, now=datetime(2026, 12, 8, 10, 0, 0))                    # pull at 10:00, nothing yet
+    claude.decide(dict(action="note", text="honest"), path=log, now=datetime(2026, 12, 8, 10, 1, 0))
+    claude.decide(dict(action="note", text="backdated"), path=log, now=datetime(2026, 12, 8, 9, 50, 0))
+    s = run.mark_seen(log, sp, now=datetime(2026, 12, 8, 10, 3, 0))                # next pull sees both
+    e = run.effective([dict(seq=0, t=f"{DAY} 10:01:00"), dict(seq=1, t=f"{DAY} 09:50:00")], s)
+    assert e[0]["t"] == f"{DAY} 10:01:00" and not e[0].get("late")                  # pushed between pulls: as decided
+    assert e[1]["t"] == "2026-12-08 10:00:00" and e[1]["late"]                      # cannot fill before the 10:00 pull
 
 
 def _inst():

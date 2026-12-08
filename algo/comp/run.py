@@ -29,25 +29,35 @@ LATE_S = (C.FEED_EVERY_MIN + 2) * 60
 
 
 def mark_seen(log=None, path=SEEN, now=None):
-    """Anti-backdating: the first time the feed (in GitHub Actions) sees each Claude decision line. A decision first
-    seen more than LATE_S after its own timestamp can only fill on snapshots after it was seen."""
+    """Anti-backdating, called by the feed right AFTER each git pull. A decision line that was not in the repository at
+    the previous pull was pushed after that pull, so it may not fill before it: each new line gets
+    after = the previous pull time. Format {"pulls": [times], "lines": {seq: {"seen": t, "after": t}}}; older entries
+    (plain time strings, 8 Dec morning) keep the earlier rule (seen more than LATE_S after its time -> fills after seen)."""
     try:
         seen = json.loads(path.read_text())
     except Exception:
         seen = {}
-    t = now or datetime.utcnow() + timedelta(hours=5, minutes=30)
+    if "lines" not in seen:
+        seen = {"pulls": [], "lines": seen}
+    t = f"{(now or datetime.utcnow() + timedelta(hours=5, minutes=30)):%Y-%m-%d %H:%M:%S}"
+    prev = seen["pulls"][-1] if seen["pulls"] else None
     for r in claude.lines(log):
-        seen.setdefault(str(r["seq"]), f"{t:%Y-%m-%d %H:%M:%S}")
+        seen["lines"].setdefault(str(r["seq"]), {"seen": t, "after": prev})
+    seen["pulls"] = (seen["pulls"] + [t])[-500:]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(seen, indent=0))
     return seen
 
 
 def effective(orders, seen):
+    lines = seen.get("lines", seen) if isinstance(seen, dict) else {}
     for o in orders:
-        s = seen.get(str(o.get("seq")))
-        if s and (pd.Timestamp(s) - pd.Timestamp(o["t"])).total_seconds() > LATE_S:
-            o["t_decided"], o["t"], o["late"] = o["t"], s, True
+        s = lines.get(str(o.get("seq")))
+        if isinstance(s, str):                                       # legacy entry
+            if (pd.Timestamp(s) - pd.Timestamp(o["t"])).total_seconds() > LATE_S:
+                o["t_decided"], o["t"], o["late"] = o["t"], s, True
+        elif isinstance(s, dict) and s.get("after") and pd.Timestamp(s["after"]) > pd.Timestamp(o["t"]):
+            o["t_decided"], o["t"], o["late"] = o["t"], s["after"], True
     return orders
 
 
@@ -56,8 +66,11 @@ def build(final=False, start=None, tape_root=None, paper=None, log=None, out=Non
     start = start or cfg.get("start") or cfg.get("first_candidate_session") or str(date.today())
     days = [d for d in tape_days(tape_root) if d >= str(start)]
     a_orders, a_skipped = atlas.orders(start, **({"path": paper} if paper else {}))
-    if seen is None and os.environ.get("GITHUB_ACTIONS"):
-        seen = mark_seen(log)
+    if seen is None:
+        try:
+            seen = json.loads(SEEN.read_text()) if log is None else {}
+        except Exception:
+            seen = {}
     c_orders = effective(claude.orders(start, path=log), seen or {})
     syms = {o["symbol"] for o in a_orders + c_orders if o.get("symbol")}
     tape = load_tape(days, syms, root=tape_root)
@@ -74,6 +87,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--final", action="store_true")
     x = a.parse_args()
+    if x.final and os.environ.get("GITHUB_ACTIONS"):
+        mark_seen()                                                  # the final run pulled just before this
     _, meta = build(final=x.final)
     print(json.dumps(meta, default=str))
 

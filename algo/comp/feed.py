@@ -268,6 +268,11 @@ def main():
         except Exception as ex:
             print("engine failed:", str(ex)[:300], flush=True)
         os.system("bash tools/comp_save.sh 'feed' || true")
+        try:
+            from .run import mark_seen
+            mark_seen()                                              # right after the pull inside comp_save
+        except Exception as ex:
+            print("mark_seen failed:", str(ex)[:200], flush=True)
     run(x.until, after_chunk=after if os.environ.get("GITHUB_ACTIONS") else None)
 
 

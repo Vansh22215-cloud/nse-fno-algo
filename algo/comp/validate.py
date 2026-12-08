@@ -65,8 +65,8 @@ def checks(day, tape_root=None):
     out.append(("Claude's checkpoint view holds only its own book", own, ""))
     from .run import build
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b_:
-        build(final=True, out=Path(a), seen=_seen())
-        build(final=True, out=Path(b_), seen=_seen())
+        build(final=True, out=Path(a), seen=_seen(), tape_root=tape_root)
+        build(final=True, out=Path(b_), seen=_seen(), tape_root=tape_root)
         same = all((Path(a) / f).read_text() == (Path(b_) / f).read_text()
                    for f in ("ledger_ATLAS.csv", "ledger_CLAUDE.csv", "fills_CLAUDE.csv", "fills_ATLAS.csv"))
     out.append(("Restart: rebuilding from files gives identical books", same, ""))
