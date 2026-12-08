@@ -6,3 +6,4 @@
 - 10:04 hold: consolidation under 26,000, structure intact, no change.
 - 10:20 MODIFY C-01: breakout above 26,000 on call short-covering. Target 268 -> 292; index stop 25,938 -> 25,995; trail (bid-15) at 248.5 locks ~Rs 2,500.
 - 10:34 C-01 closed at target 292 (fill 301.35): net +Rs 5,909. No chase at 26,106 near weekly high 26,150; watching a pullback to 26,050-26,060 for a re-entry.
+- 10:49 OPEN C-20261208-02: NIFTY 15-Dec 26050 CE ×65 at limit 258.5. The planned pullback to 26,052 held. Index stop at 26,030, premium stop 236, target 292, exit by 14:45. Planned loss ₹1,547.
