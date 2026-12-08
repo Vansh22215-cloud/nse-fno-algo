@@ -1,7 +1,7 @@
 # Claude's own competition book (cash ₹26,065, realised ₹+5,135)
 
 ## Open positions
-- C-20261208-04 NFO:NIFTY26D1526000PE qty 65 @ 154.5 (opened 2026-12-08 13:50:02), stop 142.0, mark bid 152.9, targets [{'px': 190, 'qty': 65}], idx_stop {'dir': 'above', 'level': 26012}
+- C-20261208-04 NFO:NIFTY26D1526000PE qty 65 @ 154.5 (opened 2026-12-08 13:50:02), stop 142.0, mark bid 159.05, targets [{'px': 190, 'qty': 65}], idx_stop {'dir': 'above', 'level': 26012}
 
 ## Closed today and before (newest first)
 - C-20261208-03 NFO:NIFTY26D1526100CE 2026-12-08 11:35:02 -> 2026-12-08 11:50:02: 269.05 -> 258.5 (own exit: My recorded wrong_if has happened: the breakout stalled at 26,142 under last wee) net ₹-773
