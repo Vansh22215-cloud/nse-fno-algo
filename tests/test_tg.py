@@ -34,3 +34,18 @@ def test_pair_then_login_only_from_owner_chat(tmp_path, monkeypatch):
     assert tg.try_login() is True
     assert tg._crypt(enc_file=tmp_path / "token.enc", decrypt=True) == "ACCESS-GOOD"
     assert all(m[1]["chat_id"] == "42" for m in sent)
+
+
+def test_listen_survives_a_network_error(monkeypatch):
+    import requests
+    from algo import tg
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) == 1:
+            raise requests.exceptions.ConnectionError("reset")
+        return True
+    monkeypatch.setattr(tg, "try_login", flaky)
+    monkeypatch.setattr(tg.time, "sleep", lambda s: None)
+    assert tg.listen(minutes=1) is True and len(calls) == 2

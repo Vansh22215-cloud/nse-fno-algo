@@ -163,8 +163,12 @@ def listen(minutes=25):
     """Read the chat every 3 seconds (Telegram long-poll) until the pasted login arrives or time runs out."""
     end = time.time() + minutes * 60
     while time.time() < end:
-        if try_login():
-            return True
+        try:
+            if try_login():
+                return True
+        except requests.exceptions.RequestException as e:      # a dropped Telegram/Kite connection must not end
+            print("network error, retrying:", str(e)[:120], flush=True)   # the wait (8 Dec: crash at 08:58)
+            time.sleep(10)
         time.sleep(3)
     return False
 
