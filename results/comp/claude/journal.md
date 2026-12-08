@@ -4,3 +4,4 @@
 - 09:34 still no login/data. Fixed: Telegram login now starts the feed. No trade.
 - 09:54 OPEN C-20261208-01: NIFTY 15-Dec 26000 CE x65, limit 214.5. Trend-up staircase above VWAP plus put writing at 25,950/26,000. Stop NIFTY<25,938 / premium 193; target 268; trail after 245. Risk ~Rs 1,450.
 - 10:04 hold: consolidation under 26,000, structure intact, no change.
+- 10:20 MODIFY C-01: breakout above 26,000 on call short-covering. Target 268 -> 292; index stop 25,938 -> 25,995; trail (bid-15) at 248.5 locks ~Rs 2,500.
