@@ -9,7 +9,7 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 106
+  "tape_snapshots": 109
  },
  "metrics": {
   "ATLAS": {
@@ -38,14 +38,14 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 36908.56,
+   "capital_now": 35833.84,
    "realised": 5908.56,
-   "unrealised_gross": 0.0,
+   "unrealised_gross": -1043.25,
    "net_pnl_realised": 5908.56,
    "return_pct": 19.06,
-   "equity_return_pct": 19.06,
+   "equity_return_pct": 15.59,
    "trades": 1,
-   "open_positions": 0,
+   "open_positions": 1,
    "gross_pnl": 5999.5,
    "charges": 90.94,
    "gross_profit": 5908.56,
@@ -81,20 +81,64 @@
      "net": 5908.56
     }
    },
-   "charges_incl_open": 90.94,
-   "max_drawdown_pct": -1.1,
-   "max_drawdown_rs": -347.75,
-   "capital_utilisation_avg_pct": 41.8,
-   "capital_utilisation_max_pct": 44.2,
-   "share_of_snapshots_in_position_pct": 28.3
+   "charges_incl_open": 122.42,
+   "max_drawdown_pct": -2.91,
+   "max_drawdown_rs": -1074.72,
+   "capital_utilisation_avg_pct": 42.7,
+   "capital_utilisation_max_pct": 48.8,
+   "share_of_snapshots_in_position_pct": 32.1
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": []
+  "CLAUDE": [
+   {
+    "id": "C-20261208-03",
+    "strategy": "discretionary",
+    "symbol": "NFO:NIFTY26D1526100CE",
+    "index": "NIFTY",
+    "type": "CE",
+    "expiry": "2026-12-15",
+    "strike": 26100.0,
+    "lot": 65.0,
+    "exch": "NFO",
+    "qty": 65,
+    "entry_px": 269.05,
+    "buy_charges": 31.4773024005,
+    "decided": "2026-12-08 11:34:43",
+    "opened": "2026-12-08 11:35:02",
+    "stop_px": 250.0,
+    "planned_loss": 1324.53,
+    "targets": [
+     {
+      "px": 315,
+      "qty": 65
+     }
+    ],
+    "idx_stop": {
+     "dir": "below",
+     "level": 26095
+    },
+    "idx_target": null,
+    "time_exit": "14:45",
+    "trail": {
+     "after": 295,
+     "gap": 15
+    },
+    "check_times": null,
+    "max_bars": null,
+    "bar": null,
+    "thesis": "Trend day resolving upward: after 50 minutes of a 26,085-26,110 box, NIFTY broke out at 11:28 and printed a new day high of 26,142. Put writers are shifting up (26100 PE OI +1.9M today), which supports a push through last week high 26,150 toward 26,200+.",
+    "invalidation": "NIFTY back below 26,095, i.e. inside the morning box; the breakout failed.",
+    "sold": [],
+    "mark": 253.0,
+    "mark_t": "2026-12-08 11:39:02",
+    "best_bid": 265.1
+   }
+  ]
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 36908.56
+  "CLAUDE": 19388.84
  }
 }
