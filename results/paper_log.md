@@ -206,3 +206,43 @@ P(day high already in) 6% · P(day low already in) 80% (model, out-of-sample AUC
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: ACTIVE DAY. Now +0.72%, needs ±1.2% and the right side of TWAP at 13:30 → watch
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-08 10:38** 🟢 BUY <b>GODREJPROP</b> | Gap & Go (10:20)
+
+📈 Stock Entry: ₹1,857.80
+
+🏦 <b>INTRADAY (MIS): BUY 13 shares</b>
+- Position: ₹24,151 · margin ~₹4,830
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 13 · trigger ₹1,836.30
+💰 Risk: ~₹319 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if GODREJPROP falls below ₹1,836.30
+⏰ Exit by 3:15 PM
+
+**2026-12-08 10:38** 🟢 BUY <b>AMBUJACEM</b> | Institutional Momentum (10:25)
+
+📈 Stock Entry: ₹374.50
+
+🏦 <b>INTRADAY (MIS): BUY 69 shares</b>
+- Position: ₹25,840 · margin ~₹5,168
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 69 · trigger ₹372.90
+💰 Risk: ~₹153 with costs (max 5% of your ₹31,155)
+🎯 Target: ₹379.30
+
+📉 Also exit if AMBUJACEM falls below ₹372.90 · target ₹379.30
+⏰ Exit by 3:15 PM
+
+**2026-12-08 10:38** 🟢 BUY <b>LODHA</b> | Gap & Go (10:25)
+
+📈 Stock Entry: ₹1,222.70
+
+🏦 <b>INTRADAY (MIS): BUY 21 shares</b>
+- Position: ₹25,677 · margin ~₹5,135
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 21 · trigger ₹1,200.20
+💰 Risk: ~₹515 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if LODHA falls below ₹1,200.20
+⏰ Exit by 3:15 PM

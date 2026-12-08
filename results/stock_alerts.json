@@ -218,5 +218,60 @@
    "missed": true
   }
  },
- "2026-12-08": {}
+ "2026-12-08": {
+  "GODREJPROP": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1857.8,
+   "stop": 1836.3,
+   "t_in": "2026-12-08 10:20:00",
+   "exited": false,
+   "alerted": "2026-12-08 10:37:21.258042",
+   "opt": "GODREJPROP26DEC1840CE",
+   "opt_invested": 26260,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 4830,
+   "mis_qty": 13,
+   "mis_margin": 4830,
+   "mis_fits": true,
+   "mis_risk": 319
+  },
+  "AMBUJACEM": {
+   "strat": "S3 institutional",
+   "side": 1,
+   "px_in": 374.5,
+   "stop": 372.9,
+   "t_in": "2026-12-08 10:25:00",
+   "exited": false,
+   "alerted": "2026-12-08 10:37:21.258042",
+   "opt": "AMBUJACEM26DEC370CE",
+   "opt_invested": 12000,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 5168,
+   "mis_qty": 69,
+   "mis_margin": 5168,
+   "mis_fits": true,
+   "mis_risk": 153
+  },
+  "LODHA": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 1222.7,
+   "stop": 1200.2,
+   "t_in": "2026-12-08 10:25:00",
+   "exited": false,
+   "alerted": "2026-12-08 10:37:21.258042",
+   "opt": "LODHA26DEC1220CE",
+   "opt_invested": 30938,
+   "opt_fits": false,
+   "real_fits": true,
+   "real_invested": 5135,
+   "mis_qty": 21,
+   "mis_margin": 5135,
+   "mis_fits": true,
+   "mis_risk": 515
+  }
+ }
 }
