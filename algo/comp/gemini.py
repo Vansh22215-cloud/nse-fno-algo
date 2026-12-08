@@ -23,6 +23,7 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
 
@@ -337,14 +338,39 @@ def _audit(now, a):
     return a
 
 
+def trial():
+    """Run one real checkpoint on the current market files with a scratch book and log, and print what happened.
+    The competition's own Gemini log, journal and state are not touched."""
+    import shutil
+    import tempfile
+    global DIR, STATE
+    tmp = Path(tempfile.mkdtemp())
+    shutil.copytree(C.MARKET, tmp / "market")
+    (tmp / "gemini").mkdir()
+    for f in ("model.json", "book.md", "book.json"):
+        if (DIR / f).exists():
+            shutil.copy(DIR / f, tmp / "gemini" / f)
+    C.OUT, C.MARKET, C.GEMINI_LOG = tmp, tmp / "market", tmp / "gemini" / "decisions.jsonl"
+    DIR, STATE = tmp / "gemini", tmp / "gemini" / "state.json"
+    a = checkpoint(force=True)
+    print(json.dumps({k: a.get(k) for k in ("model", "model_failures", "errors", "error")}, indent=1))
+    print("news headlines:", len(a.get("news") or []))
+    for r in claude.lines(C.GEMINI_LOG):
+        print(json.dumps({k: r.get(k) for k in ("action", "symbol", "qty", "limit", "stop_px", "reason", "text",
+                                                 "thesis", "planned_loss_at_limit")})[:600])
+
+
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["checkpoint", "verify", "ping"])
+    a.add_argument("cmd", choices=["checkpoint", "verify", "ping", "trial"])
     a.add_argument("--force", action="store_true")
     a.add_argument("--repin", action="store_true", help="ping: choose and pin the model again")
     x = a.parse_args()
     if x.cmd == "verify":
         print(claude.verify(C.GEMINI_LOG))
+        return
+    if x.cmd == "trial":                                       # one full checkpoint in a scratch folder (nothing kept)
+        trial()
         return
     if x.cmd == "ping":                                        # key + model check; touches no decision log
         key = os.environ.get("GEMINI_API_KEY", "")
