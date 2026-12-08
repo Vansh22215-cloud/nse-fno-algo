@@ -20,3 +20,4 @@
 - 13:20 SKIP: double bottom at 26,000 (13:09 low 25,996), but the 13:13 spike to 26,077 was sold back to 26,036. Still a 26,000-26,077 range; waiting for closes outside it.
 - 13:35 SKIP: 4th test of 26,000 with lower highs (26,142 > 26,077 > 26,022) and call writing at 26000. The bias is turning down, but no close below 25,990 yet. Puts on acceptance.
 - 13:50 OPEN C-20261208-04: NIFTY 15-Dec 26000 PE ×65, limit 161. Lower highs all afternoon, closes now under 26,000, and heavy call writing at 26000. Index stop 26,025, premium stop 142, target 190, out by 15:00.
+- 14:05 HOLD C-04 (filled 154.5, bid 156): the 13:52 lower high at 26,007; index stop tightened to 26,012.
