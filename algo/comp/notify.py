@@ -50,44 +50,76 @@ def _rs(x):
     return f"₹{x:+,.0f}"
 
 
+def _short(x, n=160):
+    """First sentence (or about n characters) of a reason, for reading at a glance."""
+    x = " ".join(str(x or "").split())
+    cut = re.split(r"(?<=\.)\s", x, maxsplit=1)[0]
+    if len(cut) < 40 or len(cut) > n:
+        cut = x if len(x) <= n else x[:n].rsplit(" ", 1)[0] + "…"
+    return _e(cut.rstrip(";,: "))
+
+
+def _head(n, icon, what, hm):
+    return f"{TAG[n]}  {icon} <b>{what}</b>  ·  {hm}  ·  paper"
+
+
 def messages(day, status=None):
-    """[(key, trader, text)] for everything of `day` in the current books and decision log, oldest first."""
+    """[(key, trader, time, text)] for everything of `day` in the current books and decision log, oldest first.
+    Laid out for reading at a glance: tag + action + time on the first line, the contract in bold, one fact per line."""
     out = []
-    note = "" if status == "active" else "\n<i>Validation day: does not count yet.</i>"
+    note = "" if status == "active" else "\n<i>⚪ validation day, does not count</i>"
     for r in claude.lines(C.CLAUDE_LOG) if C.CLAUDE_LOG.exists() else []:
         if r["t"][:10] != day or r["action"] not in ("open", "close", "modify"):
             continue
-        a = r["action"]
+        a, hm = r["action"], r["t"][11:16]
         if a == "open":
-            body = (f"ORDER (paper): BUY {_e(pretty(r['symbol']))}\nQty {r['qty']} · limit {r['limit']} · stop {r['stop_px']}"
-                    f" · planned loss ₹{r.get('planned_loss_at_limit', 0):,.0f}\nWhy: {_e(str(r.get('thesis', ''))[:300])}"
-                    f"\nWrong if: {_e(str(r.get('wrong_if') or r.get('invalidation', ''))[:200])}")
+            L = [_head("CLAUDE", "📝", "ORDER: BUY", hm), f"<b>{_e(pretty(r['symbol']))}</b>",
+                 f"Qty: {r['qty']}", f"Limit: {r['limit']}", f"Stop: {r['stop_px']}",
+                 f"Max loss: ₹{r.get('planned_loss_at_limit', 0):,.0f}", "",
+                 f"💡 {_short(r.get('thesis'))}", f"❌ Wrong if: {_short(r.get('wrong_if') or r.get('invalidation'), 120)}"]
         elif a == "close":
-            body = f"ORDER (paper): SELL / exit {r['id']} qty {r.get('qty', 'all')}\nWhy: {_e(str(r.get('reason', ''))[:300])}"
+            L = [_head("CLAUDE", "📝", "ORDER: EXIT", hm), f"<b>{_e(r['id'])}</b>", f"Qty: {r.get('qty', 'all')}", "",
+                 f"💡 {_short(r.get('reason'))}"]
         else:
-            ch = ", ".join(f"{k} {json.dumps(r[k])}" for k in ("stop_px", "targets", "trail", "idx_stop", "idx_target",
-                                                                "time_exit") if k in r)
-            body = f"MODIFY (paper) {r['id']}: {_e(ch)}\nWhy: {_e(str(r.get('reason', ''))[:250])}"
-        out.append((f"dec|CLAUDE|{r['seq']}", "CLAUDE", r["t"], f"{TAG['CLAUDE']} {r['t'][11:16]} {body}"))
+            L = [_head("CLAUDE", "✏️", "MODIFY", hm), f"<b>{_e(r['id'])}</b>"]
+            names = dict(stop_px="Stop", targets="Targets", trail="Trail", idx_stop="Index stop",
+                         idx_target="Index target", time_exit="Time exit")
+            for k, lab in names.items():
+                if k in r:
+                    v = r[k]
+                    if isinstance(v, dict) and "level" in v:
+                        v = f"{v['level']:,} ({v.get('dir', '')})"
+                    L.append(f"{lab}: {_e(v if not isinstance(v, (list, dict)) else json.dumps(v))}")
+            L += ["", f"💡 {_short(r.get('reason'))}"]
+        out.append((f"dec|CLAUDE|{r['seq']}", "CLAUDE", r["t"], "\n".join(L)))
     for n in C.TRADERS:
         led = {t["id"]: t for t in _csv(f"ledger_{n}.csv")}
+        day_net = 0.0
         for f in _csv(f"fills_{n}.csv"):
             if str(f["t"])[:10] != day:
                 continue
             k = f"fill|{n}|{f['id']}|{f['t']}|{f['side']}|{f['qty']}"
-            txt = (f"{TAG[n]} {str(f['t'])[11:16]} {f['side']} (paper) {_e(pretty(f['symbol']))}\n"
-                   f"{f['qty']} @ {f['px']} · charges ₹{f['charges']:,.0f}")
-            if f["side"] == "SELL":
-                txt += f"\nExit: {_e(f['why'])}"
+            hm = str(f["t"])[11:16]
+            if f["side"] == "BUY":
+                L = [_head(n, "🟢", "BUY", hm), f"<b>{_e(pretty(f['symbol']))}</b>",
+                     f"Qty: {f['qty']}", f"Price: {f['px']}", f"Charges: ₹{f['charges']:,.0f}"]
+            else:
+                L = [_head(n, "🔴", "SELL", hm), f"<b>{_e(pretty(f['symbol']))}</b>",
+                     f"Qty: {f['qty']}", f"Price: {f['px']}", f"Exit: {_e(f['why'])}"]
                 t = led.get(f["id"])
                 if t is not None and str(t.get("closed", ""))[:19] == str(f["t"])[:19]:
-                    txt += f"\nTrade net {_rs(t['net'])} (gross {_rs(t['gross'])}, charges ₹{t['charges']:,.0f})"
-            out.append((k, n, str(f["t"]), txt + note))
+                    day_net += t["net"]
+                    L += ["━━━━━━━━━━", f"{'✅' if t['net'] >= 0 else '🔻'} <b>Net P&amp;L: {_rs(t['net'])}</b>",
+                          f"Entry {t['entry_px']} → exit {t['exit_px']}  ·  charges ₹{t['charges']:,.0f}",
+                          f"Day so far: {_rs(day_net)}"]
+            out.append((k, n, str(f["t"]), "\n".join(L) + note))
         for e in _csv(f"events_{n}.csv"):
             if str(e["t"])[:10] != day or e["event"] not in ("unfilled", "ineligible"):
                 continue
             k = f"ev|{n}|{e['id']}|{e['t']}|{e['event']}"
-            out.append((k, n, str(e["t"]), f"{TAG[n]} {str(e['t'])[11:16]} {e['event'].upper()} (paper): {_e(e['detail'])}"))
+            what = "NOT FILLED" if e["event"] == "unfilled" else "SIGNAL NOT ELIGIBLE"
+            out.append((k, n, str(e["t"]), "\n".join([_head(n, "⚠️", what, str(e["t"])[11:16]),
+                                                        f"<b>{_e(e['id'])}</b>", _e(e["detail"])])))
     return sorted(out, key=lambda x: x[2])
 
 
@@ -123,7 +155,8 @@ def demo(send=None):
     out, orig = C.OUT, C.OUT
     try:
         C.OUT = orig / "days" / "2026-12-08"
-        ms = [m for m in messages("2026-12-08", "active") if m[1] == "CLAUDE" and m[0].startswith("fill")][:2]
+        al = [m for m in messages("2026-12-08", "active") if m[1] == "CLAUDE"]
+        ms = [m for m in al if m[0].startswith("dec")][:1] + [m for m in al if m[0].startswith("fill")][:2]
     finally:
         C.OUT = out
     for m in ms:

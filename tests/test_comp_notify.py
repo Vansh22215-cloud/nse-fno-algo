@@ -28,9 +28,10 @@ def test_orders_and_fills_are_sent_once_with_tags(tmp_path, monkeypatch):
     sent = []
     msgs = notify.run(day=DAY, send=sent.append)
     assert len(sent) == 3 and msgs == sent
-    assert sent[0].startswith("#CLAUDE🟠 10:00 ORDER (paper): BUY NIFTY 15 Dec 25900 CE")
-    assert sent[1].startswith("#CLAUDE🟠 10:01 BUY (paper)") and "65 @ 105.05" in sent[1]
-    assert sent[2].startswith("#CLAUDE🟠 10:02 SELL (paper)") and "target" in sent[2] and "Trade net ₹+" in sent[2]
+    assert sent[0].startswith("#CLAUDE🟠  📝 <b>ORDER: BUY</b>  ·  10:00  ·  paper\n<b>NIFTY 15 Dec 25900 CE</b>")
+    assert sent[1].startswith("#CLAUDE🟠  🟢 <b>BUY</b>  ·  10:01") and "Price: 105.05" in sent[1]
+    assert sent[2].startswith("#CLAUDE🟠  🔴 <b>SELL</b>  ·  10:02") and "Exit: target" in sent[2]
+    assert "✅ <b>Net P&amp;L: ₹+" in sent[2] and "Day so far: ₹+" in sent[2]
     assert all("does not count" in m for m in sent[1:])
     assert notify.run(day=DAY, send=sent.append) == [] and len(sent) == 3          # nothing twice
     assert notify.run(day="2026-12-09", send=sent.append) == []                       # other days: nothing
