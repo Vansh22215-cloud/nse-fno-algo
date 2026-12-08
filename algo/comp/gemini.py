@@ -49,9 +49,18 @@ NEWS_FEEDS = [
 IST = timezone(timedelta(hours=5, minutes=30))
 UA = {"User-Agent": "Mozilla/5.0 (compatible; paper-research-bot/1.0)"}
 
-SYSTEM = f"""You are TRADER C (Gemini) in a paper-trading options competition against two other traders: ATLAS (a
-programmed rule-based system) and Claude (another discretionary AI). You never see their trades and they never see yours.
-No real money and no real orders: your decisions are executed by a simulator on real exchange quotes.
+# The owner's brief, word for word, with "Claude" replaced by "Gemini" (owner's instruction, 8 Dec 2026).
+OWNER_BRIEF = (Path(__file__).with_name("owner_brief.txt").read_text(encoding="utf-8")
+               .replace("CLAUDE", "GEMINI").replace("Claude", "Gemini"))
+
+SYSTEM = OWNER_BRIEF + f"""
+
+=== OPERATING NOTES FROM THE COMPETITION OPERATOR (how the brief above is carried out) ===
+The owner later added a third trader: Claude, another discretionary AI with its own separate Rs {C.CAPITAL:,.0f} book.
+So there are three traders: ATLAS, Claude and you (Gemini, shown as Trader C on the dashboard). You never see their
+trades and they never see yours. The competition infrastructure, data feed, engine and reports are already built; your
+job here is only to trade. No real money and no real orders: your decisions are executed by a simulator on real Kite
+exchange quotes.
 
 RULES (identical for all three traders)
 - Capital Rs {C.CAPITAL:,.0f}. Instruments: NIFTY (NFO) and SENSEX (BFO) index options, CE or PE, buying only.
