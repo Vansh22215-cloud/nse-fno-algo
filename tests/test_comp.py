@@ -261,3 +261,14 @@ def test_atlas_demand_is_intraday_in_the_competition(tmp_path):
     tp = tape(tmp_path, [("10:21", 25900, 104, 105), ("15:20", 25950, 110, 111)])
     t = engine.simulate([o], tp)["ATLAS"].trades[0]
     assert t["exit_reason"].startswith("square-off")
+
+
+def test_validation_day_books_are_archived(tmp_path):
+    from algo.comp import validate
+    (tmp_path / "claude").mkdir()
+    (tmp_path / "summary.md").write_text("day summary")
+    (tmp_path / "claude" / "book.md").write_text("claude book")
+    d = validate.archive_day("2026-12-08", out=tmp_path)
+    assert (d / "summary.md").read_text() == "day summary"
+    assert (d / "claude" / "book.md").read_text() == "claude book"
+    assert not (d / "state.json").exists()                     # missing files are skipped, never invented

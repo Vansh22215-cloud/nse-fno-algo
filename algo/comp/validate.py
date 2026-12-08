@@ -78,6 +78,23 @@ def checks(day, tape_root=None):
     return out
 
 
+DAY_FILES = ("summary.md", "state.json", "daily.csv", "ledger_ATLAS.csv", "ledger_CLAUDE.csv", "fills_ATLAS.csv",
+             "fills_CLAUDE.csv", "events_ATLAS.csv", "events_CLAUDE.csv", "claude/book.md")
+
+
+def archive_day(day, out=None):
+    """Keep the day's final books (built just before these checks) under results/comp/days/<day>/. A failed
+    validation day resets the live books for the next session, so without this its record would survive only in git."""
+    out = out or C.OUT
+    dst = out / "days" / str(day)
+    for f in DAY_FILES:
+        src = out / f
+        if src.exists():
+            (dst / f).parent.mkdir(parents=True, exist_ok=True)
+            (dst / f).write_bytes(src.read_bytes())
+    return dst
+
+
 def _seen():
     try:
         return json.loads((C.OUT / "claude" / "seen.json").read_text())
@@ -87,6 +104,7 @@ def _seen():
 
 def main():
     day = sys.argv[1]
+    archive_day(day)
     res = checks(day)
     allok = all(ok for _, ok, _ in res)
     cfgf = C.ROOT / "config" / "comp.json"
