@@ -177,26 +177,38 @@ def user_text(now, heads, review_only):
 
 
 # ------------------------------------------------------------------------------------------------ model
-def pick_model(key, get=requests.get):
-    """The pinned model (results/comp/gemini/model.json) or, on first use, the newest stable Gemini 'pro' model
-    the key can call (falling back to 'flash'). Pinned so the trader does not change mid-competition."""
+def pick_model(key, get=requests.get, post=requests.post):
+    """The pinned model (results/comp/gemini/model.json) or, on first use, the newest stable Gemini 'pro' model that
+    actually answers with this key (probed with a one-line call), falling back to 'flash'. Pinned so the trader does not
+    change mid-competition."""
     f = DIR / "model.json"
     try:
         return json.loads(f.read_text())
     except Exception:
         pass
-    r = get(f"{API}/models", params={"pageSize": 200}, headers={"x-goog-api-key": key}, timeout=20)
+    r = get(f"{API}/models", params={"pageSize": 1000}, headers={"x-goog-api-key": key}, timeout=20)
     r.raise_for_status()
     names = [m["name"].split("/", 1)[1] for m in r.json().get("models", [])
              if "generateContent" in m.get("supportedGenerationMethods", [])]
 
-    def best(kind):
+    def ranked(kind):
         c = [(tuple(int(x) for x in m.group(1).split(".")), n) for n in names
-             if (m := re.fullmatch(rf"gemini-(\d+(?:\.\d+)?)-{kind}", n))]
-        return max(c)[1] if c else None
-    pick = dict(primary=best("pro") or best("flash"), fallback=best("flash"), pinned_at=f"{ist_now():%F %H:%M}")
-    if not pick["primary"]:
-        raise RuntimeError("no stable Gemini pro/flash model available to this key")
+             if (m := re.fullmatch(rf"gemini-(\d+(?:\.\d+)?)-{kind}(?:-latest)?", n))]
+        return [n for _, n in sorted(c, reverse=True)]
+
+    def works(model):
+        try:
+            call(key, model, "Answer with JSON only.", 'Reply exactly {"ok": true}', post=post)
+            return True
+        except Exception as ex:
+            tried.append(f"{model}: {str(ex)[:60]}")
+            return False
+    tried = []
+    pro = next((n for n in ranked("pro") if works(n)), None)
+    flash = next((n for n in ranked("flash") if works(n)), None)
+    if not (pro or flash):
+        raise RuntimeError(f"no Gemini pro/flash model answers with this key; tried {tried}; listed {names[:40]}")
+    pick = dict(primary=pro or flash, fallback=flash, pinned_at=f"{ist_now():%F %H:%M}", probe_failures=tried)
     DIR.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(pick, indent=1) + "\n")
     return pick
@@ -275,7 +287,7 @@ def checkpoint(force=False, now=None, key=None, get=requests.get, post=requests.
     user = user_text(now, heads, review_only)
     audit.update(news=heads, prompt_sha256=hashlib.sha256((SYSTEM + user).encode()).hexdigest())
     try:
-        m = pick_model(key, get=get)
+        m = pick_model(key, get=get, post=post)
     except Exception as ex:
         claude.decide({"action": "note", "text": f"{slot} checkpoint missed: model list failed ({type(ex).__name__})"},
                       now=now, trader="GEMINI")
@@ -332,9 +344,12 @@ def main():
         if not key:
             print("GEMINI_API_KEY is not set")
             sys.exit(1)
-        m = pick_model(key)
-        txt = call(key, m["primary"], "Answer with JSON only.", 'Reply exactly {"ok": true}')
-        print(json.dumps(dict(model=m, answer=txt[:100])))
+        try:
+            m = pick_model(key)
+        except Exception as ex:
+            print("model check failed:", str(ex)[:1500])
+            sys.exit(1)
+        print(json.dumps(dict(model=m)))
         return
     try:
         r = checkpoint(force=x.force)

@@ -50,9 +50,12 @@ def test_model_is_pinned_newest_stable_pro(tmp_path, monkeypatch):
     models = {"models": [{"name": f"models/{n}", "supportedGenerationMethods": ["generateContent"]} for n in
                          ("gemini-2.5-pro", "gemini-3.0-pro", "gemini-3.0-pro-preview-11", "gemini-3.0-flash",
                           "gemini-2.5-flash")]}
-    m = gemini.pick_model("k", get=lambda *a, **k: R(body=models))
-    assert m["primary"] == "gemini-3.0-pro" and m["fallback"] == "gemini-3.0-flash"
-    assert gemini.pick_model("k", get=None)["primary"] == "gemini-3.0-pro"     # pinned: no second lookup
+    def post(url, **k):                                    # the newest pro is listed but not callable (404)
+        return R(status=404) if "gemini-3.0-pro:" in url else R(body={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+    m = gemini.pick_model("k", get=lambda *a, **k: R(body=models), post=post)
+    assert m["primary"] == "gemini-2.5-pro" and m["fallback"] == "gemini-3.0-flash"
+    assert any("gemini-3.0-pro" in x for x in m["probe_failures"])
+    assert gemini.pick_model("k", get=None)["primary"] == "gemini-2.5-pro"     # pinned: no second lookup
 
 
 def _setup(tmp_path, monkeypatch):
