@@ -9,7 +9,7 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 34
+  "tape_snapshots": 37
  },
  "metrics": {
   "ATLAS": {
@@ -38,77 +38,63 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 35513.78,
-   "realised": 0.0,
-   "unrealised_gross": 4543.5,
-   "net_pnl_realised": 0.0,
-   "return_pct": 0.0,
-   "equity_return_pct": 14.56,
-   "trades": 0,
-   "open_positions": 1,
-   "gross_pnl": 0.0,
-   "charges": 0.0,
-   "wins": 0,
+   "capital_now": 36908.56,
+   "realised": 5908.56,
+   "unrealised_gross": 0.0,
+   "net_pnl_realised": 5908.56,
+   "return_pct": 19.06,
+   "equity_return_pct": 19.06,
+   "trades": 1,
+   "open_positions": 0,
+   "gross_pnl": 5999.5,
+   "charges": 90.94,
+   "gross_profit": 5908.56,
+   "gross_loss": 0.0,
+   "wins": 1,
    "losses": 0,
-   "win_rate": null,
-   "charges_incl_open": 29.72,
+   "win_rate": 100.0,
+   "avg_win": 5908.56,
+   "avg_loss": null,
+   "largest_win": 5908.56,
+   "largest_loss": null,
+   "profit_factor": null,
+   "avg_return_per_trade_pct": 19.06,
+   "avg_planned_loss": 1120.66,
+   "max_consecutive_wins": 1,
+   "max_consecutive_losses": 0,
+   "avg_minutes_in_trade": 32.0,
+   "by_underlying": {
+    "NIFTY": {
+     "trades": 1,
+     "net": 5908.56
+    }
+   },
+   "by_CE_PE": {
+    "CE": {
+     "trades": 1,
+     "net": 5908.56
+    }
+   },
+   "by_expiry": {
+    "3-7 days": {
+     "trades": 1,
+     "net": 5908.56
+    }
+   },
+   "charges_incl_open": 90.94,
    "max_drawdown_pct": -1.1,
    "max_drawdown_rs": -347.75,
-   "capital_utilisation_avg_pct": 41.9,
+   "capital_utilisation_avg_pct": 41.8,
    "capital_utilisation_max_pct": 44.2,
-   "share_of_snapshots_in_position_pct": 85.3
+   "share_of_snapshots_in_position_pct": 81.1
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": [
-   {
-    "id": "C-20261208-01",
-    "strategy": "discretionary",
-    "symbol": "NFO:NIFTY26D1526000CE",
-    "index": "NIFTY",
-    "type": "CE",
-    "expiry": "2026-12-15",
-    "strike": 26000.0,
-    "lot": 65.0,
-    "exch": "NFO",
-    "qty": 65,
-    "entry_px": 209.05,
-    "buy_charges": 29.720609800500004,
-    "decided": "2026-12-08 09:53:44",
-    "opened": "2026-12-08 09:54:02",
-    "stop_px": 263.95,
-    "planned_loss": 1120.66,
-    "targets": [
-     {
-      "px": 292.0,
-      "qty": 65
-     }
-    ],
-    "idx_stop": {
-     "dir": "below",
-     "level": 25995
-    },
-    "idx_target": null,
-    "time_exit": "15:00",
-    "trail": {
-     "after": 245.0,
-     "gap": 15.0
-    },
-    "check_times": null,
-    "max_bars": null,
-    "bar": null,
-    "thesis": "Trend day up: NIFTY made a clean staircase of higher highs and higher lows from 25,874 to 25,984 in 40 minutes, above VWAP (~25,946) and above yesterday high/close 25,921; SENSEX shows the same. Expiry-day positioning supports it: heavy put writing at 25,950 and 26,000 (+1.3M and +1.4M OI) while calls at 25,900-26,000 are being covered.",
-    "invalidation": "NIFTY 1-min below 25,938 (below the 09:40 swing low 25,942 and VWAP), i.e. the higher-low structure breaks.",
-    "sold": [],
-    "mark": 278.95,
-    "mark_t": "2026-12-08 10:24:02",
-    "best_bid": 278.95
-   }
-  ]
+  "CLAUDE": []
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 17382.03
+  "CLAUDE": 36908.56
  }
 }
