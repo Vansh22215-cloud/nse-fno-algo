@@ -26,3 +26,4 @@
 - 14:35 Done for the day: no new entries. Day realised +₹4,494 (4 decisions to open: 1 win, 2 losses, 1 unfilled).
 - 14:50 SKIP: flat into the close as planned.
 - 15:05 SKIP: flat into the close.
+- 15:20 REVIEW: flat. Day +₹4,494 (W +5,909; L -773, -642; 1 unfilled). Next time: fewer range-day afternoon trades; premium stops consistent with the index stops.
