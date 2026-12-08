@@ -2,3 +2,4 @@ trader,t,id,event,detail
 CLAUDE,2026-12-08 10:16:02,C-20261208-01,trail,stop 193.0 -> 241.75 (best bid 256.75)
 CLAUDE,2026-12-08 10:17:02,C-20261208-01,trail,stop 241.75 -> 243.75 (best bid 258.75)
 CLAUDE,2026-12-08 10:18:02,C-20261208-01,trail,stop 243.75 -> 248.5 (best bid 263.5)
+CLAUDE,2026-12-08 10:19:02,C-20261208-01,trail,stop 248.5 -> 250.1 (best bid 265.1)
