@@ -1,103 +1,63 @@
 {
- "cash": 26064.84,
+ "cash": 35493.56,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 35707.59,
-  "realised": 5135.46,
-  "unrealised_gross": -399.75,
-  "net_pnl_realised": 5135.46,
-  "return_pct": 16.57,
-  "equity_return_pct": 15.19,
-  "trades": 2,
-  "open_positions": 1,
-  "gross_pnl": 5313.75,
-  "charges": 178.29,
+  "capital_now": 35493.56,
+  "realised": 4493.55,
+  "unrealised_gross": 0.0,
+  "net_pnl_realised": 4493.55,
+  "return_pct": 14.5,
+  "equity_return_pct": 14.5,
+  "trades": 3,
+  "open_positions": 0,
+  "gross_pnl": 4741.75,
+  "charges": 248.2,
   "gross_profit": 5908.56,
-  "gross_loss": -773.1,
+  "gross_loss": -1415.01,
   "wins": 1,
-  "losses": 1,
-  "win_rate": 50.0,
+  "losses": 2,
+  "win_rate": 33.3,
   "avg_win": 5908.56,
-  "avg_loss": -773.1,
+  "avg_loss": -707.5,
   "largest_win": 5908.56,
   "largest_loss": -773.1,
-  "profit_factor": 7.64,
-  "avg_return_per_trade_pct": 8.283,
-  "avg_planned_loss": 1222.6,
+  "profit_factor": 4.18,
+  "avg_return_per_trade_pct": 4.832,
+  "avg_planned_loss": 1109.05,
   "max_consecutive_wins": 1,
-  "max_consecutive_losses": 1,
-  "avg_minutes_in_trade": 23.5,
+  "max_consecutive_losses": 2,
+  "avg_minutes_in_trade": 29.7,
   "by_underlying": {
    "NIFTY": {
-    "trades": 2,
-    "net": 5135.46
+    "trades": 3,
+    "net": 4493.55
    }
   },
   "by_CE_PE": {
    "CE": {
     "trades": 2,
     "net": 5135.46
+   },
+   "PE": {
+    "trades": 1,
+    "net": -641.91
    }
   },
   "by_expiry": {
    "3-7 days": {
-    "trades": 2,
-    "net": 5135.46
+    "trades": 3,
+    "net": 4493.55
    }
   },
-  "charges_incl_open": 206.41,
-  "max_drawdown_pct": -3.53,
-  "max_drawdown_rs": -1306.5,
-  "capital_utilisation_avg_pct": 36.2,
+  "charges_incl_open": 248.2,
+  "max_drawdown_pct": -4.11,
+  "max_drawdown_rs": -1520.53,
+  "capital_utilisation_avg_pct": 36.1,
   "capital_utilisation_max_pct": 49.1,
   "share_of_snapshots_in_position_pct": 30.7
  },
- "open": [
-  {
-   "id": "C-20261208-04",
-   "strategy": "discretionary",
-   "symbol": "NFO:NIFTY26D1526000PE",
-   "index": "NIFTY",
-   "type": "PE",
-   "expiry": "2026-12-15",
-   "strike": 26000.0,
-   "lot": 65.0,
-   "exch": "NFO",
-   "qty": 65,
-   "entry_px": 154.5,
-   "buy_charges": 28.123483445,
-   "decided": "2026-12-08 13:49:45",
-   "opened": "2026-12-08 13:50:02",
-   "stop_px": 147.0,
-   "planned_loss": 881.95,
-   "targets": [
-    {
-     "px": 190,
-     "qty": 65
-    }
-   ],
-   "idx_stop": {
-    "dir": "above",
-    "level": 26001
-   },
-   "idx_target": null,
-   "time_exit": "15:00",
-   "trail": {
-    "after": 178,
-    "gap": 10
-   },
-   "check_times": null,
-   "max_bars": null,
-   "bar": null,
-   "thesis": "After failing at 26,142 the market has made lower highs all afternoon (26,077, 26,022, 26,011) and is now closing below 26,000 more often than above (13:35-13:41 closes 25,980-25,992). OI has turned: call writers added heavily at 26000 CE (+0.89M today, up from +0.32M at 12:33), while 26000 PE OI is flat to slightly down. Expecting the 26,000 shelf to give way toward 25,930-25,950.",
-   "invalidation": "NIFTY back above 26,025, i.e. above the 13:43 bounce high; the floor has held again.",
-   "sold": [],
-   "mark": 148.35,
-   "mark_t": "2026-12-08 14:30:02",
-   "best_bid": 168.45
-  }
- ],
+ "open": [],
  "as_of": {
   "status": "validation",
   "start": "2026-12-08",
@@ -108,6 +68,6 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 280
+  "tape_snapshots": 283
  }
 }
