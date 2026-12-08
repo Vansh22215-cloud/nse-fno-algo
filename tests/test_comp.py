@@ -124,7 +124,7 @@ def _chain():
 def test_decision_log_hash_chain_and_validation(tmp_path, monkeypatch):
     log = tmp_path / "d.jsonl"
     monkeypatch.setattr(claude, "chain", _chain)
-    monkeypatch.setattr(claude, "free_cash", lambda: C.CAPITAL)
+    monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
     good = dict(action="open", symbol=SYM, qty=65, limit=106.0, stop_px=95.0, direction="up", thesis="t",
                 observations="o", invalidation="i", wrong_if="w", exit_plan="e")
     with pytest.raises(ValueError):
@@ -147,7 +147,7 @@ def test_restart_rebuilds_identical_books(tmp_path, monkeypatch):
     tape(tmp_path, [("10:01", 25900, 104, 105), ("10:02", 25910, 110, 111), ("10:03", 25890, 99, 100)])
     log = tmp_path / "d.jsonl"
     monkeypatch.setattr(claude, "chain", _chain)
-    monkeypatch.setattr(claude, "free_cash", lambda: C.CAPITAL)
+    monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
     claude.decide(dict(action="open", symbol=SYM, qty=65, limit=106.0, stop_px=95.0, direction="up", thesis="t",
                        observations="o", invalidation="i", wrong_if="w", exit_plan="e", targets=[dict(px=109.0, qty=65)]),
                   path=log, now=datetime(2026, 12, 8, 10, 0, 30))
@@ -186,7 +186,7 @@ def test_pull_bound_anti_backdating(tmp_path, monkeypatch):
     from algo.comp import run
     log, sp = tmp_path / "d.jsonl", tmp_path / "seen.json"
     monkeypatch.setattr(claude, "chain", _chain)
-    monkeypatch.setattr(claude, "free_cash", lambda: C.CAPITAL)
+    monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
     run.mark_seen(log, sp, now=datetime(2026, 12, 8, 10, 0, 0))                    # pull at 10:00, nothing yet
     claude.decide(dict(action="note", text="honest"), path=log, now=datetime(2026, 12, 8, 10, 1, 0))
     claude.decide(dict(action="note", text="backdated"), path=log, now=datetime(2026, 12, 8, 9, 50, 0))

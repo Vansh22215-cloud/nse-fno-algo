@@ -15,7 +15,8 @@ from . import config as C
 from .engine import load_tape, rnd, simulate, walk
 
 MIN_COVER = 0.95          # share of the 375 minutes 09:15-15:29 with a snapshot
-MIN_TWO_SIDED = 0.90      # share of near-the-money (|moneyness| <= 2) option rows with both a bid and an ask
+MIN_TWO_SIDED = 0.90
+MIN_GEMINI = 0.80         # rules 1.2: share of Gemini's checkpoint slots that got a parsed answer from the model      # share of near-the-money (|moneyness| <= 2) option rows with both a bid and an ask
 
 
 def checks(day, tape_root=None):
@@ -51,24 +52,30 @@ def checks(day, tape_root=None):
                         f"{r.symbol} at {str(r.t_req)[11:19]}: fill {px}, expected {exp} (ask {r.ask})"))
     ok, bad = claude.verify()
     out.append(("Claude decision log hash chain intact", ok, "intact" if ok else f"broken at line {bad}"))
+    g_ok, g_bad = claude.verify(C.GEMINI_LOG)
+    out.append(("Gemini decision log hash chain intact", g_ok, "intact" if g_ok else f"broken at line {g_bad}"))
+    ans, tot = gemini_answered(day)
+    out.append(("Gemini answered >= 80% of its checkpoints", tot > 0 and ans >= MIN_GEMINI * tot,
+                f"{ans} of {tot} slots answered by the model"))
     try:
         st = json.loads((C.OUT / "state.json").read_text())
-        st_ok = st["metrics"]["ATLAS"]["start"] == st["metrics"]["CLAUDE"]["start"] == C.CAPITAL
+        st_ok = all(st["metrics"][n]["start"] == C.CAPITAL for n in C.TRADERS)
         sep = all(f["trader"] == n for n in C.TRADERS for f in pd.read_csv(C.OUT / f"fills_{n}.csv").to_dict("records")) \
             if all((C.OUT / f"fills_{n}.csv").stat().st_size > 2 for n in C.TRADERS) else True
-        own = "ATLAS" not in (C.OUT / "claude" / "book.json").read_text()
+        cj, gj = (C.OUT / "claude" / "book.json").read_text(), (C.OUT / "gemini" / "book.json").read_text()
+        own = "ATLAS" not in cj and "G-20" not in cj and "ATLAS" not in gj and "C-20" not in gj
     except Exception as ex:
         st_ok = sep = own = False
         print("state check failed:", ex)
-    out.append(("Both portfolios start at exactly Rs 31,000", st_ok, ""))
+    out.append(("All three portfolios start at exactly Rs 31,000", st_ok, ""))
     out.append(("Separate ledgers (every fill belongs to its own trader)", sep, ""))
-    out.append(("Claude's checkpoint view holds only its own book", own, ""))
+    out.append(("Claude's and Gemini's checkpoint views hold only their own books", own, ""))
     from .run import build
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b_:
         build(final=True, out=Path(a), seen=_seen(), tape_root=tape_root)
         build(final=True, out=Path(b_), seen=_seen(), tape_root=tape_root)
         same = all((Path(a) / f).read_text() == (Path(b_) / f).read_text()
-                   for f in ("ledger_ATLAS.csv", "ledger_CLAUDE.csv", "fills_CLAUDE.csv", "fills_ATLAS.csv"))
+                   for f in [f"{k}_{n}.csv" for k in ("ledger", "fills") for n in C.TRADERS])
     out.append(("Restart: rebuilding from files gives identical books", same, ""))
     src = "".join(p.read_text() for p in (C.ROOT / "algo" / "comp").glob("*.py"))
     words = ['"/' + "orders", "'/" + "orders", "kite.trade/" + "orders", "place" + "_order", "modify" + "_order",
@@ -78,8 +85,8 @@ def checks(day, tape_root=None):
     return out
 
 
-DAY_FILES = ("summary.md", "state.json", "daily.csv", "ledger_ATLAS.csv", "ledger_CLAUDE.csv", "fills_ATLAS.csv",
-             "fills_CLAUDE.csv", "events_ATLAS.csv", "events_CLAUDE.csv", "claude/book.md")
+DAY_FILES = ("summary.md", "state.json", "daily.csv") + tuple(
+    f"{k}_{n}.csv" for k in ("ledger", "fills", "events") for n in C.TRADERS) + ("claude/book.md", "gemini/book.md")
 
 
 def archive_day(day, out=None):
@@ -93,6 +100,21 @@ def archive_day(day, out=None):
             (dst / f).parent.mkdir(parents=True, exist_ok=True)
             (dst / f).write_bytes(src.read_bytes())
     return dst
+
+
+def gemini_answered(day, out=None):
+    """(slots answered by the model, slots in the day) from results/comp/gemini/inputs_<day>.jsonl."""
+    from .gemini import SLOTS
+    f = (out or C.OUT) / "gemini" / f"inputs_{day}.jsonl"
+    got = set()
+    try:
+        for line in f.read_text().splitlines():
+            a = json.loads(line)
+            if a.get("model") and not a.get("error"):
+                got.add(a["slot"])
+    except Exception:
+        pass
+    return len(got & set(SLOTS)), len(SLOTS)
 
 
 def _seen():

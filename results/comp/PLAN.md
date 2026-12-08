@@ -1,6 +1,6 @@
 # ATLAS vs Claude: paper options competition. Plan, rules and pre-registration
 
-Written 7 Dec 2026, before any competition data existed. Rules version 1.1 (same day: both traders intraday). Any later change gets a new version and is
+Written 7 Dec 2026, before any competition data existed. Rules version 1.1 (same day: both traders intraday); 1.2 (8 Dec: a third trader, Gemini, added; see section 8). Any later change gets a new version and is
 logged in `results/comp/CHANGES.md`. Paper only: no code here can place, modify or cancel an order.
 
 ## 1. What I found in the current system
@@ -116,3 +116,20 @@ afternoon trend rule is eligible.
 
 1. Both traders are intraday only and book profit within the day. ATLAS's demand-zone trade is squared off at 15:20 in the competition (rules 1.1). The live system is unchanged.
 2. Claude's older separate stock and options paper trader is retired. The competition is Claude's only book. Its old file `results/claude_trades.csv` had no open positions.
+
+## 8. Trader C: Gemini (rules 1.2, 8 Dec 2026, owner's request)
+
+- **Same rules:** ₹31,000, NIFTY/SENSEX CE/PE only, ₹1,550 planned loss per trade, ₹3,100 daily stop, intraday only. The same engine, tape, fills (ask/bid ± 1 tick, depth) and charges.
+- **Mechanism:**
+  - The competition feed job (GitHub Actions) runs `algo/comp/gemini.py` in the background at 09:34, 09:49 and every 15 minutes to 15:04, plus 15:19 for review/close only. Running in the background means the minute snapshots are never delayed.
+  - It sends the Gemini API the same trading brief Claude works from, adapted to a JSON answer. It also sends the same readable market files (`results/comp/market/*`), Gemini's own book and journal, and the latest market headlines from public RSS feeds (Google News, Economic Times, Moneycontrol, Business Standard).
+  - The answer's decisions are validated by the same code as Claude's and appended to `results/comp/gemini/decisions.jsonl`, hash-chained and timestamped when written. Invalid decisions are logged as visible "REJECTED" notes, never repaired.
+- **Model:** the newest stable Gemini "pro" model available to the key, pinned on first use in `results/comp/gemini/model.json` so it does not change mid-competition. A failed call falls back to the newest "flash" model for that checkpoint, and this is recorded.
+- **Audit:** `results/comp/gemini/inputs_<day>.jsonl` holds, per checkpoint: the model, the prompt's SHA-256, the exact headlines shown, the raw answer and any validation errors. The API key lives only in the `GEMINI_API_KEY` GitHub secret.
+- **Independence:** Gemini never receives ATLAS's or Claude's books, logs or signals. Claude's checkpoints do not read `results/comp/gemini/*` before deciding.
+- **Known differences** (reported, not hidden):
+  - Claude searches the news itself; Gemini sees only RSS headlines and summaries.
+  - Claude's market view comes from the 3-minute summaries via git; Gemini gets the same files directly in the job.
+  - Both decide about every 15 minutes, and both may start a few minutes late.
+  - A failed or rate-limited Gemini call is a visible missed checkpoint. It is not retried on Gemini's behalf beyond the one fallback model.
+- **Activation:** the competition starts for all three traders on the first session where every check passes, now including Gemini's log integrity and an answer on at least 80% of its checkpoints.

@@ -2,16 +2,18 @@
 that must be reported in results/comp/CHANGES.md."""
 from pathlib import Path
 
-RULES_VERSION = "1.1 (7 Dec 2026)"
+RULES_VERSION = "1.2 (8 Dec 2026)"
 ROOT = Path(__file__).resolve().parents[2]
 TAPE = ROOT / "data" / "comp" / "tape"            # encrypted in git (data/** filter)
 OUT = ROOT / "results" / "comp"                   # readable: ledgers, state, dashboard, market summaries
 MARKET = OUT / "market"
 CLAUDE_LOG = OUT / "claude" / "decisions.jsonl"   # append-only, hash-chained
 CLAUDE_JOURNAL = OUT / "claude" / "journal.md"
+GEMINI_LOG = OUT / "gemini" / "decisions.jsonl"   # Trader C (rules 1.2): same format, written by algo.comp.gemini
 
 CAPITAL = 31_000.0
-TRADERS = ("ATLAS", "CLAUDE")
+TRADERS = ("ATLAS", "CLAUDE", "GEMINI")
+DISCRETIONARY = {"CLAUDE": ("claude", "C"), "GEMINI": ("gemini", "G")}   # trader -> (folder, id prefix)
 UNDERLYINGS = {"NIFTY": dict(exch="NFO", spot="NSE:NIFTY 50", step=50, token=256265),
                "SENSEX": dict(exch="BFO", spot="BSE:SENSEX", step=100, token=None)}   # SENSEX token read live
 VIX = "NSE:INDIA VIX"
@@ -23,7 +25,7 @@ STALE_S = 90                  # a snapshot older than this after the decision ca
 MAX_LOSS_TRADE = 0.05 * CAPITAL   # planned loss at the stop incl. costs (both: ATLAS's programmed 5%-of-fund rule)
 MAX_LOSS_DAY = 0.10 * CAPITAL     # no new entries once the day's realised loss reaches this (both)
 FLAT_BY = "15:20"             # intraday positions are closed at the first snapshot at/after this time
-OVERNIGHT = {"ATLAS": set(), "CLAUDE": set()}   # 1.1 (owner, 7 Dec): both traders intraday only - every position closed by FLAT_BY
+OVERNIGHT = {"ATLAS": set(), "CLAUDE": set(), "GEMINI": set()}   # 1.1 (owner, 7 Dec): every trader intraday only - every position closed by FLAT_BY
 FEED_EVERY_MIN = 3            # readable market summary + tape chunk + engine state are committed this often
 
 # charges per executed order (Zerodha options, zerodha.com/charges as recorded in algo/options.py, 4 Dec 2026)

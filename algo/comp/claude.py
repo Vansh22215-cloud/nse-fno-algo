@@ -63,14 +63,18 @@ def chain():
     return out
 
 
-def free_cash():
+def log_path(trader="CLAUDE"):
+    return C.CLAUDE_LOG if trader == "CLAUDE" else C.OUT / C.DISCRETIONARY[trader][0] / "decisions.jsonl"
+
+
+def free_cash(trader="CLAUDE"):
     try:
-        return float(json.loads((C.OUT / "claude" / "book.json").read_text())["cash"])
+        return float(json.loads((C.OUT / C.DISCRETIONARY[trader][0] / "book.json").read_text())["cash"])
     except Exception:
         return C.CAPITAL
 
 
-def validate(d, ch=None, cash=None):
+def validate(d, ch=None, cash=None, trader="CLAUDE"):
     ch = chain() if ch is None else ch
     a = d.get("action")
     if a not in ("open", "modify", "close", "skip", "review", "note"):
@@ -93,7 +97,7 @@ def validate(d, ch=None, cash=None):
         if pl > C.MAX_LOSS_TRADE:
             return f"planned loss {pl:,.0f} > {C.MAX_LOSS_TRADE:,.0f}"
         need = float(d["limit"]) * int(d["qty"]) * 1.001 + 25
-        cash = free_cash() if cash is None else cash
+        cash = free_cash(trader) if cash is None else cash
         if need > cash:
             return f"needs ~{need:,.0f}, free cash {cash:,.0f}"
         if d.get("time_exit") and d["time_exit"] > C.FLAT_BY:
@@ -106,9 +110,9 @@ def validate(d, ch=None, cash=None):
     return None
 
 
-def decide(d, path=None, now=None):
-    path = path or C.CLAUDE_LOG
-    err = validate(d)
+def decide(d, path=None, now=None, trader="CLAUDE"):
+    path = path or log_path(trader)
+    err = validate(d, trader=trader)
     if err:
         raise ValueError(err)
     ok, bad = verify(path)
@@ -118,7 +122,7 @@ def decide(d, path=None, now=None):
     t = now or ist_now()
     if d["action"] == "open" and not d.get("id"):
         n = sum(1 for x in old if x["action"] == "open" and x["t"][:10] == f"{t:%Y-%m-%d}") + 1
-        d["id"] = f"C-{t:%Y%m%d}-{n:02d}"
+        d["id"] = f"{C.DISCRETIONARY[trader][1]}-{t:%Y%m%d}-{n:02d}"
     rec = dict(seq=len(old), t=f"{t:%Y-%m-%d %H:%M:%S}", rules_version=C.RULES_VERSION,
                market_snapshot=_snap_ref(), **d, prev=old[-1]["hash"] if old else "genesis")
     rec["hash"] = h(rec)
@@ -143,12 +147,12 @@ def _snap_ref():
     return out
 
 
-def orders(start, path=None):
+def orders(start, path=None, trader="CLAUDE"):
     out = []
-    for r in lines(path):
+    for r in lines(path or log_path(trader)):
         if r["t"][:10] < str(start) or r["action"] not in ("open", "modify", "close"):
             continue
-        o = dict(r, trader="CLAUDE")
+        o = dict(r, trader=trader)
         for k in ("limit", "stop_px"):
             if k in o:
                 o[k] = float(o[k])

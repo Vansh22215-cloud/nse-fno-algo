@@ -298,7 +298,7 @@ def _do_order(b, o, ts, q, spot):
     r = q.get(o["symbol"])
     if r is None or not r.returned:
         return False
-    if o["trader"] == "CLAUDE" and r.index not in C.UNDERLYINGS:
+    if o["trader"] in C.DISCRETIONARY and r.index not in C.UNDERLYINGS:
         b.ev(ts, o["id"], "rejected", "instrument not allowed")
         return True
     if b.day_real.get(ts.date(), 0.0) <= -C.MAX_LOSS_DAY:

@@ -99,12 +99,18 @@ def write_reports(books, meta, out):
     (out / "claude" / "book.json").write_text(json.dumps(dict(cash=round(cb.cash, 2), metrics=ms["CLAUDE"],
                                                               open=list(cb.open.values()), as_of=meta), indent=1, default=str))
     (out / "claude" / "book.md").write_text(claude_md(cb, ms["CLAUDE"]))
+    if "GEMINI" in books:                                           # Gemini's checkpoints read only its own book
+        gb = books["GEMINI"]
+        (out / "gemini").mkdir(exist_ok=True)
+        (out / "gemini" / "book.json").write_text(json.dumps(dict(cash=round(gb.cash, 2), metrics=ms["GEMINI"],
+                                                                  open=list(gb.open.values()), as_of=meta), indent=1, default=str))
+        (out / "gemini" / "book.md").write_text(claude_md(gb, ms["GEMINI"], "Gemini"))
     (out / "summary.md").write_text(summary_md(ms, meta, books))
     (out / "dashboard.html").write_text(dashboard(books, ms, meta, pd.concat(dd)))
 
 
-def claude_md(b, m):
-    L = [f"# Claude's own competition book (cash ₹{b.cash:,.0f}, realised ₹{m['realised']:+,.0f})", "",
+def claude_md(b, m, who="Claude"):
+    L = [f"# {who}'s own competition book (cash ₹{b.cash:,.0f}, realised ₹{m['realised']:+,.0f})", "",
          "## Open positions"]
     for p in b.open.values():
         L.append(f"- {p['id']} {p['symbol']} qty {p['qty']} @ {p['entry_px']} (opened {p['opened']}), stop {p['stop_px']}, "
@@ -122,18 +128,18 @@ def claude_md(b, m):
 
 
 def summary_md(ms, meta, books):
-    a, c = ms["ATLAS"], ms["CLAUDE"]
+    names = [n for n in C.TRADERS if n in ms]
     status = "ACTIVE" if meta.get("status") == "active" else "NOT ACTIVE - validation run, nothing here counts"
     rows = [("Starting capital", "start"), ("Capital now (marked at bid)", "capital_now"), ("Realised net P&L", "realised"),
             ("Return % (realised)", "return_pct"), ("Trades closed", "trades"), ("Win rate %", "win_rate"),
             ("Charges", "charges_incl_open"), ("Max drawdown %", "max_drawdown_pct"), ("Profit factor", "profit_factor"),
             ("Open positions", "open_positions")]
-    L = [f"# ATLAS vs Claude - {status}", "",
+    L = [f"# {' vs '.join(LABEL[n] for n in names)} - {status}", "",
          f"Rules {meta['rules_version']} · start {meta['start']} · tape days {', '.join(meta['days']) or 'none'} · "
          f"{meta['tape_snapshots']} snapshots · Claude decision log intact: {meta['claude_log_intact']}", "",
-         "| Metric | ATLAS | Claude |", "|---|---:|---:|"]
+         "| Metric | " + " | ".join(LABEL[n] for n in names) + " |", "|---|" + "---:|" * len(names)]
     for lab, k in rows:
-        L.append(f"| {lab} | {a.get(k, '')} | {c.get(k, '')} |")
+        L.append(f"| {lab} | " + " | ".join(str(ms[n].get(k, '')) for n in names) + " |")
     n_days = len(meta["days"])
     nxt = next((x for x in MILESTONES if x > n_days), None)
     L += ["", f"Sessions so far: {n_days}. No winner is declared before the 20-session review"
@@ -142,7 +148,8 @@ def summary_md(ms, meta, books):
 
 
 # ----------------------------------------------------------------------------------------------- dashboard
-COL = {"ATLAS": "var(--a)", "CLAUDE": "var(--c)"}
+COL = {"ATLAS": "var(--a)", "CLAUDE": "var(--c)", "GEMINI": "var(--g)"}
+LABEL = {"ATLAS": "ATLAS", "CLAUDE": "Claude", "GEMINI": "Gemini"}
 
 
 def fmt(v):
@@ -228,15 +235,16 @@ def dashboard(books, ms, meta, dd):
             return "<p class='mute'>None.</p>"
         return "<ul>" + "".join(f"<li>{html.escape(p['symbol'][4:])} × {p['qty']} @ {p['entry_px']}, bid {p.get('mark')}, "
                                 f"stop {p['stop_px']}</li>" for p in o) + "</ul>"
+    hdr = "".join(f"<th class='n'>{LABEL[n]}</th>" for n in C.TRADERS)
     cards = "".join(
-        f"<div class='f' style='border-top:4px solid {COL[n]}'><span>{'ATLAS' if n == 'ATLAS' else 'Claude'}</span><b class='{'neg' if ms[n]['realised'] < 0 else ''}'>"
+        f"<div class='f' style='border-top:4px solid {COL[n]}'><span>{LABEL[n]}</span><b class='{'neg' if ms[n]['realised'] < 0 else ''}'>"
         f"{fmt(ms[n]['realised'])}</b><span>{ms[n]['trades']} trades · equity {fmt(ms[n]['capital_now'])}</span></div>"
         for n in C.TRADERS)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS vs Claude</title><style>
-:root{{color-scheme:light dark;--bg:#f4f1ea;--ink:#1c1a16;--mute:#6b665c;--rule:#d9d3c5;--card:#fffdf8;--a:#2f6f8f;--c:#c2410c;--neg:#b42318;--pos:#1d7a46}}
-@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{--bg:#16140f;--ink:#efe9dc;--mute:#a39d8f;--rule:#3a352b;--card:#201d17;--a:#7cc3e0;--c:#fb8b4b;--neg:#ff8a80;--pos:#6fd39b}}}}
-:root[data-theme=dark]{{--bg:#16140f;--ink:#efe9dc;--mute:#a39d8f;--rule:#3a352b;--card:#201d17;--a:#7cc3e0;--c:#fb8b4b;--neg:#ff8a80;--pos:#6fd39b}}
+<title>ATLAS vs Claude vs Gemini</title><style>
+:root{{color-scheme:light dark;--bg:#f4f1ea;--ink:#1c1a16;--mute:#6b665c;--rule:#d9d3c5;--card:#fffdf8;--a:#2f6f8f;--c:#c2410c;--g:#7c3aed;--neg:#b42318;--pos:#1d7a46}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme=light]){{--bg:#16140f;--ink:#efe9dc;--mute:#a39d8f;--rule:#3a352b;--card:#201d17;--a:#7cc3e0;--c:#fb8b4b;--g:#c4a5ff;--neg:#ff8a80;--pos:#6fd39b}}}}
+:root[data-theme=dark]{{--bg:#16140f;--ink:#efe9dc;--mute:#a39d8f;--rule:#3a352b;--card:#201d17;--a:#7cc3e0;--c:#fb8b4b;--g:#c4a5ff;--neg:#ff8a80;--pos:#6fd39b}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}}
 main{{max-width:1180px;margin:0 auto;padding:24px 16px 48px}}h1{{font-size:clamp(24px,4vw,36px);margin:0 0 6px}}h2{{font-size:18px;margin:0 0 10px}}
 .mute{{color:var(--mute);font-size:13px}}.warn{{background:var(--card);border:1px solid var(--c);border-radius:8px;padding:10px 14px;margin:14px 0}}
@@ -247,13 +255,14 @@ main{{max-width:1180px;margin:0 auto;padding:24px 16px 48px}}h1{{font-size:clamp
 table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;border-bottom:1px solid var(--rule);padding:6px}}.n{{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}}
 .neg{{color:var(--neg)}}.pos{{color:var(--pos)}}svg{{width:100%;height:auto}}svg text{{font-size:12px;fill:var(--mute)}}.grid{{stroke:var(--rule)}}.zero{{stroke:var(--mute);stroke-dasharray:4 3}}
 </style></head><body><main>
-<h1>ATLAS vs Claude: paper options competition</h1>
+<h1>ATLAS vs Claude vs Gemini: paper options competition</h1>
 <p class="mute">NIFTY and SENSEX CE/PE only · ₹{C.CAPITAL:,.0f} each · real Kite quotes, buys at the ask and sells at the bid, Zerodha charges · rules {meta['rules_version']} · start {meta['start']} · {len(meta['days'])} session(s) · Claude's decision log intact: {meta['claude_log_intact']}</p>
 {banner}<div class="figs">{cards}</div>
-<div class="panel"><h2>Side by side</h2><table><tr><th>Metric</th><th class='n'>ATLAS</th><th class='n'>Claude</th></tr>{tr}</table>
+<div class="panel"><h2>Side by side</h2><table><tr><th>Metric</th>{hdr}</tr>{tr}</table>
 <p class="mute">Realised P&L counts closed trades only; open positions are marked at the bid in "capital now". No winner is called before the 20-session review, and even then sample size and market regimes are weighed.</p></div>
 <div class="panel"><h2>Equity (open positions at bid)</h2>{line_svg(eq)}</div>
 <div class="cols"><div class="panel"><h2>Drawdown %</h2>{line_svg(ddc, zero=0)}</div><div class="panel"><h2>Daily P&L</h2>{line_svg(dpl, zero=0)}</div></div>
 <div class="cols"><div class="panel"><h2>ATLAS trades</h2>{tbl('ATLAS')}<h2>Open</h2>{opn('ATLAS')}</div>
-<div class="panel"><h2>Claude trades</h2>{tbl('CLAUDE')}<h2>Open</h2>{opn('CLAUDE')}</div></div>
+<div class="panel"><h2>Claude trades</h2>{tbl('CLAUDE')}<h2>Open</h2>{opn('CLAUDE')}</div>
+<div class="panel"><h2>Gemini trades</h2>{tbl('GEMINI')}<h2>Open</h2>{opn('GEMINI')}</div></div>
 </main></body></html>"""
