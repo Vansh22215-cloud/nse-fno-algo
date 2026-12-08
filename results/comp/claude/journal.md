@@ -24,3 +24,4 @@
 - 14:20 HOLD C-04 (bid 156.25): slow drift in a 25,966-25,988 channel. Index stop 26,001, premium stop 147.
 - 14:32 C-04 STOPPED at 145.7 (-₹642), even though the index stop was never hit. NIFTY went my way first (25,946.6) but bounced to 25,999, and IV easing plus theta pushed the put through my premium stop. My error: tightening the premium stop to 147 at 14:20 made it tighter than the index stop it was backing up. Lesson: keep the premium stop consistent with the index stop (delta × distance + 3-4 points), and trail or take a partial at +1R.
 - 14:35 Done for the day: no new entries. Day realised +₹4,494 (4 decisions to open: 1 win, 2 losses, 1 unfilled).
+- 14:50 SKIP: flat into the close as planned.
