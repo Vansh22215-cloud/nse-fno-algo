@@ -116,6 +116,25 @@ def run(day=None, send=None, now=None):
     return [m[3] for m in new]
 
 
+def demo(send=None):
+    """One sample message from the archived 8 Dec books, clearly marked as a test (checks the bot and the format)."""
+    if send is None:
+        from ..tg import send
+    out, orig = C.OUT, C.OUT
+    try:
+        C.OUT = orig / "days" / "2026-12-08"
+        ms = [m for m in messages("2026-12-08", "active") if m[1] == "CLAUDE" and m[0].startswith("fill")][:2]
+    finally:
+        C.OUT = out
+    for m in ms:
+        send("TEST - sample of the new alerts (8 Dec trade C-01, already closed):\n" + m[3])
+    return len(ms)
+
+
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["demo"]:
+        print("sent", demo())
+        raise SystemExit
     for t in run():
         print(t.replace("\n", " | ")[:200])

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "feed | final | dryrun | geminiping | geminireplay"
+        description: "feed | final | dryrun | geminiping | geminireplay | notifytest"
         required: true
         default: feed
       day:
@@ -44,7 +44,7 @@ jobs:
         run: |
           [ "${{ github.event.schedule }}" = "12 10 * * 1-5" ] && MODE=final
           [ -z "$MODE" ] && MODE=feed
-          case "$MODE" in feed|final|dryrun|geminiping|geminireplay) ;; *) echo "bad mode"; exit 1 ;; esac
+          case "$MODE" in feed|final|dryrun|geminiping|geminireplay|notifytest) ;; *) echo "bad mode"; exit 1 ;; esac
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "day=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
           echo "hm=$(TZ=Asia/Kolkata date +%H%M)" >> "$GITHUB_OUTPUT"
@@ -124,6 +124,13 @@ jobs:
           [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day"; exit 1; }
           python -m algo.comp.replay "$DAY"
           bash tools/comp_save.sh "gemini replay $DAY"
+      - name: Telegram alert test (sample message)
+        if: steps.t.outputs.mode == 'notifytest'
+        env:
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m algo.comp.notify demo
       - name: Dry run on captured optsnap quotes
         if: steps.t.outputs.mode == 'dryrun'
         env:
