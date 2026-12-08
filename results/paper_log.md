@@ -246,3 +246,6 @@ P(day high already in) 6% · P(day low already in) 80% (model, out-of-sample AUC
 
 📉 Also exit if LODHA falls below ₹1,200.20
 ⏰ Exit by 3:15 PM
+
+**2026-12-08 11:07** 🔴 <b>EXIT AMBUJACEM</b> - stock hit its stop (₹372.90)
+👉 Square off now: SELL 69 AMBUJACEM (MIS) at market

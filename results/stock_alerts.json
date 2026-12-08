@@ -243,7 +243,7 @@
    "px_in": 374.5,
    "stop": 372.9,
    "t_in": "2026-12-08 10:25:00",
-   "exited": false,
+   "exited": true,
    "alerted": "2026-12-08 10:37:21.258042",
    "opt": "AMBUJACEM26DEC370CE",
    "opt_invested": 12000,
