@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 32553.03,
+  "capital_now": 34509.53,
   "realised": 0.0,
-  "unrealised_gross": 1582.75,
+  "unrealised_gross": 3539.25,
   "net_pnl_realised": 0.0,
   "return_pct": 0.0,
-  "equity_return_pct": 5.01,
+  "equity_return_pct": 11.32,
   "trades": 0,
   "open_positions": 1,
   "gross_pnl": 0.0,
@@ -19,9 +19,9 @@
   "charges_incl_open": 29.72,
   "max_drawdown_pct": -1.1,
   "max_drawdown_rs": -347.75,
-  "capital_utilisation_avg_pct": 43.1,
+  "capital_utilisation_avg_pct": 42.7,
   "capital_utilisation_max_pct": 44.2,
-  "share_of_snapshots_in_position_pct": 80.0
+  "share_of_snapshots_in_position_pct": 82.1
  },
  "open": [
   {
@@ -39,7 +39,7 @@
    "buy_charges": 29.720609800500004,
    "decided": "2026-12-08 09:53:44",
    "opened": "2026-12-08 09:54:02",
-   "stop_px": 193.0,
+   "stop_px": 248.5,
    "planned_loss": 1120.66,
    "targets": [
     {
@@ -63,9 +63,9 @@
    "thesis": "Trend day up: NIFTY made a clean staircase of higher highs and higher lows from 25,874 to 25,984 in 40 minutes, above VWAP (~25,946) and above yesterday high/close 25,921; SENSEX shows the same. Expiry-day positioning supports it: heavy put writing at 25,950 and 26,000 (+1.3M and +1.4M OI) while calls at 25,900-26,000 are being covered.",
    "invalidation": "NIFTY 1-min below 25,938 (below the 09:40 swing low 25,942 and VWAP), i.e. the higher-low structure breaks.",
    "sold": [],
-   "mark": 233.4,
-   "mark_t": "2026-12-08 10:15:02",
-   "best_bid": 233.4
+   "mark": 263.5,
+   "mark_t": "2026-12-08 10:18:02",
+   "best_bid": 263.5
   }
  ],
  "as_of": {
@@ -78,6 +78,6 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 25
+  "tape_snapshots": 28
  }
 }
