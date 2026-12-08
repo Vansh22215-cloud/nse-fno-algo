@@ -15,3 +15,4 @@
 - 12:04 SKIP: the failed breakout reversed to 26,055, testing the 10:41 low. C-03 closed at -₹773 (the index stop would have hit at 11:50 anyway). Waiting for 26,050 to resolve; day realised +₹5,135.
 - 12:20 SKIP: NIFTY broke 26,050, tested 26,006 (VWAP / 26000 PE wall) and bounced to 26,036. Range 26,000-26,060 at midday; calls need 26,060 reclaimed, puts need 26,000 broken.
 - 12:35 SKIP: inside the 26,006-26,056 range; the 12:28 push to 26,056 failed. No trigger.
+- 12:50 SKIP: tight coil 26,022-26,048; waiting for it to break (26,060 up / 26,000 down).
