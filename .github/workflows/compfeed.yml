@@ -78,6 +78,8 @@ jobs:
           KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           [ -n "$GEMINI_API_KEY" ] && echo "Gemini key present" || echo "::warning::GEMINI_API_KEY secret is not set - Trader C will miss its checkpoints"
           export KITE_ACCESS_TOKEN="$(openssl enc -d -aes-256-cbc -pbkdf2 -in .kite/token.enc -pass env:KITE_API_SECRET)"
@@ -94,9 +96,14 @@ jobs:
         run: echo "No Kite login yet for ${{ steps.t.outputs.day }} - the login workflow starts the feed after login."
       - name: Final books
         if: steps.late.outputs.skip != '1' && steps.t.outputs.mode == 'final'
+        env:
+          KITE_API_SECRET: ${{ secrets.KITE_API_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           git pull -q --rebase -X theirs || true
           python -m algo.comp.run --final
+          python -m algo.comp.notify || echo "notify failed"
           python -m algo.comp.validate "${{ steps.t.outputs.day }}" || echo "validation report failed"
           python -m algo.comp.run --final
           bash tools/comp_save.sh "final ${{ steps.t.outputs.day }}"

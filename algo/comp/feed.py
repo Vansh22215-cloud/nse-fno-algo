@@ -268,6 +268,11 @@ def main():
             build(final=False)
         except Exception as ex:
             print("engine failed:", str(ex)[:300], flush=True)
+        try:                                                         # instant Telegram alerts of new paper fills
+            from . import notify
+            notify.run()
+        except Exception as ex:
+            print("notify failed:", str(ex)[:200], flush=True)
         os.system("bash tools/comp_save.sh 'feed' || true")
         try:
             from .run import mark_seen
