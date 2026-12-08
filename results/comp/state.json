@@ -9,7 +9,7 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 109
+  "tape_snapshots": 112
  },
  "metrics": {
   "ATLAS": {
@@ -38,12 +38,12 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 35833.84,
+   "capital_now": 35651.84,
    "realised": 5908.56,
-   "unrealised_gross": -1043.25,
+   "unrealised_gross": -1225.25,
    "net_pnl_realised": 5908.56,
    "return_pct": 19.06,
-   "equity_return_pct": 15.59,
+   "equity_return_pct": 15.01,
    "trades": 1,
    "open_positions": 1,
    "gross_pnl": 5999.5,
@@ -82,11 +82,11 @@
     }
    },
    "charges_incl_open": 122.42,
-   "max_drawdown_pct": -2.91,
-   "max_drawdown_rs": -1074.72,
-   "capital_utilisation_avg_pct": 42.7,
-   "capital_utilisation_max_pct": 48.8,
-   "share_of_snapshots_in_position_pct": 32.1
+   "max_drawdown_pct": -3.4,
+   "max_drawdown_rs": -1256.72,
+   "capital_utilisation_avg_pct": 43.2,
+   "capital_utilisation_max_pct": 49.1,
+   "share_of_snapshots_in_position_pct": 33.9
   }
  },
  "open": {
@@ -131,8 +131,8 @@
     "thesis": "Trend day resolving upward: after 50 minutes of a 26,085-26,110 box, NIFTY broke out at 11:28 and printed a new day high of 26,142. Put writers are shifting up (26100 PE OI +1.9M today), which supports a push through last week high 26,150 toward 26,200+.",
     "invalidation": "NIFTY back below 26,095, i.e. inside the morning box; the breakout failed.",
     "sold": [],
-    "mark": 253.0,
-    "mark_t": "2026-12-08 11:39:02",
+    "mark": 250.2,
+    "mark_t": "2026-12-08 11:42:02",
     "best_bid": 265.1
    }
   ]
