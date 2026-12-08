@@ -240,6 +240,8 @@ def dashboard(books, ms, meta, dd):
         f"<div class='f' style='border-top:4px solid {COL[n]}'><span>{LABEL[n]}</span><b class='{'neg' if ms[n]['realised'] < 0 else ''}'>"
         f"{fmt(ms[n]['realised'])}</b><span>{ms[n]['trades']} trades · equity {fmt(ms[n]['capital_now'])}</span></div>"
         for n in C.TRADERS)
+    gem = (f"<div class=\"panel\"><h2>Gemini trades</h2>{tbl('GEMINI')}<h2>Open</h2>{opn('GEMINI')}</div>"
+           if "GEMINI" in books and "GEMINI" in C.TRADERS else "")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ATLAS vs Claude vs Gemini</title><style>
 :root{{color-scheme:light dark;--bg:#f4f1ea;--ink:#1c1a16;--mute:#6b665c;--rule:#d9d3c5;--card:#fffdf8;--a:#2f6f8f;--c:#c2410c;--g:#7c3aed;--neg:#b42318;--pos:#1d7a46}}
@@ -255,7 +257,7 @@ main{{max-width:1180px;margin:0 auto;padding:24px 16px 48px}}h1{{font-size:clamp
 table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;border-bottom:1px solid var(--rule);padding:6px}}.n{{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}}
 .neg{{color:var(--neg)}}.pos{{color:var(--pos)}}svg{{width:100%;height:auto}}svg text{{font-size:12px;fill:var(--mute)}}.grid{{stroke:var(--rule)}}.zero{{stroke:var(--mute);stroke-dasharray:4 3}}
 </style></head><body><main>
-<h1>ATLAS vs Claude vs Gemini: paper options competition</h1>
+<h1>{' vs '.join(LABEL[n] for n in C.TRADERS)}: paper options competition</h1>
 <p class="mute">NIFTY and SENSEX CE/PE only · ₹{C.CAPITAL:,.0f} each · real Kite quotes, buys at the ask and sells at the bid, Zerodha charges · rules {meta['rules_version']} · start {meta['start']} · {len(meta['days'])} session(s) · Claude's decision log intact: {meta['claude_log_intact']}</p>
 {banner}<div class="figs">{cards}</div>
 <div class="panel"><h2>Side by side</h2><table><tr><th>Metric</th>{hdr}</tr>{tr}</table>
@@ -264,5 +266,5 @@ table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;border-bottom
 <div class="cols"><div class="panel"><h2>Drawdown %</h2>{line_svg(ddc, zero=0)}</div><div class="panel"><h2>Daily P&L</h2>{line_svg(dpl, zero=0)}</div></div>
 <div class="cols"><div class="panel"><h2>ATLAS trades</h2>{tbl('ATLAS')}<h2>Open</h2>{opn('ATLAS')}</div>
 <div class="panel"><h2>Claude trades</h2>{tbl('CLAUDE')}<h2>Open</h2>{opn('CLAUDE')}</div>
-<div class="panel"><h2>Gemini trades</h2>{tbl('GEMINI')}<h2>Open</h2>{opn('GEMINI')}</div></div>
+{gem}</div>
 </main></body></html>"""

@@ -108,7 +108,8 @@ def run(day, key=None, post=requests.post, get=requests.get, out=None, tape_root
     model = gemini.pick_model(key, get=get, post=post)["primary"]
 
     tmp = Path(tempfile.mkdtemp())
-    C.OUT, C.MARKET = tmp, tmp / "market"
+    traders = C.TRADERS
+    C.OUT, C.MARKET, C.TRADERS = tmp, tmp / "market", C.ALL_TRADERS     # the replay always runs Trader C
     gemini.DIR, gemini.STATE = tmp / "gemini", tmp / "gemini" / "state.json"
     gdir = gemini.DIR
     gdir.mkdir(parents=True)
@@ -177,7 +178,7 @@ def run(day, key=None, post=requests.post, get=requests.get, out=None, tape_root
         (out / "REPLAY.md").write_text(report(day, model, books["GEMINI"], m, audits, log, done))
         print(json.dumps(m, default=str)[:1500])
     finally:
-        C.OUT, C.MARKET = ORIG_OUT, ORIG_MARKET
+        C.OUT, C.MARKET, C.TRADERS = ORIG_OUT, ORIG_MARKET, traders
     return out
 
 

@@ -276,7 +276,7 @@ def main():
             print("mark_seen failed:", str(ex)[:200], flush=True)
         try:                                                         # Trader C: Gemini's checkpoint, in the background
             from . import gemini                                     # so the minute snapshots are never delayed
-            if gemini.due_slot(ist_now(), set(gemini.load_state()["done"])):
+            if C.GEMINI_ENABLED and gemini.due_slot(ist_now(), set(gemini.load_state()["done"])):
                 import subprocess
                 subprocess.Popen([sys.executable, "-m", "algo.comp.gemini", "checkpoint"])
         except Exception as ex:

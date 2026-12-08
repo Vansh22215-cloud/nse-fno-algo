@@ -124,6 +124,7 @@ def test_review_only_slot_blocks_new_entries_and_missing_key_is_visible(tmp_path
 
 def test_gemini_book_is_built_by_the_same_engine(tmp_path, monkeypatch):
     tape(tmp_path, [("10:01", 25900, 104, 105), ("10:02", 25910, 110, 111), ("10:03", 25890, 99, 100)])
+    monkeypatch.setattr(C, "TRADERS", C.ALL_TRADERS)                         # as when Gemini is switched on
     monkeypatch.setattr(claude, "chain", _chain)
     monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
     clog, glog = tmp_path / "c.jsonl", tmp_path / "g.jsonl"
@@ -137,3 +138,17 @@ def test_gemini_book_is_built_by_the_same_engine(tmp_path, monkeypatch):
     assert "ATLAS" not in gb and "C-2026" not in gb
     assert "Gemini" in (tmp_path / "o" / "summary.md").read_text()
     assert (tmp_path / "o" / "dashboard.html").read_text().count("Gemini trades") == 1
+
+
+def test_gemini_switched_off_makes_no_calls_and_no_book(tmp_path, monkeypatch):
+    """Rules 1.3: while GEMINI_ENABLED is False the competition is ATLAS vs Claude only."""
+    assert C.GEMINI_ENABLED is False and C.TRADERS == ("ATLAS", "CLAUDE")
+    tape(tmp_path, [("10:01", 25900, 104, 105), ("10:02", 25910, 110, 111)])
+    monkeypatch.setattr(claude, "chain", _chain)
+    monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
+    glog = tmp_path / "g.jsonl"
+    claude.decide(dict(OPEN), path=glog, now=datetime(2026, 12, 8, 10, 0, 30), trader="GEMINI")
+    b, m = build(final=True, start=DAY, tape_root=tmp_path / "tape", paper=tmp_path / "none.json",
+                 log=tmp_path / "c.jsonl", gemini_log=glog, out=tmp_path / "o")
+    assert set(b) == {"ATLAS", "CLAUDE"} and not (tmp_path / "o" / "gemini").exists()
+    assert "Gemini" not in (tmp_path / "o" / "dashboard.html").read_text().split("<main>")[1].split("</h1>")[0]

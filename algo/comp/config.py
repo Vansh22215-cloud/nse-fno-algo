@@ -2,7 +2,7 @@
 that must be reported in results/comp/CHANGES.md."""
 from pathlib import Path
 
-RULES_VERSION = "1.2 (8 Dec 2026)"
+RULES_VERSION = "1.3 (8 Dec 2026)"
 ROOT = Path(__file__).resolve().parents[2]
 TAPE = ROOT / "data" / "comp" / "tape"            # encrypted in git (data/** filter)
 OUT = ROOT / "results" / "comp"                   # readable: ledgers, state, dashboard, market summaries
@@ -12,7 +12,11 @@ CLAUDE_JOURNAL = OUT / "claude" / "journal.md"
 GEMINI_LOG = OUT / "gemini" / "decisions.jsonl"   # Trader C (rules 1.2): same format, written by algo.comp.gemini
 
 CAPITAL = 31_000.0
-TRADERS = ("ATLAS", "CLAUDE", "GEMINI")
+ALL_TRADERS = ("ATLAS", "CLAUDE", "GEMINI")
+# 1.3 (owner, 8 Dec evening): the competition starts with ATLAS and Claude only; Gemini (Trader C) is switched off
+# until the owner adds it (its free API key allows only 20 calls a day). Turning it on later is a versioned change.
+GEMINI_ENABLED = False
+TRADERS = ALL_TRADERS if GEMINI_ENABLED else ("ATLAS", "CLAUDE")
 DISCRETIONARY = {"CLAUDE": ("claude", "C"), "GEMINI": ("gemini", "G")}   # trader -> (folder, id prefix)
 UNDERLYINGS = {"NIFTY": dict(exch="NFO", spot="NSE:NIFTY 50", step=50, token=256265),
                "SENSEX": dict(exch="BFO", spot="BSE:SENSEX", step=100, token=None)}   # SENSEX token read live

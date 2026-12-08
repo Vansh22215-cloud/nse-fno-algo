@@ -52,24 +52,27 @@ def checks(day, tape_root=None):
                         f"{r.symbol} at {str(r.t_req)[11:19]}: fill {px}, expected {exp} (ask {r.ask})"))
     ok, bad = claude.verify()
     out.append(("Claude decision log hash chain intact", ok, "intact" if ok else f"broken at line {bad}"))
-    g_ok, g_bad = claude.verify(C.GEMINI_LOG)
-    out.append(("Gemini decision log hash chain intact", g_ok, "intact" if g_ok else f"broken at line {g_bad}"))
-    ans, tot = gemini_answered(day)
-    out.append(("Gemini answered >= 80% of its checkpoints", tot > 0 and ans >= MIN_GEMINI * tot,
-                f"{ans} of {tot} slots answered by the model"))
+    g_on = "GEMINI" in C.TRADERS                                # rules 1.3: Gemini switched off for now
+    if g_on:
+        g_ok, g_bad = claude.verify(C.GEMINI_LOG)
+        out.append(("Gemini decision log hash chain intact", g_ok, "intact" if g_ok else f"broken at line {g_bad}"))
+        ans, tot = gemini_answered(day)
+        out.append(("Gemini answered >= 80% of its checkpoints", tot > 0 and ans >= MIN_GEMINI * tot,
+                    f"{ans} of {tot} slots answered by the model"))
     try:
         st = json.loads((C.OUT / "state.json").read_text())
         st_ok = all(st["metrics"][n]["start"] == C.CAPITAL for n in C.TRADERS)
         sep = all(f["trader"] == n for n in C.TRADERS for f in pd.read_csv(C.OUT / f"fills_{n}.csv").to_dict("records")) \
             if all((C.OUT / f"fills_{n}.csv").stat().st_size > 2 for n in C.TRADERS) else True
-        cj, gj = (C.OUT / "claude" / "book.json").read_text(), (C.OUT / "gemini" / "book.json").read_text()
+        cj = (C.OUT / "claude" / "book.json").read_text()
+        gj = (C.OUT / "gemini" / "book.json").read_text() if g_on else ""
         own = "ATLAS" not in cj and "G-20" not in cj and "ATLAS" not in gj and "C-20" not in gj
     except Exception as ex:
         st_ok = sep = own = False
         print("state check failed:", ex)
-    out.append(("All three portfolios start at exactly Rs 31,000", st_ok, ""))
+    out.append((f"All {len(C.TRADERS)} portfolios start at exactly Rs 31,000", st_ok, ""))
     out.append(("Separate ledgers (every fill belongs to its own trader)", sep, ""))
-    out.append(("Claude's and Gemini's checkpoint views hold only their own books", own, ""))
+    out.append(("Claude's" + (" and Gemini's" if g_on else "") + " checkpoint views hold only their own books", own, ""))
     from .run import build
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b_:
         build(final=True, out=Path(a), seen=_seen(), tape_root=tape_root)

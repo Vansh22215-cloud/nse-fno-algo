@@ -133,3 +133,6 @@ afternoon trend rule is eligible.
   - Both decide about every 15 minutes, and both may start a few minutes late.
   - A failed or rate-limited Gemini call is a visible missed checkpoint. It is not retried on Gemini's behalf beyond the one fallback model.
 - **Activation:** the competition starts for all three traders on the first session where every check passes, now including Gemini's log integrity and an answer on at least 80% of its checkpoints.
+
+
+**Update, rules 1.3 (8 Dec 2026 evening):** Gemini is switched off for now (owner's decision; the free key allows only 20 calls a day). The competition starts with ATLAS and Claude. See CHANGES.md.

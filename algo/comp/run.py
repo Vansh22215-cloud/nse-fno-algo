@@ -75,7 +75,7 @@ def build(final=False, start=None, tape_root=None, paper=None, log=None, out=Non
     # Gemini's decisions are written by the feed job itself, timestamped when they are appended - nothing to backdate.
     # A test that passes its own Claude log gets no Gemini orders unless it passes a Gemini log too.
     g_path = gemini_log or (C.GEMINI_LOG if log is None else None)
-    g_orders = claude.orders(start, path=g_path, trader="GEMINI") if g_path and g_path.exists() else []
+    g_orders = claude.orders(start, path=g_path, trader="GEMINI") if g_path and g_path.exists() and "GEMINI" in C.TRADERS else []
     syms = {o["symbol"] for o in a_orders + c_orders + g_orders if o.get("symbol")}
     tape = load_tape(days, syms, root=tape_root)
     books = simulate(a_orders + c_orders + g_orders, tape, final=final)
