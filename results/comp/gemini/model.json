@@ -1,0 +1,10 @@
+{
+ "primary": "gemini-3.6-flash",
+ "fallback": "gemini-3.6-flash",
+ "pinned_at": "2026-12-08 18:45",
+ "probe_failures": [
+  "gemini-2.5-pro: HTTP 404",
+  "gemini-3.8-flash: HTTPSConnectionPool(host='generativelanguage.googleapis.com'",
+  "gemini-3.7-flash: HTTP 503"
+ ]
+}
