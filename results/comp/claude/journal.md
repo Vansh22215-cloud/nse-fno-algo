@@ -18,3 +18,4 @@
 - 12:50 SKIP: tight coil 26,022-26,048; waiting for it to break (26,060 up / 26,000 down).
 - 13:05 SKIP: 13:02 wick to 25,987 was rejected at once (26000 PE wall held). Waiting for a second test of 26,000.
 - 13:20 SKIP: double bottom at 26,000 (13:09 low 25,996), but the 13:13 spike to 26,077 was sold back to 26,036. Still a 26,000-26,077 range; waiting for closes outside it.
+- 13:35 SKIP: 4th test of 26,000 with lower highs (26,142 > 26,077 > 26,022) and call writing at 26000. The bias is turning down, but no close below 25,990 yet. Puts on acceptance.
