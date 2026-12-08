@@ -1,9 +1,10 @@
-# Claude's own competition book (cash ₹19,389, realised ₹+5,909)
+# Claude's own competition book (cash ₹35,513, realised ₹+4,513)
 
 ## Open positions
-- C-20261208-03 NFO:NIFTY26D1526100CE qty 65 @ 269.05 (opened 2026-12-08 11:35:02), stop 250.0, mark bid 259.65, targets [{'px': 315, 'qty': 65}], idx_stop {'dir': 'below', 'level': 26095}
+- none
 
 ## Closed today and before (newest first)
+- C-20261208-03 NFO:NIFTY26D1526100CE 2026-12-08 11:35:02 -> 2026-12-08 11:51:02: 269.05 -> 248.9 (premium stop) net ₹-1,396
 - C-20261208-01 NFO:NIFTY26D1526000CE 2026-12-08 09:54:02 -> 2026-12-08 10:26:02: 209.05 -> 301.35 (target 292.0) net ₹+5,909
 
 ## Unfilled / rejected / modified (last 10)

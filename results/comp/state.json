@@ -9,7 +9,7 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 118
+  "tape_snapshots": 121
  },
  "metrics": {
   "ATLAS": {
@@ -38,107 +38,63 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 36266.09,
-   "realised": 5908.56,
-   "unrealised_gross": -611.0,
-   "net_pnl_realised": 5908.56,
-   "return_pct": 19.06,
-   "equity_return_pct": 16.99,
-   "trades": 1,
-   "open_positions": 1,
-   "gross_pnl": 5999.5,
-   "charges": 90.94,
+   "capital_now": 35512.67,
+   "realised": 4512.66,
+   "unrealised_gross": 0.0,
+   "net_pnl_realised": 4512.66,
+   "return_pct": 14.56,
+   "equity_return_pct": 14.56,
+   "trades": 2,
+   "open_positions": 0,
+   "gross_pnl": 4689.75,
+   "charges": 177.09,
    "gross_profit": 5908.56,
-   "gross_loss": 0.0,
+   "gross_loss": -1395.9,
    "wins": 1,
-   "losses": 0,
-   "win_rate": 100.0,
+   "losses": 1,
+   "win_rate": 50.0,
    "avg_win": 5908.56,
-   "avg_loss": null,
+   "avg_loss": -1395.9,
    "largest_win": 5908.56,
-   "largest_loss": null,
-   "profit_factor": null,
-   "avg_return_per_trade_pct": 19.06,
-   "avg_planned_loss": 1120.66,
+   "largest_loss": -1395.9,
+   "profit_factor": 4.23,
+   "avg_return_per_trade_pct": 7.278,
+   "avg_planned_loss": 1222.6,
    "max_consecutive_wins": 1,
-   "max_consecutive_losses": 0,
-   "avg_minutes_in_trade": 32.0,
+   "max_consecutive_losses": 1,
+   "avg_minutes_in_trade": 24.0,
    "by_underlying": {
     "NIFTY": {
-     "trades": 1,
-     "net": 5908.56
+     "trades": 2,
+     "net": 4512.66
     }
    },
    "by_CE_PE": {
     "CE": {
-     "trades": 1,
-     "net": 5908.56
+     "trades": 2,
+     "net": 4512.66
     }
    },
    "by_expiry": {
     "3-7 days": {
-     "trades": 1,
-     "net": 5908.56
+     "trades": 2,
+     "net": 4512.66
     }
    },
-   "charges_incl_open": 122.42,
-   "max_drawdown_pct": -3.4,
-   "max_drawdown_rs": -1256.72,
-   "capital_utilisation_avg_pct": 43.9,
+   "charges_incl_open": 177.09,
+   "max_drawdown_pct": -3.78,
+   "max_drawdown_rs": -1395.89,
+   "capital_utilisation_avg_pct": 44.1,
    "capital_utilisation_max_pct": 49.1,
-   "share_of_snapshots_in_position_pct": 37.3
+   "share_of_snapshots_in_position_pct": 38.0
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": [
-   {
-    "id": "C-20261208-03",
-    "strategy": "discretionary",
-    "symbol": "NFO:NIFTY26D1526100CE",
-    "index": "NIFTY",
-    "type": "CE",
-    "expiry": "2026-12-15",
-    "strike": 26100.0,
-    "lot": 65.0,
-    "exch": "NFO",
-    "qty": 65,
-    "entry_px": 269.05,
-    "buy_charges": 31.4773024005,
-    "decided": "2026-12-08 11:34:43",
-    "opened": "2026-12-08 11:35:02",
-    "stop_px": 250.0,
-    "planned_loss": 1324.53,
-    "targets": [
-     {
-      "px": 315,
-      "qty": 65
-     }
-    ],
-    "idx_stop": {
-     "dir": "below",
-     "level": 26095
-    },
-    "idx_target": null,
-    "time_exit": "14:45",
-    "trail": {
-     "after": 295,
-     "gap": 15
-    },
-    "check_times": null,
-    "max_bars": null,
-    "bar": null,
-    "thesis": "Trend day resolving upward: after 50 minutes of a 26,085-26,110 box, NIFTY broke out at 11:28 and printed a new day high of 26,142. Put writers are shifting up (26100 PE OI +1.9M today), which supports a push through last week high 26,150 toward 26,200+.",
-    "invalidation": "NIFTY back below 26,095, i.e. inside the morning box; the breakout failed.",
-    "sold": [],
-    "mark": 259.65,
-    "mark_t": "2026-12-08 11:48:02",
-    "best_bid": 265.1
-   }
-  ]
+  "CLAUDE": []
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 19388.84
+  "CLAUDE": 35512.67
  }
 }
