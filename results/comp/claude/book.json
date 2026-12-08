@@ -51,7 +51,7 @@
   "max_drawdown_rs": -1256.72,
   "capital_utilisation_avg_pct": 44.0,
   "capital_utilisation_max_pct": 49.1,
-  "share_of_snapshots_in_position_pct": 20.7
+  "share_of_snapshots_in_position_pct": 20.5
  },
  "open": [],
  "as_of": {
@@ -64,6 +64,6 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 217
+  "tape_snapshots": 220
  }
 }
