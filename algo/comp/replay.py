@@ -138,7 +138,7 @@ def run(day, key=None, post=requests.post, get=requests.get, out=None, tape_root
                     text = gemini.call(key, model, gemini.SYSTEM, user, post=post)
                     break
                 except Exception as ex:
-                    fails.append(str(ex)[:80])
+                    fails.append(str(ex)[:300])
                     time.sleep(wait * (attempt + 1))
             a["failures"] = fails
             t_dec = T + timedelta(minutes=1)

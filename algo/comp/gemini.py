@@ -236,12 +236,27 @@ def call(key, model, system, user, post=requests.post, timeout=180):
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
     r = post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=timeout)
     if r.status_code != 200:
-        raise RuntimeError(f"HTTP {r.status_code}")
+        raise RuntimeError(f"HTTP {r.status_code}{_why(r)}")
     cand = (r.json().get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []) if not p.get("thought"))
     if not text.strip():
         raise RuntimeError(f"empty answer (finish {cand.get('finishReason')})")
     return text
+
+
+def _why(r):
+    """Google's own reason for a refusal (quota name, limit, retry delay) - never contains the key."""
+    try:
+        e = r.json().get("error", {})
+        bits = [str(e.get("status", ""))]
+        for d in e.get("details", []):
+            for v in d.get("violations", []):
+                bits.append(f"{v.get('quotaId', '')} limit {v.get('quotaValue', '')}")
+            if d.get("retryDelay"):
+                bits.append(f"retry {d['retryDelay']}")
+        return " " + "; ".join(b for b in bits if b)[:300]
+    except Exception:
+        return ""
 
 
 def parse(text):
@@ -315,7 +330,7 @@ def checkpoint(force=False, now=None, key=None, get=requests.get, post=requests.
             text, used = call(key, model, SYSTEM, user, post=post), model
             break
         except Exception as ex:
-            fails.append(f"{model}: {str(ex)[:80]}")
+            fails.append(f"{model}: {str(ex)[:300]}")
     audit["model_failures"] = fails
     if text is None:
         claude.decide({"action": "note", "text": f"{slot} checkpoint missed: API call failed ({'; '.join(fails)})"},
