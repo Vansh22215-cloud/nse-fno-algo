@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 35922.09,
+  "capital_now": 36133.34,
   "realised": 5135.46,
-  "unrealised_gross": -185.25,
+  "unrealised_gross": 26.0,
   "net_pnl_realised": 5135.46,
   "return_pct": 16.57,
-  "equity_return_pct": 15.88,
+  "equity_return_pct": 16.56,
   "trades": 2,
   "open_positions": 1,
   "gross_pnl": 5313.75,
@@ -49,9 +49,9 @@
   "charges_incl_open": 206.41,
   "max_drawdown_pct": -3.4,
   "max_drawdown_rs": -1256.72,
-  "capital_utilisation_avg_pct": 42.4,
+  "capital_utilisation_avg_pct": 41.5,
   "capital_utilisation_max_pct": 49.1,
-  "share_of_snapshots_in_position_pct": 20.5
+  "share_of_snapshots_in_position_pct": 21.5
  },
  "open": [
   {
@@ -93,8 +93,8 @@
    "thesis": "After failing at 26,142 the market has made lower highs all afternoon (26,077, 26,022, 26,011) and is now closing below 26,000 more often than above (13:35-13:41 closes 25,980-25,992). OI has turned: call writers added heavily at 26000 CE (+0.89M today, up from +0.32M at 12:33), while 26000 PE OI is flat to slightly down. Expecting the 26,000 shelf to give way toward 25,930-25,950.",
    "invalidation": "NIFTY back above 26,025, i.e. above the 13:43 bounce high; the floor has held again.",
    "sold": [],
-   "mark": 151.65,
-   "mark_t": "2026-12-08 13:54:02",
+   "mark": 154.9,
+   "mark_t": "2026-12-08 13:57:02",
    "best_bid": 156.75
   }
  ],
@@ -108,6 +108,6 @@
   "rules_version": "1.1 (7 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
-  "tape_snapshots": 244
+  "tape_snapshots": 247
  }
 }
