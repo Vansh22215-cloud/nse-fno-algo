@@ -12,3 +12,4 @@
 - 11:20 SKIP: NIFTY is stuck in a 26,085-26,110 box under 26,130, with call writers adding at 26100. No trigger yet; waiting.
 - 11:35 OPEN C-20261208-03: NIFTY 15-Dec 26100 CE ×65, limit 272. The 11:28 breakout above the 26,085-26,110 box made a new day high of 26,142, and put writers are moving up. Index stop 26,095, premium stop 250, target 315.
 - 11:50 CLOSE C-20261208-03 (filled 269.05 at 11:35): the breakout failed at 26,142, under the 26,150 weekly high, and NIFTY is back in the box. My wrong_if was met, so I cut it early at about a -10 point loss rather than waiting for the stop. Lesson: one bar above the box top was not enough acceptance.
+- 12:04 SKIP: the failed breakout reversed to 26,055, testing the 10:41 low. C-03 closed at -₹773 (the index stop would have hit at 11:50 anyway). Waiting for 26,050 to resolve; day realised +₹5,135.
