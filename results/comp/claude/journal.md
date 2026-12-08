@@ -10,3 +10,4 @@
 - 10:52 C-20261208-02 went unfilled: NIFTY jumped right after the decision and the ask moved above my 258.5 limit. This is the engine's no-chase rule working as designed.
 - 11:04 SKIP: NIFTY 26,087 is mid-range and the CE ask is now 272. I'll wait for a pullback to 26,055-26,065, or for acceptance above 26,130.
 - 11:20 SKIP: NIFTY is stuck in a 26,085-26,110 box under 26,130, with call writers adding at 26100. No trigger yet; waiting.
+- 11:35 OPEN C-20261208-03: NIFTY 15-Dec 26100 CE ×65, limit 272. The 11:28 breakout above the 26,085-26,110 box made a new day high of 26,142, and put writers are moving up. Index stop 26,095, premium stop 250, target 315.
