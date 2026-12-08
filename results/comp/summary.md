@@ -1,17 +1,17 @@
 # ATLAS vs Claude - NOT ACTIVE - validation run, nothing here counts
 
-Rules 1.1 (7 Dec 2026) · start 2026-12-08 · tape days 2026-12-08 · 13 snapshots · Claude decision log intact: True
+Rules 1.1 (7 Dec 2026) · start 2026-12-08 · tape days 2026-12-08 · 16 snapshots · Claude decision log intact: True
 
 | Metric | ATLAS | Claude |
 |---|---:|---:|
 | Starting capital | 31000.0 | 31000.0 |
-| Capital now (marked at bid) | 31000.0 | 31500.03 |
+| Capital now (marked at bid) | 31000.0 | 31522.78 |
 | Realised net P&L | 0.0 | 0.0 |
 | Return % (realised) | 0.0 | 0.0 |
 | Trades closed | 0 | 0 |
 | Win rate % | None | None |
 | Charges | 0.0 | 29.72 |
-| Max drawdown % | 0.0 | -0.87 |
+| Max drawdown % | 0.0 | -1.1 |
 | Profit factor |  |  |
 | Open positions | 0 | 1 |
 
