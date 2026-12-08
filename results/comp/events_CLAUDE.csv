@@ -9,3 +9,4 @@ CLAUDE,2026-12-08 10:23:02,C-20261208-01,trail,stop 261.8 -> 262.35 (best bid 27
 CLAUDE,2026-12-08 10:24:02,C-20261208-01,trail,stop 262.35 -> 263.95 (best bid 278.95),
 CLAUDE,2026-12-08 10:25:02,C-20261208-01,trail,stop 263.95 -> 269.65 (best bid 284.65),
 CLAUDE,2026-12-08 10:26:02,C-20261208-01,trail,stop 269.65 -> 286.4 (best bid 301.4),
+CLAUDE,2026-12-08 10:52:02,C-20261208-02,unfilled,open NFO:NIFTY26D1526050CE: no executable quote within 3 snapshots at limit 258.5,
