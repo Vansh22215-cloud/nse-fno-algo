@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 28183.42,
+  "capital_now": 27972.17,
   "realised": -2982.97,
-  "unrealised_gross": 195.0,
+  "unrealised_gross": -16.25,
   "net_pnl_realised": -2982.97,
   "return_pct": -9.62,
-  "equity_return_pct": -9.09,
+  "equity_return_pct": -9.77,
   "trades": 2,
   "open_positions": 1,
   "gross_pnl": -2834.0,
@@ -55,7 +55,7 @@
   "max_drawdown_rs": -3232.58,
   "capital_utilisation_avg_pct": 39.6,
   "capital_utilisation_max_pct": 47.3,
-  "share_of_snapshots_in_position_pct": 20.9
+  "share_of_snapshots_in_position_pct": 21.7
  },
  "open": [
   {
@@ -95,8 +95,8 @@
    "thesis": "Conditional breakdown: only if NIFTY breaks the day low 25,887 and the 25,900 put-writer line (7.8M OI) to 25,880, writers must cover and the pinned range resolves down toward 25,820.",
    "invalidation": "NIFTY back above 25,900 after triggering.",
    "sold": [],
-   "mark": 174.0,
-   "mark_t": "2026-12-09 13:49:02",
+   "mark": 170.75,
+   "mark_t": "2026-12-09 13:52:02",
    "best_bid": 183.2
   }
  ],
@@ -112,6 +112,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 273
+  "tape_snapshots": 276
  }
 }
