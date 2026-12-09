@@ -54,3 +54,4 @@
 - 14:34 Done for the day. No positions.
 - 14:49 Done for the day. No positions.
 - 15:04 Done for the day. No positions.
+- 15:20 Review: flat. Day −₹3,601 (3 trades, 3 losses). Evening review to follow.
