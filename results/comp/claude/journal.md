@@ -35,3 +35,4 @@
 - 10:20 SKIP: 25,953-25,994 chop on VWAP; 26000 CE and PE both written (+5.0M / +5.6M) = pin. Need a range break (26,042 up with a held retest, 25,913 down).
 - 10:34 SKIP: NIFTY 25,923 drifting down to the 25,913 day low, lower highs, SENSEX on its low. At support with 25,900 PE writing, so no put yet. Trigger: 5-min close < 25,910 (SENSEX < 84,520) or a failed bounce to 25,950-25,960.
 - 10:49 OPEN C-20261209-02: 15-Dec 25900 PE x65, limit 171.5. Pre-set trigger hit: 25,913 broke at 10:42 with closes below, SENSEX broke its low, PE writers covering at 25,950/26,000. Index stop 25,938 / premium stop 149, target 205 (~25,825), trail after 190.
+- 11:04 HOLD C-02 (bid 168.1 vs 171.5): 25,888-25,911 base after the break, below VWAP; put writing rebuilt at 25,900 = pin moving down. Stops unchanged; exit at 11:35 if no new low below 25,885.
