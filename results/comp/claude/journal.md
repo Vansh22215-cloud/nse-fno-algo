@@ -43,3 +43,4 @@
 - 12:04 Still stood down (daily cap).
 - 12:20 Still stood down (daily cap). Reviewed the 09:40 SENSEX range breakout: it peaked 09:48 and failed by 09:56, so the whole move fit between two 15-min checkpoints and I entered NIFTY at its top. Lesson: on range days, take quick profit at the first spike instead of holding for the far target.
 - 12:34 Trading resumed at owner's instruction, risk ≤₹800/trade today. No setup: NIFTY flat at prev close in midday chop. Watching 25,887 / 26,042.
+- 12:49 First conditional orders (rules 1.4). C-03: buy 25900 PE only if NIFTY < 25,880 (day-low break). C-04: buy 26000 CE only if NIFTY > 26,045 (day-high break). Both valid till 14:45, 1 lot, risk ~₹920 at worst. Whichever triggers first, I cancel the other at the next checkpoint.
