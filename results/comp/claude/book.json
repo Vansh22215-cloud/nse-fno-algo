@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29209.66,
+  "capital_now": 29336.41,
   "realised": -1413.97,
-  "unrealised_gross": -347.75,
+  "unrealised_gross": -221.0,
   "net_pnl_realised": -1413.97,
   "return_pct": -4.56,
-  "equity_return_pct": -5.78,
+  "equity_return_pct": -5.37,
   "trades": 1,
   "open_positions": 1,
   "gross_pnl": -1335.75,
@@ -47,11 +47,11 @@
    }
   },
   "charges_incl_open": 106.84,
-  "max_drawdown_pct": -5.78,
-  "max_drawdown_rs": -1790.34,
-  "capital_utilisation_avg_pct": 40.9,
+  "max_drawdown_pct": -6.73,
+  "max_drawdown_rs": -2086.09,
+  "capital_utilisation_avg_pct": 40.5,
   "capital_utilisation_max_pct": 47.3,
-  "share_of_snapshots_in_position_pct": 16.0
+  "share_of_snapshots_in_position_pct": 18.3
  },
  "open": [
   {
@@ -93,8 +93,8 @@
    "thesis": "Range break down, my pre-set trigger: after lower highs all morning (26,042 -> 25,994 -> 25,977 -> 25,939) NIFTY broke the 25,913 day low at 10:42 and has closed below it for 6 minutes (25,908, 25,905, 25,890), now 25,897 below VWAP (~25,970). SENSEX confirms: its day low 84,523 broke, now 84,433. Writers turned: 26000 PE OI fell 5.47M -> 4.71M and 25950 PE 3.59M -> 2.83M (put writers covering) while 26000 CE writing grew to +5.56M. Target yesterday low 25,874 then 25,820.",
    "invalidation": "NIFTY back above 25,938 (back inside the morning range, above the 10:36-10:40 lower high).",
    "sold": [],
-   "mark": 166.15,
-   "mark_t": "2026-12-09 11:00:02",
+   "mark": 168.1,
+   "mark_t": "2026-12-09 11:03:02",
    "best_bid": 175.1
   }
  ],
@@ -110,6 +110,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 106
+  "tape_snapshots": 109
  }
 }
