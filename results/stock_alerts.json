@@ -310,6 +310,24 @@
    "mis_margin": 5142,
    "mis_fits": true,
    "mis_risk": 366
+  },
+  "MAHABANK": {
+   "strat": "S3 institutional",
+   "side": 1,
+   "px_in": 105.81,
+   "stop": 104.15,
+   "t_in": "2026-12-09 11:35:00",
+   "exited": false,
+   "alerted": "2026-12-09 11:51:21.764756",
+   "opt": "MAHABANK26DEC106CE",
+   "opt_invested": 29445,
+   "opt_fits": false,
+   "real_fits": true,
+   "real_invested": 5185,
+   "mis_qty": 245,
+   "mis_margin": 5185,
+   "mis_fits": true,
+   "mis_risk": 449
   }
  }
 }

@@ -428,3 +428,17 @@ P(day high already in) 55% · P(day low already in) 28% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-09 11:52** 🟢 BUY <b>MAHABANK</b> | Institutional Momentum (11:35)
+
+📈 Stock Entry: ₹105.81
+
+🏦 <b>INTRADAY (MIS): BUY 245 shares</b>
+- Position: ₹25,923 · margin ~₹5,185
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 245 · trigger ₹104.15
+💰 Risk: ~₹449 with costs (max 5% of your ₹31,155)
+🎯 Target: ₹110.80
+
+📉 Also exit if MAHABANK falls below ₹104.15 · target ₹110.79
+⏰ Exit by 3:15 PM
