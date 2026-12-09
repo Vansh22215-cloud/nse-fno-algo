@@ -7,3 +7,9 @@
 5. **The index stop decides the exit.** The premium stop is only a backstop and is never above the option's value at the index stop.
 6. **Favour the fastest instrument.** Prefer a near-ATM option with 1-2 days to expiry, unless the spread or theta makes it poor value.
 7. **Respect the day limit.** No new entries once the realised loss reaches ₹3,100.
+
+## Basics checklist (every checkpoint and brief, no exceptions)
+1. **Check the IST clock first.** Compare it with each event time before writing anything time-sensitive.
+2. **If an event time has passed, I need its outcome.** No result yet means I search again; I never write "due".
+3. **The evening plan lists tomorrow's events with exact IST times.** For a night event, I check right after its release.
+4. **Use only numbers I've read from data or a source this turn.** No figure from memory or inference without saying so.
