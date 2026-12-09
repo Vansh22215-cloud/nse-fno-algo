@@ -520,3 +520,8 @@ P(day high already in) 89% · P(day low already in) 32% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-09 15:38** F&O stock futures (paper) 2026-12-09: 3 trade(s), Rs +22,272 today, Rs +47,890 since start (218 stocks scanned)
+gap & go: LONG NYKAA26DECFUT x3125 in 378.6 @ 10:15, stop 374.1, out 380.9 (15:15) -> Rs +6,241
+S3 institutional: LONG KPITTECH26DECFUT x775 in 571.3 @ 10:45, stop 564.1, out 592.9 (target) -> Rs +16,386
+S3 institutional: LONG MAHABANK26DECFUT x6500 in 105.81 @ 11:35, stop 104.15, out 105.84 (15:15) -> Rs -355
