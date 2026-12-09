@@ -263,16 +263,14 @@ def main():
     x = a.parse_args()
 
     def after():
-        from .run import build
-        try:
-            build(final=False)
-        except Exception as ex:
-            print("engine failed:", str(ex)[:300], flush=True)
-        try:                                                         # instant Telegram alerts of new paper fills
-            from . import notify
-            notify.run()
-        except Exception as ex:
-            print("notify failed:", str(ex)[:200], flush=True)
+        import subprocess                                            # fresh processes: code pulled mid-day applies
+        for mod, what in (("algo.comp.run", "engine"), ("algo.comp.notify", "notify")):   # books, then Telegram
+            try:
+                r = subprocess.run([sys.executable, "-m", mod], capture_output=True, text=True, timeout=150)
+                if r.returncode:
+                    print(f"{what} failed:", (r.stderr or r.stdout)[-300:], flush=True)
+            except Exception as ex:
+                print(f"{what} failed:", str(ex)[:300], flush=True)
         os.system("bash tools/comp_save.sh 'feed' || true")
         try:
             from .run import mark_seen
