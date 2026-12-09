@@ -1,16 +1,16 @@
 {
- "cash": 29586.03,
+ "cash": 18409.91,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29586.03,
+  "capital_now": 29333.16,
   "realised": -1413.97,
-  "unrealised_gross": 0.0,
+  "unrealised_gross": -224.25,
   "net_pnl_realised": -1413.97,
   "return_pct": -4.56,
-  "equity_return_pct": -4.56,
+  "equity_return_pct": -5.38,
   "trades": 1,
-  "open_positions": 0,
+  "open_positions": 1,
   "gross_pnl": -1335.75,
   "charges": 78.22,
   "gross_profit": 0.0,
@@ -46,14 +46,58 @@
     "net": -1413.97
    }
   },
-  "charges_incl_open": 78.22,
-  "max_drawdown_pct": -4.56,
-  "max_drawdown_rs": -1413.97,
-  "capital_utilisation_avg_pct": 46.5,
+  "charges_incl_open": 106.84,
+  "max_drawdown_pct": -5.38,
+  "max_drawdown_rs": -1666.84,
+  "capital_utilisation_avg_pct": 42.5,
   "capital_utilisation_max_pct": 47.3,
-  "share_of_snapshots_in_position_pct": 6.2
+  "share_of_snapshots_in_position_pct": 11.0
  },
- "open": [],
+ "open": [
+  {
+   "id": "C-20261209-02",
+   "strategy": "discretionary",
+   "symbol": "NFO:NIFTY26D1525900PE",
+   "index": "NIFTY",
+   "type": "PE",
+   "expiry": "2026-12-15",
+   "strike": 25900.0,
+   "lot": 65.0,
+   "exch": "NFO",
+   "qty": 65,
+   "entry_px": 171.5,
+   "buy_charges": 28.621213015,
+   "decided": "2026-12-09 10:49:46",
+   "opened": "2026-12-09 10:50:02",
+   "stop_px": 149.0,
+   "planned_loss": 1533.32,
+   "targets": [
+    {
+     "px": 205,
+     "qty": 65
+    }
+   ],
+   "idx_stop": {
+    "dir": "above",
+    "level": 25938
+   },
+   "idx_target": null,
+   "time_exit": "14:45",
+   "trail": {
+    "after": 190,
+    "gap": 12
+   },
+   "check_times": null,
+   "max_bars": null,
+   "bar": null,
+   "thesis": "Range break down, my pre-set trigger: after lower highs all morning (26,042 -> 25,994 -> 25,977 -> 25,939) NIFTY broke the 25,913 day low at 10:42 and has closed below it for 6 minutes (25,908, 25,905, 25,890), now 25,897 below VWAP (~25,970). SENSEX confirms: its day low 84,523 broke, now 84,433. Writers turned: 26000 PE OI fell 5.47M -> 4.71M and 25950 PE 3.59M -> 2.83M (put writers covering) while 26000 CE writing grew to +5.56M. Target yesterday low 25,874 then 25,820.",
+   "invalidation": "NIFTY back above 25,938 (back inside the morning range, above the 10:36-10:40 lower high).",
+   "sold": [],
+   "mark": 168.05,
+   "mark_t": "2026-12-09 10:54:02",
+   "best_bid": 175.1
+  }
+ ],
  "as_of": {
   "status": "validation",
   "start": "2026-12-09",
@@ -66,6 +110,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 97
+  "tape_snapshots": 100
  }
 }
