@@ -96,4 +96,4 @@ jobs:
           git add data/replay 2>/dev/null || true
           git add data/SENSEX_*.parquet data/NIFTY_*.parquet data/BANKNIFTY_*.parquet data/INDIAVIX_*.parquet 2>/dev/null || true
           git diff --cached --quiet || git commit -m "live: ${{ steps.t.outputs.task }} ${{ steps.t.outputs.day }}"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 10 + 3)); done

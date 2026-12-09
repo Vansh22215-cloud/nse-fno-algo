@@ -57,4 +57,4 @@ jobs:
           git add results/comp/market/opthist
           git diff --cached --quiet && exit 0
           git commit -qm "comp: option history $DAY"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep $((RANDOM % 10 + 3)); done
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 10 + 3)); done
