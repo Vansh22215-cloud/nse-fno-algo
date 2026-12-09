@@ -59,17 +59,17 @@
  },
  "open": [],
  "as_of": {
-  "status": "validation",
+  "status": "active",
   "start": "2026-12-09",
   "days": [
    "2026-12-09"
   ],
-  "final": false,
+  "final": true,
   "rules_version": "1.4 (9 Dec 2026)",
   "claude_log_intact": true,
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 373
+  "tape_snapshots": 374
  }
 }

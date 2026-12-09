@@ -1,6 +1,7 @@
 {
- "status": "validation",
- "start": null,
+ "status": "active",
+ "start": "2026-12-09",
  "first_candidate_session": "2026-12-09",
- "note": "status 'validation' until every activation check in results/comp/activation.md passes on a full live session; then status 'active' and start = that session (the same date for both traders). Results before start are never counted."
+ "note": "status 'validation' until every activation check in results/comp/activation.md passes on a full live session; then status 'active' and start = that session (the same date for both traders). Results before start are never counted.",
+ "activated_by": "all activation checks passed on 2026-12-09"
 }
