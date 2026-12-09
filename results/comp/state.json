@@ -11,7 +11,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 252
+  "tape_snapshots": 255
  },
  "metrics": {
   "ATLAS": {
@@ -40,14 +40,14 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 28017.03,
+   "capital_now": 27767.42,
    "realised": -2982.97,
-   "unrealised_gross": 0.0,
+   "unrealised_gross": -221.0,
    "net_pnl_realised": -2982.97,
    "return_pct": -9.62,
-   "equity_return_pct": -9.62,
+   "equity_return_pct": -10.43,
    "trades": 2,
-   "open_positions": 0,
+   "open_positions": 1,
    "gross_pnl": -2834.0,
    "charges": 148.97,
    "gross_profit": 0.0,
@@ -87,20 +87,62 @@
      "net": -2982.97
     }
    },
-   "charges_incl_open": 148.97,
-   "max_drawdown_pct": -9.62,
-   "max_drawdown_rs": -2982.97,
+   "charges_incl_open": 177.58,
+   "max_drawdown_pct": -10.43,
+   "max_drawdown_rs": -3232.58,
    "capital_utilisation_avg_pct": 39.6,
    "capital_utilisation_max_pct": 47.3,
-   "share_of_snapshots_in_position_pct": 14.3
+   "share_of_snapshots_in_position_pct": 15.3
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": []
+  "CLAUDE": [
+   {
+    "id": "C-20261209-03",
+    "strategy": "discretionary",
+    "symbol": "NFO:NIFTY26D1525900PE",
+    "index": "NIFTY",
+    "type": "PE",
+    "expiry": "2026-12-15",
+    "strike": 25900.0,
+    "lot": 65.0,
+    "exch": "NFO",
+    "qty": 65,
+    "entry_px": 171.0,
+    "buy_charges": 28.60657391,
+    "decided": "2026-12-09 12:50:03",
+    "opened": "2026-12-09 13:29:02",
+    "stop_px": 163.0,
+    "planned_loss": 592.55,
+    "targets": [],
+    "idx_stop": {
+     "dir": "above",
+     "level": 25900
+    },
+    "idx_target": {
+     "dir": "below",
+     "level": 25820
+    },
+    "time_exit": "15:10",
+    "trail": {
+     "after": 195,
+     "gap": 15
+    },
+    "check_times": null,
+    "max_bars": null,
+    "bar": null,
+    "thesis": "Conditional breakdown: only if NIFTY breaks the day low 25,887 and the 25,900 put-writer line (7.8M OI) to 25,880, writers must cover and the pinned range resolves down toward 25,820.",
+    "invalidation": "NIFTY back above 25,900 after triggering.",
+    "sold": [],
+    "mark": 167.6,
+    "mark_t": "2026-12-09 13:31:02",
+    "best_bid": 170.55
+   }
+  ]
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 28017.03
+  "CLAUDE": 16873.42
  }
 }
