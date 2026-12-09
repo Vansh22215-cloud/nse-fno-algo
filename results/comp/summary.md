@@ -1,6 +1,6 @@
 # ATLAS vs Claude - NOT ACTIVE - validation run, nothing here counts
 
-Rules 1.3 (8 Dec 2026) · start 2026-12-10 · tape days none · 0 snapshots · Claude decision log intact: True
+Rules 1.3 (8 Dec 2026) · start 2026-12-09 · tape days 2026-12-09 · 4 snapshots · Claude decision log intact: True
 
 | Metric | ATLAS | Claude |
 |---|---:|---:|
@@ -11,8 +11,8 @@ Rules 1.3 (8 Dec 2026) · start 2026-12-10 · tape days none · 0 snapshots · C
 | Trades closed | 0 | 0 |
 | Win rate % | None | None |
 | Charges | 0.0 | 0.0 |
-| Max drawdown % |  |  |
+| Max drawdown % | 0.0 | 0.0 |
 | Profit factor |  |  |
 | Open positions | 0 | 0 |
 
-Sessions so far: 0. No winner is declared before the 20-session review (next review at 20 sessions).
+Sessions so far: 1. No winner is declared before the 20-session review (next review at 20 sessions).
