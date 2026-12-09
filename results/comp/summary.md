@@ -1,6 +1,6 @@
 # ATLAS vs Claude - NOT ACTIVE - validation run, nothing here counts
 
-Rules 1.4 (9 Dec 2026) · start 2026-12-09 · tape days 2026-12-09 · 337 snapshots · Claude decision log intact: True
+Rules 1.4 (9 Dec 2026) · start 2026-12-09 · tape days 2026-12-09 · 340 snapshots · Claude decision log intact: True
 
 | Metric | ATLAS | Claude |
 |---|---:|---:|
