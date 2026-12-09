@@ -1,21 +1,24 @@
-📊 **NIFTY read 10:25** - 25,944.8 (+0.03% / +0.02 ATR from open)
-State: **sideways** since 10:20 (before: no clear state)
-Range used 0.34 of a normal day (ATR 381 pts) · -0.10 ATR from TWAP 25,985 · at 25% of today's range
+📊 **NIFTY read 11:25** - 25,939.7 (+0.01% / +0.00 ATR from open)
+State: **sideways** since 11:25 (before: volatility contraction)
+Range used 0.41 of a normal day (ATR 381 pts) · -0.03 ATR from TWAP 25,951 · at 34% of today's range
 Levels:
-  last week's high 26,151 (+206) - untouched
-  yesterday's high 26,142 (+197) - untouched
-  30-min opening-range high 26,037 (+92) - sweep
-  round 100 above the open 26,000 (+55) - break
-  yesterday's close 25,935 (-10) - untouched
-  round 100 below the open 25,900 (-45) - untouched
-  30-min opening-range low 25,913 (-32) - untouched
-  yesterday's low 25,874 (-71) - untouched
-  last week's low 25,457 (-488) - untouched
+  last week's high 26,151 (+211) - untouched
+  yesterday's high 26,142 (+202) - untouched
+  30-min opening-range high 26,037 (+97) - sweep
+  round 100 above the open 26,000 (+60) - break
+  yesterday's close 25,935 (-4) - break → retest
+  round 100 below the open 25,900 (-40) - break → fail
+  30-min opening-range low 25,913 (-27) - break → retest
+  yesterday's low 25,874 (-66) - untouched
+  last week's low 25,457 (-483) - untouched
 Today's events (tested history, futures, after costs):
-  09:40 OR15H_BREAK BUY - n 1,068, reached 1R 48%, net 2023-26 -0.33R (-13 pts) → no tested edge
-  09:40 R100U_BREAK BUY - n 844, reached 1R 44%, net 2023-26 -0.29R (-16 pts) → no tested edge
-  09:50 OR30H_SWEEP SELL - n 558, reached 1R 42%, net 2023-26 -0.87R (-17 pts) → no tested edge
-P(day high already in) 49% · P(day low already in) 17% (model, out-of-sample AUC .85 - context, not a signal)
+  10:50 R100D_BREAK SELL - n 983, reached 1R 46%, net 2023-26 -0.11R (-9 pts) → no tested edge
+  10:55 R100D_FAIL BUY - n 415, reached 1R 40%, net 2023-26 -0.61R (-19 pts) → no tested edge
+  11:05 OR15L_RETEST SELL - n 349, reached 1R 65%, net 2023-26 +0.04R (-3 pts) → no tested edge
+  11:05 OR30L_RETEST SELL - n 301, reached 1R 62%, net 2023-26 -0.17R (-2 pts) → no tested edge
+  11:05 DLX_RETEST SELL - n 246, reached 1R 65%, net 2023-26 -0.59R (-9 pts) → no tested edge
+  11:20 COMPRESSION_BREAK BUY - n 1,879, reached 1R 42%, net 2023-26 -0.34R (-12 pts) → no tested edge
+P(day high already in) 55% · P(day low already in) 28% (model, out-of-sample AUC .85 - context, not a signal)
 **Tested rules** (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 **Decision: NO TRADE now** - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
