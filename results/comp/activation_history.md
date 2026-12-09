@@ -1,2 +1,2 @@
 - 2026-12-08: failed: Minute snapshots 09:15-15:29
-- 2026-12-09: failed: Minute snapshots 09:15-15:29, NIFTY spot quote in every snapshot, NIFTY near-the-money options two-sided, NIFTY contract specs from the exchange list, SENSEX spot quote in every snapshot, SENSEX near-the-money options two-sided, SENSEX contract specs from the exchange list
+- 2026-12-09: (VOID - a late GitHub timer ran the final check at 03:26 IST, before the session; its result and its move of the candidate day to 10 Dec were undone at 08:55 IST. 9 Dec is checked after its close.)

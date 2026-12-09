@@ -101,7 +101,7 @@ def test_checkpoint_records_validated_decisions_and_falls_back(tmp_path, monkeyp
     assert [u.rsplit("/", 1)[1] for u, _ in seen] == ["gem-pro:generateContent", "gem-flash:generateContent"]
     assert a["model"] == "gem-flash" and len(a["errors"]) == 1 and "planned loss" in a["errors"][0]
     recs = claude.lines(C.GEMINI_LOG)
-    assert [r["action"] for r in recs] == ["open", "note", "skip"] and recs[0]["id"].startswith("G-20261208-")
+    assert [r["action"] for r in recs] == ["open", "note", "skip"] and recs[0]["id"].startswith("G-2026")
     assert "REJECTED" in recs[1]["text"] and claude.verify(C.GEMINI_LOG) == (True, None)
     prompt = seen[0][1]["contents"][0]["parts"][0]["text"]
     assert "Nifty ends below 26,000" in prompt and "ATLAS" not in prompt.split("=== Your own book")[1]

@@ -127,8 +127,18 @@ def _seen():
         return {}
 
 
+def too_early(day, now=None):
+    """The checks judge a whole session, so they must not run before that session has closed (a late GitHub timer
+    once fired the 15:42 final run at 03:26 IST the next day and failed an untraded day)."""
+    now = now or claude.ist_now()
+    return f"{now:%F}" == str(day) and f"{now:%H:%M}" < "15:30" or f"{now:%F}" < str(day)
+
+
 def main():
     day = sys.argv[1]
+    if too_early(day):
+        print(f"not validating {day}: the session has not closed yet (IST {claude.ist_now():%F %H:%M})")
+        return
     archive_day(day)
     res = checks(day)
     allok = all(ok for _, ok, _ in res)

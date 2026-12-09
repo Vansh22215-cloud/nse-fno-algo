@@ -272,3 +272,11 @@ def test_validation_day_books_are_archived(tmp_path):
     assert (d / "summary.md").read_text() == "day summary"
     assert (d / "claude" / "book.md").read_text() == "claude book"
     assert not (d / "state.json").exists()                     # missing files are skipped, never invented
+
+
+def test_validation_never_runs_before_the_session_closed():
+    from algo.comp.validate import too_early
+    assert too_early("2026-12-09", datetime(2026, 12, 9, 3, 26))
+    assert too_early("2026-12-09", datetime(2026, 12, 8, 23, 0))
+    assert not too_early("2026-12-09", datetime(2026, 12, 9, 15, 42))
+    assert not too_early("2026-12-08", datetime(2026, 12, 9, 3, 26))
