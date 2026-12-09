@@ -28,3 +28,4 @@
 - 15:05 SKIP: flat into the close.
 - 15:20 REVIEW: flat. Day +₹4,494 (W +5,909; L -773, -642; 1 unfilled). Next time: fewer range-day afternoon trades; premium stops consistent with the index stops.
 - 09:20 SKIP: wide first 3 minutes (25,913-25,997) under the 26,000 pivot; waiting for the opening range. Triggers: acceptance above 26,000 (calls toward 26,140-26,150), below 25,874 (puts).
+- 09:34 SKIP: 25,950-25,990 compression on VWAP under 26,000; equal CE/PE writing at 26000 = pin. Waiting for acceptance above 26,000 or a break of 25,913.
