@@ -41,3 +41,4 @@
 - 11:34 Stand down for the day: realised -₹2,983 (C-02 exit filled 148.45, net -₹1,569), only ₹117 of daily-loss room left, so no new risk can fit under the ₹3,100 cap.
 - 11:49 Still stood down (daily cap room ₹117). NIFTY 25,955 mid-range.
 - 12:04 Still stood down (daily cap).
+- 12:20 Still stood down (daily cap). Reviewed the 09:40 SENSEX range breakout: it peaked 09:48 and failed by 09:56, so the whole move fit between two 15-min checkpoints and I entered NIFTY at its top. Lesson: on range days, take quick profit at the first spike instead of holding for the far target.
