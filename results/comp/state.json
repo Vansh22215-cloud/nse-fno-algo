@@ -11,7 +11,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 285
+  "tape_snapshots": 288
  },
  "metrics": {
   "ATLAS": {
@@ -40,35 +40,35 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 28453.17,
-   "realised": -2982.97,
-   "unrealised_gross": 464.75,
-   "net_pnl_realised": -2982.97,
-   "return_pct": -9.62,
-   "equity_return_pct": -8.22,
-   "trades": 2,
-   "open_positions": 1,
-   "gross_pnl": -2834.0,
-   "charges": 148.97,
+   "capital_now": 27398.52,
+   "realised": -3601.47,
+   "unrealised_gross": 0.0,
+   "net_pnl_realised": -3601.47,
+   "return_pct": -11.62,
+   "equity_return_pct": -11.62,
+   "trades": 3,
+   "open_positions": 0,
+   "gross_pnl": -3380.0,
+   "charges": 221.47,
    "gross_profit": 0.0,
-   "gross_loss": -2982.97,
+   "gross_loss": -3601.47,
    "wins": 0,
-   "losses": 2,
+   "losses": 3,
    "win_rate": 0.0,
    "avg_win": null,
-   "avg_loss": -1491.49,
+   "avg_loss": -1200.49,
    "largest_win": null,
    "largest_loss": -1569.0,
    "profit_factor": 0.0,
-   "avg_return_per_trade_pct": -4.811,
-   "avg_planned_loss": 1405.53,
+   "avg_return_per_trade_pct": -3.873,
+   "avg_planned_loss": 1134.53,
    "max_consecutive_wins": 0,
-   "max_consecutive_losses": 2,
-   "avg_minutes_in_trade": 18.0,
+   "max_consecutive_losses": 3,
+   "avg_minutes_in_trade": 23.7,
    "by_underlying": {
     "NIFTY": {
-     "trades": 2,
-     "net": -2982.97
+     "trades": 3,
+     "net": -3601.47
     }
    },
    "by_CE_PE": {
@@ -77,72 +77,30 @@
      "net": -1413.97
     },
     "PE": {
-     "trades": 1,
-     "net": -1569.0
+     "trades": 2,
+     "net": -2187.5
     }
    },
    "by_expiry": {
     "3-7 days": {
-     "trades": 2,
-     "net": -2982.97
+     "trades": 3,
+     "net": -3601.47
     }
    },
-   "charges_incl_open": 177.58,
-   "max_drawdown_pct": -10.43,
-   "max_drawdown_rs": -3232.58,
+   "charges_incl_open": 221.48,
+   "max_drawdown_pct": -11.62,
+   "max_drawdown_rs": -3601.48,
    "capital_utilisation_avg_pct": 39.5,
    "capital_utilisation_max_pct": 47.3,
-   "share_of_snapshots_in_position_pct": 24.2
+   "share_of_snapshots_in_position_pct": 24.7
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": [
-   {
-    "id": "C-20261209-03",
-    "strategy": "discretionary",
-    "symbol": "NFO:NIFTY26D1525900PE",
-    "index": "NIFTY",
-    "type": "PE",
-    "expiry": "2026-12-15",
-    "strike": 25900.0,
-    "lot": 65.0,
-    "exch": "NFO",
-    "qty": 65,
-    "entry_px": 171.0,
-    "buy_charges": 28.60657391,
-    "decided": "2026-12-09 12:50:03",
-    "opened": "2026-12-09 13:29:02",
-    "stop_px": 166.0,
-    "planned_loss": 592.55,
-    "targets": [],
-    "idx_stop": {
-     "dir": "above",
-     "level": 25885
-    },
-    "idx_target": {
-     "dir": "below",
-     "level": 25820
-    },
-    "time_exit": "15:10",
-    "trail": {
-     "after": 195,
-     "gap": 15
-    },
-    "check_times": null,
-    "max_bars": null,
-    "bar": null,
-    "thesis": "Conditional breakdown: only if NIFTY breaks the day low 25,887 and the 25,900 put-writer line (7.8M OI) to 25,880, writers must cover and the pinned range resolves down toward 25,820.",
-    "invalidation": "NIFTY back above 25,900 after triggering.",
-    "sold": [],
-    "mark": 178.15,
-    "mark_t": "2026-12-09 14:01:02",
-    "best_bid": 183.2
-   }
-  ]
+  "CLAUDE": []
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 16873.42
+  "CLAUDE": 27398.52
  }
 }
