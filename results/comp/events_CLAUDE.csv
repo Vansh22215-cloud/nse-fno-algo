@@ -1,2 +1,3 @@
-trader,t,id,event,detail
-CLAUDE,2026-12-09 11:21:02,C-20261209-02,close_ignored,no open position with this id
+trader,t,id,event,detail,reason
+CLAUDE,2026-12-09 11:21:02,C-20261209-02,close_ignored,no open position with this id,
+CLAUDE,2026-12-09 13:05:02,C-20261209-04,cancelled,pending order withdrawn,Replaced by a SENSEX 1-day-to-expiry breakout order (C-05): SENSEX is the stronger instrument on expiry eve and its trigger is nearer. Keeping both would double the bullish risk.

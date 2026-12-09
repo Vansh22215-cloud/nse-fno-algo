@@ -9,3 +9,4 @@
 
 ## Unfilled / rejected / modified (last 10)
 - 2026-12-09 11:21:02 C-20261209-02 close_ignored: no open position with this id
+- 2026-12-09 13:05:02 C-20261209-04 cancelled: pending order withdrawn
