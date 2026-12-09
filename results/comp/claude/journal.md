@@ -29,3 +29,4 @@
 - 15:20 REVIEW: flat. Day +₹4,494 (W +5,909; L -773, -642; 1 unfilled). Next time: fewer range-day afternoon trades; premium stops consistent with the index stops.
 - 09:20 SKIP: wide first 3 minutes (25,913-25,997) under the 26,000 pivot; waiting for the opening range. Triggers: acceptance above 26,000 (calls toward 26,140-26,150), below 25,874 (puts).
 - 09:34 SKIP: 25,950-25,990 compression on VWAP under 26,000; equal CE/PE writing at 26000 = pin. Waiting for acceptance above 26,000 or a break of 25,913.
+- 09:49 OPEN C-20261209-01: 15-Dec 26050 CE x65, limit 221.5. Acceptance above 26,000 since 09:38 (higher lows, above VWAP), 26000 PE writing +5.4M and CE covering, SENSEX new high. Index stop 25,995 / premium stop 199.5 (consistent), target 268 (~26,140), trail after 245.
