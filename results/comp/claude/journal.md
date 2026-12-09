@@ -39,3 +39,4 @@
 - 11:20 CLOSE C-02 (25900 PE, bid ~151 vs 171.5 entry): the break of 25,913 had no follow-through, 25,900 put writers held (+3.91M) and NIFTY reclaimed 25,913. Exited at the wrong_if instead of waiting 2 points for the stop.
 - Lesson of the day so far: both breakouts of a pinned 26,042-25,887 range failed. On a day with heavy writing on both sides of the ATM strike, a range break needs OI confirmation that the pinned strike's writers are covering, not just a price close outside the range.
 - 11:34 Stand down for the day: realised -₹2,983 (C-02 exit filled 148.45, net -₹1,569), only ₹117 of daily-loss room left, so no new risk can fit under the ₹3,100 cap.
+- 11:49 Still stood down (daily cap room ₹117). NIFTY 25,955 mid-range.
