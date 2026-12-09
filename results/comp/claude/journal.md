@@ -51,3 +51,4 @@
 - 13:49 C-03 bid 174 (+3), NIFTY 25,863. Call writers piling in at 25,900/25,850, put writers covering: the breakdown is real. Tightened index stop to 25,885 and premium stop to 166; target 25,820 unchanged.
 - 14:04 C-03 stopped by the premium stop (166, filled 162.6) while NIFTY (25,874) never hit my 25,885 index stop: −₹618. Mistake: I tightened the premium stop to a level the option reached before the index level, so the index stop never mattered (put IV falling as writers covered). Rule for me: when tightening, the premium stop must sit below the option price implied at the index stop, not above it. Day −₹3,601, past the ₹3,100 limit: done for today.
 - 14:19 Done for the day (−₹3,601). No positions.
+- 14:34 Done for the day. No positions.
