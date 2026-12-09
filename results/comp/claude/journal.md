@@ -55,3 +55,4 @@
 - 14:49 Done for the day. No positions.
 - 15:04 Done for the day. No positions.
 - 15:20 Review: flat. Day −₹3,601 (3 trades, 3 losses). Evening review to follow.
+- Evening: 3rd friend trade, same 09:36-09:48 move: NIFTY 15-Dec 26000 CE bought ~222 at 09:37 on the break of the 8 Dec range high (~25,996), SL 210.8 → 217.7, target 253.65. Real tape: peak bid 250.7 at 09:48 (target missed by 3), back to 211 by 10:00. All three friend trades = one setup: previous-day range-high break in the first 45 min, SL under the breakout candle, book within ~10 min. To test on history before trusting it.
