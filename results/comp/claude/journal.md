@@ -33,3 +33,4 @@
 - 09:56 C-01 STOPPED at 197.4 (-₹1,414): the 26,000 breakout failed at 26,042 and NIFTY fell back below 26,000 in 8 minutes. Stops worked as planned (index stop and premium stop matched).
 - 10:04 SKIP: back inside 25,913-26,042, below VWAP; call writers sold the rally, put writers still at 26000 = pin. My mistake: at 09:34 I had read equal CE/PE writing at 26000 as a pin, then bought a 40-point extension of a 10-minute break into it. Lesson: on a pin day, wait for a retest of the breakout level that holds, or a move far enough that the pin writers cover, before buying.
 - 10:20 SKIP: 25,953-25,994 chop on VWAP; 26000 CE and PE both written (+5.0M / +5.6M) = pin. Need a range break (26,042 up with a held retest, 25,913 down).
+- 10:34 SKIP: NIFTY 25,923 drifting down to the 25,913 day low, lower highs, SENSEX on its low. At support with 25,900 PE writing, so no put yet. Trigger: 5-min close < 25,910 (SENSEX < 84,520) or a failed bounce to 25,950-25,960.
