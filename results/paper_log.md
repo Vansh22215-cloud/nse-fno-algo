@@ -467,3 +467,31 @@ P(day high already in) 70% · P(day low already in) 27% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-09 13:23** 🔴 <b>EXIT KPITTECH</b> - stock hit its target (₹592.90)
+👉 Square off now: SELL 45 KPITTECH (MIS) at market
+
+**2026-12-09 13:23** 📊 <b>NIFTY read 13:25</b> - 25,890.2 (-0.18% / -0.12 ATR from open)
+State: <b>no clear state</b> since 13:25 (before: sideways)
+Range used 0.42 of a normal day (ATR 381 pts) · -0.14 ATR from TWAP 25,942 · at 6% of today's range
+Levels:
+  last week's high 26,151 (+260) - untouched
+  yesterday's high 26,142 (+252) - untouched
+  30-min opening-range high 26,037 (+146) - sweep
+  round 100 above the open 26,000 (+110) - break
+  yesterday's close 25,935 (+45) - break → retest
+  round 100 below the open 25,900 (+10) - break → fail
+  30-min opening-range low 25,913 (+23) - break → retest
+  yesterday's low 25,874 (-16) - untouched
+  last week's low 25,457 (-433) - untouched
+Today's events (tested history, futures, after costs):
+  11:05 OR15L_RETEST SELL - n 349, reached 1R 65%, net 2023-26 +0.04R (-3 pts) → no tested edge
+  11:05 OR30L_RETEST SELL - n 301, reached 1R 62%, net 2023-26 -0.17R (-2 pts) → no tested edge
+  11:05 DLX_RETEST SELL - n 246, reached 1R 65%, net 2023-26 -0.59R (-9 pts) → no tested edge
+  11:20 COMPRESSION_BREAK BUY - n 1,879, reached 1R 42%, net 2023-26 -0.34R (-12 pts) → no tested edge
+  12:10 COMPRESSION_BREAK SELL - n 1,855, reached 1R 42%, net 2023-26 -0.34R (-10 pts) → no tested edge
+  13:20 DLX_SWEEP BUY - n 548, reached 1R 39%, net 2023-26 -1.06R (-20 pts) → no tested edge
+P(day high already in) 86% · P(day low already in) 18% (model, out-of-sample AUC .85 - context, not a signal)
+<b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
+  Afternoon trend: not active today (only on expiry day / the day before).
+<b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).

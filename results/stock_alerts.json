@@ -299,7 +299,7 @@
    "px_in": 571.3,
    "stop": 564.1,
    "t_in": "2026-12-09 10:45:00",
-   "exited": false,
+   "exited": true,
    "alerted": "2026-12-09 10:50:56.986551",
    "opt": "KPITTECH26DEC560CE",
    "opt_invested": 21700,
