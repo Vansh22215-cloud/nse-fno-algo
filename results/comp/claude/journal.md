@@ -48,3 +48,4 @@
 - 13:04 Cancelled C-04 (NIFTY call breakout). New C-05: buy SENSEX 10-Dec 84700 CE only if SENSEX > 84,680 (afternoon high 84,672), till 14:45; index stop 84,610, target 84,900; risk ~₹760. C-03 (NIFTY put below 25,880) still waiting. Put writers adding at 84,600/84,700 = bullish lean.
 - 13:19 SENSEX new day low 84,394; NIFTY 25,885 at the day low. C-03 put order 5 pts from its 25,880 trigger. No change.
 - 13:34 C-03 triggered 13:29 (NIFTY 25,877), filled 171.0; now bid 169.45, NIFTY 25,875. 25900 PE OI falling (-340K): put writers covering, supports the break. Holding with index stop 25,900 / target 25,820. Cancelled C-05 (SENSEX call).
+- 13:49 C-03 bid 174 (+3), NIFTY 25,863. Call writers piling in at 25,900/25,850, put writers covering: the breakdown is real. Tightened index stop to 25,885 and premium stop to 166; target 25,820 unchanged.
