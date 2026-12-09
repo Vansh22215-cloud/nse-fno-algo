@@ -18,6 +18,9 @@ Execution (identical for ATLAS and Claude):
     premium targets (bid >= target, partial quantities allowed), trailing stop, underlying stop / target (index LTP),
     time exit, and the FLAT_BY square-off for positions that may not stay overnight. If the tape ends early (data gap)
     an intraday position is closed at the day's last snapshot and the row is flagged.
+  * conditional entries (rules 1.4): an open order with a trigger stays dormant until a snapshot after its decision
+    shows the index LTP beyond the trigger level, then fills by the rules above; untriggered by valid_until -> expired.
+    A cancel withdraws a pending (unfilled) order.
 The engine is a pure function of (tape, orders): re-running it after a restart rebuilds exactly the same books."""
 import json
 import math
@@ -147,8 +150,30 @@ def simulate(orders, tape, upto=None, final=False):
             for pid in list(b.open):
                 _check_exits(b, b.open[pid], ts, q, spot, last_of_day)
         keep = []
+        cancels = [o for o in pend if o["action"] == "cancel"]
+        for c in cancels:                                         # 2a) withdraw pending orders
+            b = books[c["trader"]]
+            hit = [o for o in pend if o["action"] == "open" and o["id"] == c["id"] and o["trader"] == c["trader"]]
+            for o in hit:
+                pend.remove(o)
+            b.ev(ts, c["id"], "cancelled" if hit else "cancel_ignored",
+                 "pending order withdrawn" if hit else "no pending order with this id", reason=c.get("reason", ""))
+            pend.remove(c)
         for o in pend:                                            # 2) orders decided before this snapshot
             b = books[o["trader"]]
+            tr = o.get("trigger")
+            if o["action"] == "open" and tr and not o.get("armed"):
+                if ts.strftime("%H:%M") > tr.get("valid_until", C.FLAT_BY) or ts.date() > pd.Timestamp(o["t"]).date():
+                    b.ev(ts, o["id"], "expired", f"trigger {tr['index']} {tr['dir']} {tr['level']:,.2f} not reached "
+                         f"by {tr.get('valid_until', C.FLAT_BY)}")
+                    continue
+                s = spot.get(tr["index"])
+                if s is None or s != s or not ((tr["dir"] == "above" and s > tr["level"]) or
+                                               (tr["dir"] == "below" and s < tr["level"])):
+                    keep.append(o)
+                    continue
+                o["armed"] = True
+                b.ev(ts, o["id"], "triggered", f"{tr['index']} {s:,.2f} {tr['dir']} {tr['level']:,.2f}")
             done = _do_order(b, o, ts, q, spot)
             if not done:
                 o["tries"] += 1

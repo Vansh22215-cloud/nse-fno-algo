@@ -7,13 +7,19 @@ previous line), so an edited or deleted past decision is detected (verify). The 
 snapshot taken after its timestamp.
 
   python -m algo.comp.claude show                 market now + Claude's own book (never the ATLAS book or signals)
-  python -m algo.comp.claude decide '<json>'      open | modify | close | skip | review | note
+  python -m algo.comp.claude decide '<json>'      open | modify | close | cancel | skip | review | note
   python -m algo.comp.claude verify
 
 open requires: symbol (from results/comp/market/chain_<IX>.csv), qty (lots x lot size), limit (max premium),
 stop_px (premium stop), direction, thesis, observations, invalidation, wrong_if, exit_plan; optional targets
 [{px, qty}], trail {after, gap}, idx_stop {level, dir}, idx_target {level, dir}, time_exit "HH:MM".
-The planned loss at the limit (entry) and the stop, incl. both orders' charges, must be <= Rs 1,550 (5%)."""
+The planned loss at the limit (entry) and the stop, incl. both orders' charges, must be <= Rs 1,550 (5%).
+
+Conditional (breakout) entry, rules 1.4: an open may carry trigger {"index": "NIFTY"|"SENSEX", "dir": "above"|"below",
+"level": <index level>, "valid_until": "HH:MM"}. The engine keeps the order dormant and checks the index LTP on every
+minute snapshot after the decision; the first snapshot where the index is above (below) the level arms it, and it then
+fills like any other order (ask depth, <= limit, FILL_TRIES). Not triggered by valid_until (default the square-off
+time) -> recorded as expired. cancel {id, reason} withdraws a not-yet-filled order."""
 import hashlib
 import json
 import sys
@@ -77,7 +83,7 @@ def free_cash(trader="CLAUDE"):
 def validate(d, ch=None, cash=None, trader="CLAUDE"):
     ch = chain() if ch is None else ch
     a = d.get("action")
-    if a not in ("open", "modify", "close", "skip", "review", "note"):
+    if a not in ("open", "modify", "close", "cancel", "skip", "review", "note"):
         return f"unknown action {a}"
     if a == "open":
         miss = [k for k in NEED_OPEN if d.get(k) in (None, "", [])]
@@ -102,10 +108,23 @@ def validate(d, ch=None, cash=None, trader="CLAUDE"):
             return f"needs ~{need:,.0f}, free cash {cash:,.0f}"
         if d.get("time_exit") and d["time_exit"] > C.FLAT_BY:
             return f"time_exit after {C.FLAT_BY}"
+        tr = d.get("trigger")
+        if tr is not None:
+            if not isinstance(tr, dict) or tr.get("dir") not in ("above", "below") or tr.get("index") not in C.UNDERLYINGS:
+                return "trigger needs index (NIFTY/SENSEX), dir (above/below) and level"
+            try:
+                tr["level"] = float(tr["level"])
+            except Exception:
+                return "trigger level must be a number"
+            if not str(d["symbol"]).split(":")[1].startswith(tr["index"]):
+                return "trigger index must be the option's own index"
+            tr["valid_until"] = tr.get("valid_until") or C.FLAT_BY
+            if tr["valid_until"] > C.FLAT_BY:
+                return f"trigger valid_until after {C.FLAT_BY}"
         d["planned_loss_at_limit"] = round(pl, 2)
-    if a in ("modify", "close", "review") and not d.get("id"):
+    if a in ("modify", "close", "cancel", "review") and not d.get("id"):
         return "id required"
-    if a in ("modify", "close", "skip") and not d.get("reason"):
+    if a in ("modify", "close", "cancel", "skip") and not d.get("reason"):
         return "reason required"
     return None
 
@@ -150,7 +169,7 @@ def _snap_ref():
 def orders(start, path=None, trader="CLAUDE"):
     out = []
     for r in lines(path or log_path(trader)):
-        if r["t"][:10] < str(start) or r["action"] not in ("open", "modify", "close"):
+        if r["t"][:10] < str(start) or r["action"] not in ("open", "modify", "close", "cancel"):
             continue
         o = dict(r, trader=trader)
         for k in ("limit", "stop_px"):

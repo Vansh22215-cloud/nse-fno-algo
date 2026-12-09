@@ -69,14 +69,20 @@ def messages(day, status=None):
     out = []
     note = "" if status == "active" else "\n<i>⚪ validation day, does not count</i>"
     for r in claude.lines(C.CLAUDE_LOG) if C.CLAUDE_LOG.exists() else []:
-        if r["t"][:10] != day or r["action"] not in ("open", "close", "modify"):
+        if r["t"][:10] != day or r["action"] not in ("open", "close", "modify", "cancel"):
             continue
         a, hm = r["action"], r["t"][11:16]
         if a == "open":
-            L = [_head("CLAUDE", "📝", "ORDER: BUY", hm), f"<b>{_e(pretty(r['symbol']))}</b>",
-                 f"Qty: {r['qty']}", f"Limit: {r['limit']}", f"Stop: {r['stop_px']}",
+            tr = r.get("trigger")
+            L = [_head("CLAUDE", "📝", "ORDER: BUY" + (" IF BREAKOUT" if tr else ""), hm),
+                 f"<b>{_e(pretty(r['symbol']))}</b>"]
+            if tr:
+                L.append(f"⏳ Only if {tr['index']} goes {tr['dir']} <b>{tr['level']:,.0f}</b> (till {tr.get('valid_until', '')})")
+            L += [f"Qty: {r['qty']}", f"Limit: {r['limit']}", f"Stop: {r['stop_px']}",
                  f"Max loss: ₹{r.get('planned_loss_at_limit', 0):,.0f}", "",
                  f"💡 {_short(r.get('thesis'))}", f"❌ Wrong if: {_short(r.get('wrong_if') or r.get('invalidation'), 120)}"]
+        elif a == "cancel":
+            L = [_head("CLAUDE", "🚫", "CANCEL ORDER", hm), f"<b>{_e(r['id'])}</b>", "", f"💡 {_short(r.get('reason'))}"]
         elif a == "close":
             L = [_head("CLAUDE", "📝", "ORDER: EXIT", hm), f"<b>{_e(r['id'])}</b>", f"Qty: {r.get('qty', 'all')}", "",
                  f"💡 {_short(r.get('reason'))}"]
@@ -114,10 +120,11 @@ def messages(day, status=None):
                           f"Day so far: {_rs(day_net)}"]
             out.append((k, n, str(f["t"]), "\n".join(L) + note))
         for e in _csv(f"events_{n}.csv"):
-            if str(e["t"])[:10] != day or e["event"] not in ("unfilled", "ineligible"):
+            if str(e["t"])[:10] != day or e["event"] not in ("unfilled", "ineligible", "triggered", "expired"):
                 continue
             k = f"ev|{n}|{e['id']}|{e['t']}|{e['event']}"
-            what = "NOT FILLED" if e["event"] == "unfilled" else "SIGNAL NOT ELIGIBLE"
+            what = {"unfilled": "NOT FILLED", "ineligible": "SIGNAL NOT ELIGIBLE", "triggered": "⚡ BREAKOUT TRIGGERED",
+                    "expired": "BREAKOUT ORDER EXPIRED"}[e["event"]]
             out.append((k, n, str(e["t"]), "\n".join([_head(n, "⚠️", what, str(e["t"])[11:16]),
                                                         f"<b>{_e(e['id'])}</b>", _e(e["detail"])])))
     return sorted(out, key=lambda x: x[2])
