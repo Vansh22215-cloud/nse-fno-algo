@@ -1,103 +1,63 @@
 {
- "cash": 18409.91,
+ "cash": 28017.03,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 28224.91,
-  "realised": -1413.97,
-  "unrealised_gross": -1332.5,
-  "net_pnl_realised": -1413.97,
-  "return_pct": -4.56,
-  "equity_return_pct": -8.95,
-  "trades": 1,
-  "open_positions": 1,
-  "gross_pnl": -1335.75,
-  "charges": 78.22,
+  "capital_now": 28017.03,
+  "realised": -2982.97,
+  "unrealised_gross": 0.0,
+  "net_pnl_realised": -2982.97,
+  "return_pct": -9.62,
+  "equity_return_pct": -9.62,
+  "trades": 2,
+  "open_positions": 0,
+  "gross_pnl": -2834.0,
+  "charges": 148.97,
   "gross_profit": 0.0,
-  "gross_loss": -1413.97,
+  "gross_loss": -2982.97,
   "wins": 0,
-  "losses": 1,
+  "losses": 2,
   "win_rate": 0.0,
   "avg_win": null,
-  "avg_loss": -1413.97,
+  "avg_loss": -1491.49,
   "largest_win": null,
-  "largest_loss": -1413.97,
+  "largest_loss": -1569.0,
   "profit_factor": 0.0,
-  "avg_return_per_trade_pct": -4.561,
-  "avg_planned_loss": 1277.73,
+  "avg_return_per_trade_pct": -4.811,
+  "avg_planned_loss": 1405.53,
   "max_consecutive_wins": 0,
-  "max_consecutive_losses": 1,
-  "avg_minutes_in_trade": 6.0,
+  "max_consecutive_losses": 2,
+  "avg_minutes_in_trade": 18.0,
   "by_underlying": {
    "NIFTY": {
-    "trades": 1,
-    "net": -1413.97
+    "trades": 2,
+    "net": -2982.97
    }
   },
   "by_CE_PE": {
    "CE": {
     "trades": 1,
     "net": -1413.97
+   },
+   "PE": {
+    "trades": 1,
+    "net": -1569.0
    }
   },
   "by_expiry": {
    "3-7 days": {
-    "trades": 1,
-    "net": -1413.97
+    "trades": 2,
+    "net": -2982.97
    }
   },
-  "charges_incl_open": 106.84,
-  "max_drawdown_pct": -8.95,
-  "max_drawdown_rs": -2775.09,
+  "charges_incl_open": 148.97,
+  "max_drawdown_pct": -9.62,
+  "max_drawdown_rs": -2982.97,
   "capital_utilisation_avg_pct": 39.6,
   "capital_utilisation_max_pct": 47.3,
-  "share_of_snapshots_in_position_pct": 28.2
+  "share_of_snapshots_in_position_pct": 28.3
  },
- "open": [
-  {
-   "id": "C-20261209-02",
-   "strategy": "discretionary",
-   "symbol": "NFO:NIFTY26D1525900PE",
-   "index": "NIFTY",
-   "type": "PE",
-   "expiry": "2026-12-15",
-   "strike": 25900.0,
-   "lot": 65.0,
-   "exch": "NFO",
-   "qty": 65,
-   "entry_px": 171.5,
-   "buy_charges": 28.621213015,
-   "decided": "2026-12-09 10:49:46",
-   "opened": "2026-12-09 10:50:02",
-   "stop_px": 149.0,
-   "planned_loss": 1533.32,
-   "targets": [
-    {
-     "px": 205,
-     "qty": 65
-    }
-   ],
-   "idx_stop": {
-    "dir": "above",
-    "level": 25938
-   },
-   "idx_target": null,
-   "time_exit": "14:45",
-   "trail": {
-    "after": 190,
-    "gap": 12
-   },
-   "check_times": null,
-   "max_bars": null,
-   "bar": null,
-   "thesis": "Range break down, my pre-set trigger: after lower highs all morning (26,042 -> 25,994 -> 25,977 -> 25,939) NIFTY broke the 25,913 day low at 10:42 and has closed below it for 6 minutes (25,908, 25,905, 25,890), now 25,897 below VWAP (~25,970). SENSEX confirms: its day low 84,523 broke, now 84,433. Writers turned: 26000 PE OI fell 5.47M -> 4.71M and 25950 PE 3.59M -> 2.83M (put writers covering) while 26000 CE writing grew to +5.56M. Target yesterday low 25,874 then 25,820.",
-   "invalidation": "NIFTY back above 25,938 (back inside the morning range, above the 10:36-10:40 lower high).",
-   "sold": [],
-   "mark": 151.0,
-   "mark_t": "2026-12-09 11:18:02",
-   "best_bid": 175.1
-  }
- ],
+ "open": [],
  "as_of": {
   "status": "validation",
   "start": "2026-12-09",
@@ -110,6 +70,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 124
+  "tape_snapshots": 127
  }
 }
