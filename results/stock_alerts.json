@@ -292,6 +292,24 @@
    "mis_margin": 5149,
    "mis_fits": true,
    "mis_risk": 349
+  },
+  "KPITTECH": {
+   "strat": "S3 institutional",
+   "side": 1,
+   "px_in": 571.3,
+   "stop": 564.1,
+   "t_in": "2026-12-09 10:45:00",
+   "exited": false,
+   "alerted": "2026-12-09 10:50:56.986551",
+   "opt": "KPITTECH26DEC560CE",
+   "opt_invested": 21700,
+   "opt_fits": false,
+   "real_fits": true,
+   "real_invested": 5142,
+   "mis_qty": 45,
+   "mis_margin": 5142,
+   "mis_fits": true,
+   "mis_risk": 366
   }
  }
 }

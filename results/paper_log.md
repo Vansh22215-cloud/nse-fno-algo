@@ -389,3 +389,17 @@ P(day high already in) 49% · P(day low already in) 17% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-09 10:52** 🟢 BUY <b>KPITTECH</b> | Institutional Momentum (10:45)
+
+📈 Stock Entry: ₹571.30
+
+🏦 <b>INTRADAY (MIS): BUY 45 shares</b>
+- Position: ₹25,708 · margin ~₹5,142
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 45 · trigger ₹564.10
+💰 Risk: ~₹366 with costs (max 5% of your ₹31,155)
+🎯 Target: ₹592.90
+
+📉 Also exit if KPITTECH falls below ₹564.10 · target ₹592.90
+⏰ Exit by 3:15 PM
