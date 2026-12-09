@@ -354,3 +354,38 @@ P(day high already in) 82% · P(day low already in) 59% (model, out-of-sample AU
 gap & go: LONG GODREJPROP26DECFUT x325 in 1857.8 @ 10:20, stop 1836.3, out 1867.4 (15:15) -> Rs +2,637
 S3 institutional: LONG AMBUJACEM26DECFUT x1200 in 374.5 @ 10:25, stop 372.9, out 372.9 (stop) -> Rs -2,280
 gap & go: LONG LODHA26DECFUT x625 in 1222.7 @ 10:25, stop 1200.2, out 1202.0 (15:15) -> Rs -13,549
+
+**2026-12-09 10:23** 🟢 BUY <b>NYKAA</b> | Gap & Go (10:15)
+
+📈 Stock Entry: ₹378.60
+
+🏦 <b>INTRADAY (MIS): BUY 68 shares</b>
+- Position: ₹25,745 · margin ~₹5,149
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 68 · trigger ₹374.10
+💰 Risk: ~₹349 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if NYKAA falls below ₹374.10
+⏰ Exit by 3:15 PM
+
+**2026-12-09 10:23** 📊 <b>NIFTY read 10:25</b> - 25,944.8 (+0.03% / +0.02 ATR from open)
+State: <b>sideways</b> since 10:20 (before: no clear state)
+Range used 0.34 of a normal day (ATR 381 pts) · -0.10 ATR from TWAP 25,985 · at 25% of today's range
+Levels:
+  last week's high 26,151 (+206) - untouched
+  yesterday's high 26,142 (+197) - untouched
+  30-min opening-range high 26,037 (+92) - sweep
+  round 100 above the open 26,000 (+55) - break
+  yesterday's close 25,935 (-10) - untouched
+  round 100 below the open 25,900 (-45) - untouched
+  30-min opening-range low 25,913 (-32) - untouched
+  yesterday's low 25,874 (-71) - untouched
+  last week's low 25,457 (-488) - untouched
+Today's events (tested history, futures, after costs):
+  09:40 OR15H_BREAK BUY - n 1,068, reached 1R 48%, net 2023-26 -0.33R (-13 pts) → no tested edge
+  09:40 R100U_BREAK BUY - n 844, reached 1R 44%, net 2023-26 -0.29R (-16 pts) → no tested edge
+  09:50 OR30H_SWEEP SELL - n 558, reached 1R 42%, net 2023-26 -0.87R (-17 pts) → no tested edge
+P(day high already in) 49% · P(day low already in) 17% (model, out-of-sample AUC .85 - context, not a signal)
+<b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
+  Afternoon trend: not active today (only on expiry day / the day before).
+<b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).

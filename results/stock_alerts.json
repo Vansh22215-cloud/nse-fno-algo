@@ -274,5 +274,24 @@
    "mis_risk": 515
   }
  },
- "2026-12-09": {}
+ "2026-12-09": {
+  "NYKAA": {
+   "strat": "gap & go",
+   "side": 1,
+   "px_in": 378.6,
+   "stop": 374.1,
+   "t_in": "2026-12-09 10:15:00",
+   "exited": false,
+   "alerted": "2026-12-09 10:22:10.491898",
+   "opt": "NYKAA26DEC380CE",
+   "opt_invested": 33125,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 5149,
+   "mis_qty": 68,
+   "mis_margin": 5149,
+   "mis_fits": true,
+   "mis_risk": 349
+  }
+ }
 }
