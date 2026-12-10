@@ -1,6 +1,6 @@
 # Options market - all captured sessions (DESCRIPTIVE ONLY, no recommendations)
 
-Per session, index and expiry. Mids, not executable prices. Latest day detail: `results/options_data/2026-12-09_market.md`.
+Per session, index and expiry. Mids, not executable prices. Latest day detail: `results/options_data/2026-12-10_market.md`.
 
 | Day | Index | Expiry | straddle first | last | same-strike change | IV first | IV last | implied move | spot move | realised vol | ATM spread % first | OI CE chg | OI PE chg |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -16,12 +16,16 @@ Per session, index and expiry. Mids, not executable prices. Latest day detail: `
 | 2026-12-09 | BANKNIFTY | next 2027-01-25 | 3,118.20 | 3,096.15 | -1.9% | 16.2 | 16.3 | 4.84% | 0.33% | 28.3 | 2.90 | +20,070 | +6,900 |
 | 2026-12-09 | NIFTY | near 2026-12-15 | 387.68 | 377.18 | -4.6% | 13.2 | 14.1 | 1.49% | 0.15% | 17.1 | 0.25 | +3,917,485 | +8,893,690 |
 | 2026-12-09 | NIFTY | next 2026-12-22 | 556.27 | 554.98 | -1.7% | 13.4 | 13.8 | 2.14% | 0.15% | 17.1 | 0.39 | +236,990 | +577,785 |
+| 2026-12-10 | BANKNIFTY | near 2026-12-29 | 1,953.40 | 1,894.20 | -4.1% | 16.0 | 16.2 | 3.03% | 0.69% | 38.6 | 0.46 | +499,080 | +597,270 |
+| 2026-12-10 | BANKNIFTY | next 2027-01-25 | 3,075.30 | 2,986.65 | -5.2% | 16.3 | 16.0 | 4.77% | 0.69% | 38.6 | 2.40 | +21,780 | +34,200 |
+| 2026-12-10 | NIFTY | near 2026-12-15 | 341.65 | 319.15 | -0.1% | 13.1 | 14.1 | 1.32% | 0.71% | 30.1 | 0.22 | +15,263,430 | +5,034,120 |
+| 2026-12-10 | NIFTY | next 2026-12-22 | 527.48 | 514.35 | -1.9% | 13.4 | 13.9 | 2.03% | 0.71% | 30.1 | 0.49 | +2,550,990 | +3,078,530 |
 
 ## NIFTY vs BANKNIFTY, near vs next (medians over sessions)
 
 | Index | Expiry | sessions | same-strike change | IV 09:20 | ATM spread % | realised vol |
 |---|---|---|---|---|---|---|
-| BANKNIFTY | near | 3 | -1.1% | 16.1 | 0.31 | 34.7 |
-| BANKNIFTY | next | 3 | -1.3% | 16.2 | 1.90 | 34.7 |
-| NIFTY | near | 3 | +6.0% | 12.3 | 0.24 | 25.3 |
-| NIFTY | next | 3 | -1.7% | 13.4 | 0.33 | 25.3 |
+| BANKNIFTY | near | 4 | -2.1% | 16.0 | 0.38 | 38.6 |
+| BANKNIFTY | next | 4 | -1.6% | 16.2 | 2.15 | 38.6 |
+| NIFTY | near | 4 | +2.9% | 12.7 | 0.23 | 30.1 |
+| NIFTY | next | 4 | -1.8% | 13.4 | 0.36 | 30.1 |
