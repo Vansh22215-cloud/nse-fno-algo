@@ -550,3 +550,16 @@ P(day high already in) 55% · P(day low already in) 21% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-10 10:52** 🔻 SELL <b>TECHM</b> | Gap & Go (10:45)
+
+📈 Stock Entry: ₹953.50
+
+🏦 <b>INTRADAY (MIS): SELL (short) 27 shares</b>
+- Position: ₹25,744 · margin ~₹5,149
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> BUY 27 · trigger ₹960.50
+💰 Risk: ~₹232 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if TECHM rises above ₹960.50
+⏰ Exit by 3:15 PM
