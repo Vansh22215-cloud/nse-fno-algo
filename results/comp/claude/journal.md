@@ -66,3 +66,4 @@
 - 10 Dec 10:34 — Lower highs continue (25,939 → 25,917 → 25,883), NIFTY 25,872; call writing now matches put writing at 25,900, which is bearish. Not chasing 44 pts above the low; C-04 breakdown order waits at 25,828.
 - 10 Dec 10:49 — NIFTY 25,860 (low since 10:20: 25,854); call writers now outweigh put writers at 25,900. Grind lower, low-volatility (VIX 14.4). C-04 waits for the 25,828 break; C-03 call order expires 11:00.
 - 10 Dec 11:04 — Tight 20-pt range 25,866–25,886; C-03 expired unfilled. Upside is walled by call writers at 25,900/26,000, so no new call trigger. Only C-04 (put below 25,828) stays live.
+- 11:20 — Range 25,857–25,880 (40 min). Call writers keep adding at 25,900 (+5.8M), put writers stopped. No trade inside the range; C-04 waits.
