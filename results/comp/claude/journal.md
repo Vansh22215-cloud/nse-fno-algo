@@ -60,3 +60,4 @@
 ## 2026-12-10
 - 09:20 Fed-hike gap-down to 25,832 bought back to 25,998 in 2 min; VIX flat 14.4; put writing at 25,850-25,950. C-01: 26000 CE if NIFTY > 26,005 (idx stop 25,975, tgt 26,090). C-02: 25900 PE if NIFTY < 25,828 (idx stop 25,860, tgt 25,720). Both till 10:30, 1 lot, risk ~₹1,500 each.
 - 09:34 NIFTY 26,008 touch rejected at 09:31; call writers +2.1M at 26,000 vs put writers +2.95M at 25,900 (pin 25,900-26,000 forming, higher lows). C-01 cancelled, re-placed as C-03 above 26,015 (till 11:00). C-02 put (<25,828) still waiting.
+- 10 Dec 09:49 — NIFTY faded from the 26,008 rejection to 25,897 (LH/LL for 15 min, below prev close 25,963). Call writing at 25,950/26,000 confirms the cap; but 25,900 puts got +3.3M OI, so no put chase at support. C-02 (put below 25,828 day low) stays as the bearish trigger; C-03 call stays dormant. No new order.
