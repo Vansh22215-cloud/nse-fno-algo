@@ -16,3 +16,6 @@ CLAUDE,2026-12-10 13:11:02,C-20261210-06,unfilled,open NFO:NIFTY26D1525900PE: no
 CLAUDE,2026-12-10 13:35:02,C-20261210-07,modified,"stop_px: 164.0 -> 172.0; idx_stop: {'dir': 'above', 'level': 25840} -> {'dir': 'above', 'level': 25831}","Working: filled 181.05, bid 192.6, NIFTY new low 25,795 with lower high 25,830 at 13:23. Tighten idx stop to 25,831 (above that lower high); premium stop 172 stays below the ~175 put value at 25,831 (rule 5). Trail 12 after 204 remains; target 25,745."
 CLAUDE,2026-12-10 13:50:02,C-20261210-07,modified,"stop_px: 172.0 -> 178.0; idx_stop: {'dir': 'above', 'level': 25831} -> {'dir': 'above', 'level': 25812}","NIFTY basing 25,790-25,808 for 15 min (marginal new low 25,790.6); 25,800 CE writers +4.23M (rising) still cap, but 25,800 PE writers also added - fight at 25,800. Protect: idx stop 25,812 (above 13:36-13:40 highs 25,807.7); premium stop 178 (below ~181 value at 25,812, ~breakeven). Target 25,745 unchanged."
 CLAUDE,2026-12-10 13:54:02,C-20261210-07,trail,stop 178.0 -> 192.05 (best bid 204.05),
+CLAUDE,2026-12-10 13:55:02,C-20261210-07,trail,stop 192.05 -> 196.75 (best bid 208.75),
+CLAUDE,2026-12-10 13:56:02,C-20261210-07,trail,stop 196.75 -> 202.05 (best bid 214.05),
+CLAUDE,2026-12-10 13:57:02,C-20261210-07,trail,stop 202.05 -> 205.4 (best bid 217.4),
