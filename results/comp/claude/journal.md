@@ -83,3 +83,4 @@
 - 14:34 — Low 25,733 held above 25,700 put wall; bounce to 25,770. No trade either way this late; day stays +₹1,978.
 - 14:49 — NIFTY 25,765, quiet. Done for the day: +₹1,978.
 - 15:04 — Flat, no late entries.
+- 15:20 — Review: flat. Day result +₹1,978 (C-07).
