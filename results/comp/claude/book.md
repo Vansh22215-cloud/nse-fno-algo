@@ -15,3 +15,4 @@
 - 2026-12-09 13:35:02 C-20261209-05 cancelled: pending order withdrawn
 - 2026-12-09 13:50:02 C-20261209-03 modified: stop_px: 163.0 -> 166.0; idx_stop: {'dir': 'above', 'level': 25900} -> {'dir': 'above', 'level': 25885}
 - 2026-12-10 09:35:02 C-20261210-01 cancelled: pending order withdrawn
+- 2026-12-10 10:21:02 C-20261210-02 cancelled: pending order withdrawn
