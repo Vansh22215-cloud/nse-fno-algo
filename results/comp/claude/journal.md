@@ -79,3 +79,4 @@
 - 13:34 — C-07 filled 181.05 at 13:21; bid 192.6 (+~₹750), NIFTY new low 25,795, lower high 25,830. Tightened idx stop 25,840→25,831, premium stop 164→172 (below ~175 value at the idx stop). Target 25,745; trail after 204.
 - 13:49 — C-07 bid 190.5 (+₹620). NIFTY basing 25,790–25,808; 25,800 is contested (CE and PE both adding). Moved idx stop to 25,812, premium stop to 178 (≈breakeven). One lot, so no half-booking possible.
 - 14:04 — C-07 running: NIFTY 25,748 low, put bid 220 (+₹2,535 unrealised); trail stop auto-raised to 216.3. Extended target 25,745→25,705, idx stop 25,812→25,785; the 12-pt trail is the main exit.
+- 14:20 — C-07 closed 14:04 by the trailing stop at 212.7: **net +₹1,978**. My 14:04 target/stop modify arrived just after the exit (modify_ignored). NIFTY kept falling to 25,737, but 25,700 put OI wall is 40 pts away and the move is extended — no re-entry; protecting the green day.
