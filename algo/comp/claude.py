@@ -19,7 +19,12 @@ Conditional (breakout) entry, rules 1.4: an open may carry trigger {"index": "NI
 "level": <index level>, "valid_until": "HH:MM"}. The engine keeps the order dormant and checks the index LTP on every
 minute snapshot after the decision; the first snapshot where the index is above (below) the level arms it, and it then
 fills like any other order (ask depth, <= limit, FILL_TRIES). Not triggered by valid_until (default the square-off
-time) -> recorded as expired. cancel {id, reason} withdraws a not-yet-filled order."""
+time) -> recorded as expired. cancel {id, reason} withdraws a not-yet-filled order.
+
+Rules 1.5: modify {id, reason, + any of limit, stop_px, trigger, targets, idx_stop, idx_target, time_exit, trail}
+applies to a pending (unfilled) order as well as to an open position, and is re-checked: pending -> planned loss at the
+new limit/stop <= the cap; open -> a stop below the real entry must keep the loss from the entry <= the cap
+(limit/trigger cannot change after the fill). A modify that breaks the cap is refused, never silently stored."""
 import hashlib
 import json
 import sys
@@ -80,7 +85,77 @@ def free_cash(trader="CLAUDE"):
         return C.CAPITAL
 
 
-def validate(d, ch=None, cash=None, trader="CLAUDE"):
+def open_positions(trader="CLAUDE"):
+    """{id: position} from the trader's own book.json (filled, still open)."""
+    try:
+        return {x["id"]: x for x in json.loads((C.OUT / C.DISCRETIONARY[trader][0] / "book.json").read_text())["open"]}
+    except Exception:
+        return {}
+
+
+def _check_trigger(tr, symbol):
+    if not isinstance(tr, dict) or tr.get("dir") not in ("above", "below") or tr.get("index") not in C.UNDERLYINGS:
+        return "trigger needs index (NIFTY/SENSEX), dir (above/below) and level"
+    try:
+        tr["level"] = float(tr["level"])
+    except Exception:
+        return "trigger level must be a number"
+    if not str(symbol).split(":")[1].startswith(tr["index"]):
+        return "trigger index must be the option's own index"
+    tr["valid_until"] = tr.get("valid_until") or C.FLAT_BY
+    if tr["valid_until"] > C.FLAT_BY:
+        return f"trigger valid_until after {C.FLAT_BY}"
+    return None
+
+
+MODIFIABLE = ("limit", "stop_px", "trigger", "targets", "idx_stop", "idx_target", "time_exit", "trail")
+
+
+def _validate_modify(d, trader, path, opened):
+    """Rules 1.5: a modify is re-checked like an open. Pending (unfilled) order: the new limit/stop must keep the planned
+    loss <= the cap. Open position: a stop below the actual entry must keep (entry - stop) loss <= the cap."""
+    base = None
+    for r in lines(path):
+        if r.get("id") != d["id"]:
+            continue
+        if r["action"] == "open":
+            base = dict(r)
+        elif r["action"] == "modify" and base is not None:
+            base.update({k: r[k] for k in MODIFIABLE if k in r})
+    if base is None:
+        return "no open decision with this id"
+    if not any(k in d for k in MODIFIABLE):
+        return f"modify needs one of {MODIFIABLE}"
+    new = dict(base, **{k: d[k] for k in MODIFIABLE if k in d})
+    exch, qty = new["symbol"][:3], int(new["qty"])
+    if d.get("time_exit") and d["time_exit"] > C.FLAT_BY:
+        return f"time_exit after {C.FLAT_BY}"
+    pos = opened.get(d["id"])
+    if pos is not None:                                       # filled: risk from the real entry
+        if "limit" in d or "trigger" in d:
+            return "limit/trigger cannot change after the fill"
+        entry = float(pos["entry_px"])
+        stop = float(new["stop_px"])
+        if stop < entry:
+            pl = planned_loss(entry, stop, int(pos["qty"]), exch)
+            if pl > C.MAX_LOSS_TRADE:
+                return f"planned loss {pl:,.0f} > {C.MAX_LOSS_TRADE:,.0f} from the entry {entry}"
+            d["planned_loss_from_entry"] = round(pl, 2)
+        return None
+    if "trigger" in d:                                        # pending: re-check like an open
+        err = _check_trigger(d["trigger"], new["symbol"])
+        if err:
+            return err
+    if not 0 < float(new["stop_px"]) < float(new["limit"]):
+        return "stop_px must be below the limit"
+    pl = planned_loss(float(new["limit"]), float(new["stop_px"]), qty, exch)
+    if pl > C.MAX_LOSS_TRADE:
+        return f"planned loss {pl:,.0f} > {C.MAX_LOSS_TRADE:,.0f}"
+    d["planned_loss_at_limit"] = round(pl, 2)
+    return None
+
+
+def validate(d, ch=None, cash=None, trader="CLAUDE", path=None, opened=None):
     ch = chain() if ch is None else ch
     a = d.get("action")
     if a not in ("open", "modify", "close", "cancel", "skip", "review", "note"):
@@ -110,28 +185,22 @@ def validate(d, ch=None, cash=None, trader="CLAUDE"):
             return f"time_exit after {C.FLAT_BY}"
         tr = d.get("trigger")
         if tr is not None:
-            if not isinstance(tr, dict) or tr.get("dir") not in ("above", "below") or tr.get("index") not in C.UNDERLYINGS:
-                return "trigger needs index (NIFTY/SENSEX), dir (above/below) and level"
-            try:
-                tr["level"] = float(tr["level"])
-            except Exception:
-                return "trigger level must be a number"
-            if not str(d["symbol"]).split(":")[1].startswith(tr["index"]):
-                return "trigger index must be the option's own index"
-            tr["valid_until"] = tr.get("valid_until") or C.FLAT_BY
-            if tr["valid_until"] > C.FLAT_BY:
-                return f"trigger valid_until after {C.FLAT_BY}"
+            err = _check_trigger(tr, d["symbol"])
+            if err:
+                return err
         d["planned_loss_at_limit"] = round(pl, 2)
     if a in ("modify", "close", "cancel", "review") and not d.get("id"):
         return "id required"
     if a in ("modify", "close", "cancel", "skip") and not d.get("reason"):
         return "reason required"
+    if a == "modify":
+        return _validate_modify(d, trader, path or log_path(trader), open_positions(trader) if opened is None else opened)
     return None
 
 
 def decide(d, path=None, now=None, trader="CLAUDE"):
     path = path or log_path(trader)
-    err = validate(d, trader=trader)
+    err = validate(d, trader=trader, path=path)
     if err:
         raise ValueError(err)
     ok, bad = verify(path)

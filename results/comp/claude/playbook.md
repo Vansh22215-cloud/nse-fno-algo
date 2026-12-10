@@ -7,10 +7,12 @@
 5. **The index stop decides the exit.** The premium stop is only a backstop and is never above the option's value at the index stop.
 6. **Favour the fastest instrument.** Prefer a near-ATM option with 1-2 days to expiry, unless the spread or theta makes it poor value.
 7. **Respect the day limit.** No new entries once the realised loss reaches ₹3,100.
+8. **Trail by the chart, not by a fixed premium gap** (stop review, 10 Dec). Once a trade is +25-30 premium points, move `idx_stop` each checkpoint to just beyond the last lower high (puts) / higher low (calls) plus a 5-8 point buffer. Keep the premium `trail` only as a wide backstop (gap ≥ 20-25, not 12). Reason: C-07's 12-point trail exited at 212.7 on a 26-point bounce; the index target was hit 7 minutes later and the put closed at 240.
+9. **Breakout-order limit headroom.** Set the limit at least +10 above the delta estimate of the premium at the trigger (IV rises on a break). C-06 triggered at 13:09 but missed its fill at limit 176.
+10. **Since rules 1.5, `modify` works on pending orders too and is re-checked against the ₹1,550 cap.** Still read book.md after every modify to confirm the "modified" event.
 
 ## Basics checklist (every checkpoint and brief, no exceptions)
 1. **Check the IST clock first.** Compare it with each event time before writing anything time-sensitive.
 2. **If an event time has passed, I need its outcome.** No result yet means I search again; I never write "due".
 3. **The evening plan lists tomorrow's events with exact IST times.** For a night event, I check right after its release.
 4. **Use only numbers I've read from data or a source this turn.** No figure from memory or inference without saying so.
-8. A pending (untriggered) order cannot be modified — the engine ignores `modify` until it fills. To change a pending order: `cancel` then re-`open`. Check book.md for `modify_ignored` after every modify.

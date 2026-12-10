@@ -22,6 +22,8 @@ def test_orders_and_fills_are_sent_once_with_tags(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "OUT", tmp_path / "o")
     monkeypatch.setattr(C, "CLAUDE_LOG", tmp_path / "c.jsonl")
     monkeypatch.setattr(notify, "SENT", tmp_path / "o" / "notified.json")
+    import algo.comp.run as _run
+    monkeypatch.setattr(_run, "comp_cfg", lambda: {"status": "validation", "start": None})  # not the live config
     claude.decide(dict(OPEN), path=C.CLAUDE_LOG, now=datetime(2026, 12, 8, 10, 0, 30))
     build(final=True, start=DAY, tape_root=tmp_path / "tape", paper=tmp_path / "none.json", log=C.CLAUDE_LOG,
           out=C.OUT)

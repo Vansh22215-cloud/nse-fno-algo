@@ -148,6 +148,8 @@ def test_restart_rebuilds_identical_books(tmp_path, monkeypatch):
     log = tmp_path / "d.jsonl"
     monkeypatch.setattr(claude, "chain", _chain)
     monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)
+    import algo.comp.run as _run
+    monkeypatch.setattr(_run, "comp_cfg", lambda: {"status": "validation", "start": None})  # not the live config
     claude.decide(dict(action="open", symbol=SYM, qty=65, limit=106.0, stop_px=95.0, direction="up", thesis="t",
                        observations="o", invalidation="i", wrong_if="w", exit_plan="e", targets=[dict(px=109.0, qty=65)]),
                   path=log, now=datetime(2026, 12, 8, 10, 0, 30))

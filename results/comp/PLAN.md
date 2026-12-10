@@ -138,3 +138,5 @@ afternoon trend rule is eligible.
 **Update, rules 1.3 (8 Dec 2026 evening):** Gemini is switched off for now (owner's decision; the free key allows only 20 calls a day). The competition starts with ATLAS and Claude. See CHANGES.md.
 
 **Update, rules 1.4 (9 Dec 2026):** Claude may place conditional breakout entries (trigger on the index level) and cancel unfilled ones. See CHANGES.md.
+
+**Update, rules 1.5 (10 Dec 2026):** `modify` is re-checked against the ₹1,550 cap and applies to pending orders. See CHANGES.md.

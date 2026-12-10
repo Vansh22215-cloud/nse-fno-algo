@@ -20,7 +20,7 @@ Execution (identical for ATLAS and Claude):
     an intraday position is closed at the day's last snapshot and the row is flagged.
   * conditional entries (rules 1.4): an open order with a trigger stays dormant until a snapshot after its decision
     shows the index LTP beyond the trigger level, then fills by the rules above; untriggered by valid_until -> expired.
-    A cancel withdraws a pending (unfilled) order.
+    A cancel withdraws a pending (unfilled) order; a modify (rules 1.5) changes a pending order or an open position.
 The engine is a pure function of (tape, orders): re-running it after a restart rebuilds exactly the same books."""
 import json
 import math
@@ -159,6 +159,19 @@ def simulate(orders, tape, upto=None, final=False):
             b.ev(ts, c["id"], "cancelled" if hit else "cancel_ignored",
                  "pending order withdrawn" if hit else "no pending order with this id", reason=c.get("reason", ""))
             pend.remove(c)
+        for m in [o for o in pend if o["action"] == "modify"]:   # 2b) rules 1.5: modify a pending (unfilled) order
+            hit = [o for o in pend if o["action"] == "open" and o["id"] == m["id"] and o["trader"] == m["trader"]]
+            if not hit:
+                continue                                          # not pending -> applied to the open position below
+            ch = []
+            for k in ("limit", "stop_px", "trigger", "targets", "idx_stop", "idx_target", "time_exit", "trail"):
+                if k in m:
+                    ch.append(f"{k}: {hit[0].get(k)} -> {m[k]}")
+                    hit[0][k] = m[k]
+            if "trigger" in m:
+                hit[0]["armed"] = False
+            books[m["trader"]].ev(ts, m["id"], "modified", "pending order: " + "; ".join(ch), reason=m.get("reason", ""))
+            pend.remove(m)
         for o in pend:                                            # 2) orders decided before this snapshot
             b = books[o["trader"]]
             tr = o.get("trigger")
