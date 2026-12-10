@@ -69,3 +69,4 @@
 - 11:20 — Range 25,857–25,880 (40 min). Call writers keep adding at 25,900 (+5.8M), put writers stopped. No trade inside the range; C-04 waits.
 - 11:34 — Dip to 25,848 bought back to 25,877; low 25,832 holds. Range day, theta-heavy; no entry. C-04 waits till 12:30.
 - 11:49 — 17-pt chop (25,862–25,879), VIX easing; OI unchanged. No trade; C-04 stays.
+- 12:04 — NIFTY 25,860, highs compressing toward the 25,832 low; 25,900 call OI +6.3M while put OI is being covered. Replaced C-04 (exp 12:30) with C-05: 25900 PE below 25,828, valid to 14:30, limit 186 / stop 166, idx stop 25,862 (planned loss ₹1,373).
