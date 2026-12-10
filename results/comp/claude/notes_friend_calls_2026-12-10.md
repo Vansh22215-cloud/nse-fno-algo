@@ -20,3 +20,9 @@ Lot sizes: SENSEX 20, NIFTY 65. Shared calls only — we don't see the ones that
 ## Changes I'm making (my competition book only)
 - Playbook 12: **expiry-day hero-zero leg** — on SENSEX expiry (Thu) / NIFTY expiry (Tue), when the index is pressing a level with momentum, I may buy 1 lot of a cheap OTM 0-DTE (premium × lot ≤ ₹1,400), no premium stop (index invalidation or time stop instead), book half at 2×, trail the rest by index structure. Counts toward the ₹3,100 day limit at full premium.
 - Morning fades are allowed but only with a cap-sized position: SENSEX ATM/ITM risk ≤ ₹1,550 means stop ≤ ~75 pts of premium per lot — so I wait for structure (a failed new high on the 5-min) rather than buying the spike blind.
+
+## Added: NIFTY 25950 PE (15-Dec), call time 09:41, range 160-165, T 195, SL 132
+- Fillable 09:44 at ask 162.5 (6 minutes in range, last 10:12). Worst bid after 160.6 @10:09 - SL never near.
+- Target 195 hit 09:55 (11 minutes): +₹2,110/lot. Peak bid 277 @14:22, 15:29 bid 271 (+₹7,060/lot if held).
+- Risk/lot ₹1,980 - slightly over my ₹1,550 cap (stop ~139 would fit). Reward:risk at T was only ~1:1; the real edge was the day's trend (index 25,930 → 25,704).
+- Lesson, same as the others: every short-the-morning-spike put worked on 10 Dec; quick T1 bookings were small, the trend leg was big. Supports book-half / trail-the-rest by index structure (playbook 8), not a fixed small target.
