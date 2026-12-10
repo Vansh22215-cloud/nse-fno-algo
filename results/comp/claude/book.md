@@ -17,3 +17,4 @@
 - 2026-12-10 09:35:02 C-20261210-01 cancelled: pending order withdrawn
 - 2026-12-10 10:21:02 C-20261210-02 cancelled: pending order withdrawn
 - 2026-12-10 11:01:02 C-20261210-03 expired: trigger NIFTY above 26,015.00 not reached by 11:00
+- 2026-12-10 12:05:02 C-20261210-04 cancelled: pending order withdrawn
