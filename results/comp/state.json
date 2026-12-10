@@ -12,7 +12,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 621
+  "tape_snapshots": 624
  },
  "metrics": {
   "ATLAS": {
@@ -41,14 +41,14 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 27398.52,
+   "capital_now": 26625.37,
    "realised": -3601.47,
-   "unrealised_gross": 0.0,
+   "unrealised_gross": -744.25,
    "net_pnl_realised": -3601.47,
    "return_pct": -11.62,
-   "equity_return_pct": -11.62,
+   "equity_return_pct": -14.11,
    "trades": 3,
-   "open_positions": 0,
+   "open_positions": 1,
    "gross_pnl": -3380.0,
    "charges": 221.47,
    "gross_profit": 0.0,
@@ -88,20 +88,62 @@
      "net": -3601.47
     }
    },
-   "charges_incl_open": 221.48,
-   "max_drawdown_pct": -11.62,
-   "max_drawdown_rs": -3601.48,
-   "capital_utilisation_avg_pct": 39.5,
+   "charges_incl_open": 250.38,
+   "max_drawdown_pct": -14.11,
+   "max_drawdown_rs": -4374.63,
+   "capital_utilisation_avg_pct": 39.7,
    "capital_utilisation_max_pct": 47.3,
-   "share_of_snapshots_in_position_pct": 11.4
+   "share_of_snapshots_in_position_pct": 12.0
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": []
+  "CLAUDE": [
+   {
+    "id": "C-20261210-07",
+    "strategy": "discretionary",
+    "symbol": "NFO:NIFTY26D1525900PE",
+    "index": "NIFTY",
+    "type": "PE",
+    "expiry": "2026-12-15",
+    "strike": 25900.0,
+    "lot": 65.0,
+    "exch": "NFO",
+    "qty": 65,
+    "entry_px": 181.05,
+    "buy_charges": 28.900819920499995,
+    "decided": "2026-12-10 13:20:40",
+    "opened": "2026-12-10 13:21:02",
+    "stop_px": 164.0,
+    "planned_loss": 1181.22,
+    "targets": [],
+    "idx_stop": {
+     "dir": "above",
+     "level": 25840
+    },
+    "idx_target": {
+     "dir": "below",
+     "level": 25745
+    },
+    "time_exit": "14:50",
+    "trail": {
+     "after": 204,
+     "gap": 12
+    },
+    "check_times": null,
+    "max_bars": null,
+    "bar": null,
+    "thesis": "Day-low breakdown confirmed: 25,832 broke at 13:09, new low 25,798. Put writers are exiting (25,900 PE OI +4.29M -> +2.67M, 26,000 PE now net covered) while call writers add at 25,800/25,850 (+2.23M/+3.51M). Short-covering of puts + fresh call supply = trend leg toward 25,745 (7 Dec area).",
+    "invalidation": "NIFTY back above 25,840 (reclaims the broken low zone).",
+    "sold": [],
+    "mark": 169.6,
+    "mark_t": "2026-12-10 13:24:02",
+    "best_bid": 177.35
+   }
+  ]
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 27398.52
+  "CLAUDE": 15601.37
  }
 }
