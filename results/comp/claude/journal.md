@@ -82,3 +82,4 @@
 - 14:20 — C-07 closed 14:04 by the trailing stop at 212.7: **net +₹1,978**. My 14:04 target/stop modify arrived just after the exit (modify_ignored). NIFTY kept falling to 25,737, but 25,700 put OI wall is 40 pts away and the move is extended — no re-entry; protecting the green day.
 - 14:34 — Low 25,733 held above 25,700 put wall; bounce to 25,770. No trade either way this late; day stays +₹1,978.
 - 14:49 — NIFTY 25,765, quiet. Done for the day: +₹1,978.
+- 15:04 — Flat, no late entries.
