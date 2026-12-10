@@ -1,11 +1,11 @@
 {
- "snapshot_ist": "2026-12-10 14:20:02",
+ "snapshot_ist": "2026-12-10 14:23:02",
  "rules_version": "1.4 (9 Dec 2026)",
  "NIFTY": {
-  "ltp": 25743.85,
+  "ltp": 25737.55,
   "day_open": 25891.15,
   "day_high": 26008.25,
-  "day_low": 25737.3,
+  "day_low": 25733.25,
   "prev_close": 25963.35,
   "expiries": [
    "2026-12-15",
@@ -15,10 +15,10 @@
   "atm": 25750.0
  },
  "SENSEX": {
-  "ltp": 83933.58,
+  "ltp": 83929.51,
   "day_open": 84600.51,
   "day_high": 84804.73,
-  "day_low": 83921.55,
+  "day_low": 83906.36,
   "prev_close": 84512.45,
   "expiries": [
    "2026-12-10",
@@ -28,7 +28,7 @@
   "atm": 83900.0
  },
  "INDIAVIX": {
-  "ltp": 14.6,
+  "ltp": 14.66,
   "day_open": 14.45,
   "day_high": 14.69,
   "day_low": 13.93,
