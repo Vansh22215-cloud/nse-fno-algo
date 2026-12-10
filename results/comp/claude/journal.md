@@ -64,3 +64,4 @@
 - 10 Dec 10:04 — NIFTY coiling 25,872–25,896 under heavy 25,900 call writing (+3.8M). Bearish lean but mid-range; waiting for C-02 (break of 25,828 day low). No trade.
 - 10 Dec 10:19 — NIFTY pinned at 25,900 (PE +4.5M vs CE +3.75M), range 25,872–25,939. Cancelled C-02 (expiring 10:30) and re-placed as C-04: 25900 PE only below the 25,828 day low, valid till 12:30, limit 194/stop 172, idx stop 25,862. C-03 call above 26,015 stays to 11:00.
 - 10 Dec 10:34 — Lower highs continue (25,939 → 25,917 → 25,883), NIFTY 25,872; call writing now matches put writing at 25,900, which is bearish. Not chasing 44 pts above the low; C-04 breakdown order waits at 25,828.
+- 10 Dec 10:49 — NIFTY 25,860 (low since 10:20: 25,854); call writers now outweigh put writers at 25,900. Grind lower, low-volatility (VIX 14.4). C-04 waits for the 25,828 break; C-03 call order expires 11:00.
