@@ -12,7 +12,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 636
+  "tape_snapshots": 639
  },
  "metrics": {
   "ATLAS": {
@@ -41,12 +41,12 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 28006.62,
+   "capital_now": 27626.37,
    "realised": -3601.47,
-   "unrealised_gross": 637.0,
+   "unrealised_gross": 256.75,
    "net_pnl_realised": -3601.47,
    "return_pct": -11.62,
-   "equity_return_pct": -9.66,
+   "equity_return_pct": -10.88,
    "trades": 3,
    "open_positions": 1,
    "gross_pnl": -3380.0,
@@ -91,9 +91,9 @@
    "charges_incl_open": 250.38,
    "max_drawdown_pct": -14.11,
    "max_drawdown_rs": -4374.63,
-   "capital_utilisation_avg_pct": 40.1,
+   "capital_utilisation_avg_pct": 40.2,
    "capital_utilisation_max_pct": 47.3,
-   "share_of_snapshots_in_position_pct": 13.7
+   "share_of_snapshots_in_position_pct": 14.1
   }
  },
  "open": {
@@ -114,12 +114,12 @@
     "buy_charges": 28.900819920499995,
     "decided": "2026-12-10 13:20:40",
     "opened": "2026-12-10 13:21:02",
-    "stop_px": 164.0,
+    "stop_px": 172.0,
     "planned_loss": 1181.22,
     "targets": [],
     "idx_stop": {
      "dir": "above",
-     "level": 25840
+     "level": 25831
     },
     "idx_target": {
      "dir": "below",
@@ -136,8 +136,8 @@
     "thesis": "Day-low breakdown confirmed: 25,832 broke at 13:09, new low 25,798. Put writers are exiting (25,900 PE OI +4.29M -> +2.67M, 26,000 PE now net covered) while call writers add at 25,800/25,850 (+2.23M/+3.51M). Short-covering of puts + fresh call supply = trend leg toward 25,745 (7 Dec area).",
     "invalidation": "NIFTY back above 25,840 (reclaims the broken low zone).",
     "sold": [],
-    "mark": 190.85,
-    "mark_t": "2026-12-10 13:36:02",
+    "mark": 185.0,
+    "mark_t": "2026-12-10 13:39:02",
     "best_bid": 192.85
    }
   ]
