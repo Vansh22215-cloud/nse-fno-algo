@@ -663,3 +663,6 @@ P(day high already in) 96% · P(day low already in) 18% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-10 15:38** F&O stock futures (paper) 2026-12-10: 1 trade(s), Rs +525 today, Rs +48,415 since start (218 stocks scanned)
+gap & go: SHORT TECHM26DECFUT x1200 in 953.5 @ 10:45, stop 960.5, out 952.3 (15:15) -> Rs +525

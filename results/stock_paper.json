@@ -739,5 +739,47 @@
    "fits": true,
    "note": ""
   }
+ },
+ {
+  "day": "2026-12-10",
+  "strat": "gap & go",
+  "sym": "TECHM",
+  "contract": "TECHM26DECFUT",
+  "lot": 1200,
+  "side": "SHORT",
+  "t_in": "2026-12-10 10:45:00",
+  "t_out": "2026-12-10 15:15:00",
+  "px_in": 953.5,
+  "stop": 960.5,
+  "px_out": 952.3,
+  "exit": "15:15",
+  "pct": 0.046,
+  "rupees": 525,
+  "opt_cap_hit": true,
+  "opt": {
+   "sym": "TECHM26DEC950PE",
+   "lot": 1200,
+   "t_entry": "2026-12-10 10:55:00",
+   "entry": 22.0,
+   "t_exit": "2026-12-10 11:55:00",
+   "exit": 20.09,
+   "invested": 26400,
+   "pnl": -2400,
+   "fits": true,
+   "free_fund": 54214,
+   "note": ""
+  },
+  "mis": {
+   "qty": 27,
+   "t_entry": "2026-12-10 10:55:00",
+   "entry": 953.55,
+   "exit": 952.3,
+   "notional": 25746,
+   "margin": 5149,
+   "risk": 231,
+   "pnl": -9,
+   "fits": true,
+   "note": ""
+  }
  }
 ]
