@@ -14,3 +14,4 @@
 - 2026-12-09 13:29:02 C-20261209-03 triggered: NIFTY 25,877.35 below 25,880.00
 - 2026-12-09 13:35:02 C-20261209-05 cancelled: pending order withdrawn
 - 2026-12-09 13:50:02 C-20261209-03 modified: stop_px: 163.0 -> 166.0; idx_stop: {'dir': 'above', 'level': 25900} -> {'dir': 'above', 'level': 25885}
+- 2026-12-10 09:35:02 C-20261210-01 cancelled: pending order withdrawn
