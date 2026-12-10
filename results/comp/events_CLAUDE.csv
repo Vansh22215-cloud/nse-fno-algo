@@ -10,3 +10,4 @@ CLAUDE,2026-12-10 11:01:02,C-20261210-03,expired,"trigger NIFTY above 26,015.00 
 CLAUDE,2026-12-10 12:05:02,C-20261210-04,cancelled,pending order withdrawn,Expires 12:30; NIFTY still 27 pts above the low with puts being covered and calls added - re-placing as C-05 valid to 14:30 with re-priced limit/stop.
 CLAUDE,2026-12-10 12:21:02,C-20261210-05,modify_ignored,no open position with this id,
 CLAUDE,2026-12-10 12:21:02,C-20261210-05,modify_ignored,no open position with this id,
+CLAUDE,2026-12-10 12:35:02,C-20261210-05,cancelled,pending order withdrawn,"Both 12:20 modifies were ignored (engine applies modify only to open positions), so C-05 still carries stop 166 - above the ~156 put value at idx stop 25,862 (playbook rule 5). Re-placing as C-06 with correct levels."
