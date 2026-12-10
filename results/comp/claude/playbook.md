@@ -13,3 +13,4 @@
 2. **If an event time has passed, I need its outcome.** No result yet means I search again; I never write "due".
 3. **The evening plan lists tomorrow's events with exact IST times.** For a night event, I check right after its release.
 4. **Use only numbers I've read from data or a source this turn.** No figure from memory or inference without saying so.
+8. A pending (untriggered) order cannot be modified — the engine ignores `modify` until it fills. To change a pending order: `cancel` then re-`open`. Check book.md for `modify_ignored` after every modify.

@@ -72,3 +72,4 @@
 - 12:04 — NIFTY 25,860, highs compressing toward the 25,832 low; 25,900 call OI +6.3M while put OI is being covered. Replaced C-04 (exp 12:30) with C-05: 25900 PE below 25,828, valid to 14:30, limit 186 / stop 166, idx stop 25,862 (planned loss ₹1,373).
 - 12:20 — NIFTY bounced to 25,884 (still in range). 25900PE IV dropped (141 now ≈ ~169 at the trigger), so C-05's stop 166 would have sat above the put value at the index stop. Modified: stop 148, limit 176, trail after 190 (playbook rule 5).
 - 12:21 — Corrected my own C-05 modify: 176→148 would risk ₹1,820 (> ₹1,550 cap). Now limit 172 / stop 150 (≈₹1,430).
+- 12:34 — Found my 12:20 modifies on C-05 were IGNORED (modify only works on open positions; pending orders must be cancelled and re-placed). C-05 cancelled; C-06 placed: 25900 PE below 25,828, limit 176 / stop 154 (below ~156 put value at idx stop 25,862), till 14:30, planned loss ₹1,502. NIFTY 25,849 — third test of the low, descending triangle.
