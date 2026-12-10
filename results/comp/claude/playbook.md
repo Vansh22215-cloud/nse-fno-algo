@@ -15,4 +15,5 @@
 1. **Check the IST clock first.** Compare it with each event time before writing anything time-sensitive.
 2. **If an event time has passed, I need its outcome.** No result yet means I search again; I never write "due".
 3. **The evening plan lists tomorrow's events with exact IST times.** For a night event, I check right after its release.
+5. **Scan BOTH indices every checkpoint.** Read chain_NIFTY and chain_SENSEX, and pick the better instrument for the idea (expiry, premium per point, spread). On SENSEX expiry (Thu) the SENSEX 0-DTE option is the first candidate once a break is confirmed. (10 Dec: I read only NIFTY all day and missed it.)
 4. **Use only numbers I've read from data or a source this turn.** No figure from memory or inference without saying so.
