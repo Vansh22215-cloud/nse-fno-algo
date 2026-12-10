@@ -84,3 +84,4 @@
 - 14:49 — NIFTY 25,765, quiet. Done for the day: +₹1,978.
 - 15:04 — Flat, no late entries.
 - 15:20 — Review: flat. Day result +₹1,978 (C-07).
+- 16:05 — Evening review written (results/comp/daily/2026-12-10.md). C-07 post-exit review: thesis right, exit too tight (put bid 240 at close vs 212.7 exit).
