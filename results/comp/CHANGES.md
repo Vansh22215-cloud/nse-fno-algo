@@ -36,3 +36,8 @@
 - Owner: "There are only two systems": ATLAS (the live system) and Claude. ATLAS's live paper fund (Rs 57,297) is reset to **Rs 25,271.35** from 14 Dec, the same as Claude's competition fund.
 - `algo/live.py`: CAPITAL 25,271.35, FUND_RESET_DAY 2026-12-14; fund_now() restarts there (older P&L kept as history). Loss caps follow the GOAL.md percentages: Rs 1,264 a trade, Rs 2,527 a day (were Rs 2,400 / Rs 4,800). Lot scaling unchanged (1 lot per Rs 48,000 -> 1 lot). Stock MIS sizing follows fund_now(), so stock positions get smaller.
 - config/fund.json real_fund (the real-balance figure the Telegram alerts are sized to): Rs 31,155 -> Rs 25,271.35 (owner confirmed, 11 Dec). Alert stop-losses now cap risk at 5% = Rs 1,264; MIS alerts use 2.5x of it over 3 trades (~Rs 21,060 each).
+
+## 2026-12-11 (late evening) - late stock alerts fixed (owner approved the investigation and fix)
+- Cause of the 2.5-4 h late alerts (30 Nov, 1 Dec, 7 Dec): late Kite login. Details: results/atlas_v2/late_alerts_fix.md.
+- algo/fnostocks.py: alerts sent > 20 min after the signal are labelled LATE, with the price move since the signal
+  (information only; no rule, size or P&L change). Lag is recorded on alerts and paper rows.
