@@ -16,3 +16,9 @@
   - Snapshot integrity: the snapshot must be copied verbatim and fresh (≤ 5 min).
 
   Rejections are logged to `results/comp/claude/rejections.jsonl` (hash-chained). The `algo.comp.claude decide` CLI no longer accepts trade actions. The feed adds `results/comp/market/opt_1m_recent.csv` (20 min of per-minute option quotes, ATM ±5) for the ATR. The engine, its limits (₹1,550/₹3,100, 15:20), fills, charges and ATLAS are unchanged; the gate can only refuse Claude's orders. Interpretations are listed in the module docstring. Tests: `tests/test_trader_b.py`.
+- Claude-side gate amendment (11 Dec 2026, owner: "don't hardcode sl ... understand setup and then decide sl accordingly"): **the initial stop is a chart level, not a formula.** The ENTER decision names `stop_level_key` (a snapshot chart level: day/prev/week/opening-range levels, round numbers, 5-min swing highs/lows, OI wall strikes, or the breakout candle) and `target_level_key` / `t2_level_key`. The code adds a buffer (25% of the average 5-min range, min 3 NIFTY / 10 SENSEX) and sends an index stop to the engine as the primary exit. The premium stop is a backstop at entry − 1.15 × |delta| × distance; premium T1/T2 come from delta, and T2 is an index target. New checks:
+  - K2: no noise stops, distance ≥ max(average 5-min range, 30 NIFTY / 100 SENSEX).
+  - K5: room to T1 ≥ 2× the stop distance.
+  - E2: compares the wall with the T1 level.
+
+  Added to the prompt as Section 9 (the owner's text above Section 9 is unchanged). Tests: `tests/test_trader_b.py`.

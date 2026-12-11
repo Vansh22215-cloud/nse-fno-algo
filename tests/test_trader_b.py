@@ -10,15 +10,15 @@ from algo.comp import config as C
 from algo.comp import trader_b as T
 
 DAY = "2026-12-14"                      # a Monday
-SYM = "NFO:NIFTY26D1526000CE"
+SYM = "NFO:NIFTY26D1526050CE"
 NOW = datetime(2026, 12, 14, 10, 16, 30)
 LATER = datetime(2026, 12, 14, 10, 17, 0)
 RAT = "Tape bias up with 5m higher highs and higher lows. Close above prev_high 26000 one candle ago. Put writers adding."
 
 
-def _m1(base, step):
+def _m1(base, step, dip=0.0):
     t = pd.date_range(f"{DAY} 09:15", periods=60, freq="1min")
-    c = [base + i * step for i in range(60)]
+    c = [base + i * step - (dip if 40 <= i <= 44 else 0) for i in range(60)]   # 09:55 candle = a swing low
     return pd.DataFrame(dict(open=[x - 1 for x in c], high=[x + 2 for x in c], low=[x - 2 for x in c], close=c,
                              volume=0), index=pd.Index(t, name="time"))
 
@@ -64,7 +64,7 @@ def mkt(tmp_path, monkeypatch):
                       expiries=["2026-12-15", "2026-12-22"], lot=65.0, atm=26000.0),
         "SENSEX": dict(ltp=84180.0, day_open=84000.0, day_high=84190.0, day_low=83990.0, prev_close=84050.0,
                        expiries=["2026-12-17", "2026-12-24"], lot=20.0, atm=84200.0)}))
-    n, s = _m1(25940.0, 1.2), _m1(84000.0, 3.0)
+    n, s = _m1(25940.0, 1.2, dip=15.0), _m1(84000.0, 3.0)
     n["index"], s["index"] = "NIFTY", "SENSEX"
     pd.concat([n, s]).to_csv(m / f"idx_1m_{DAY}.csv")
     days = pd.date_range("2026-12-07", "2026-12-11", freq="D")
@@ -92,8 +92,9 @@ def snap(now=NOW):
 
 
 def enter(s, now=LATER, **kw):
-    a = dict(snapshot_id=s["snapshot_id"], action="ENTER", instrument="NIFTY", expiry="2026-12-15", strike=26000,
-             side="CE", lots=1, t1=180.0, t2=200.0, breakout_level_key="prev_high", rationale=RAT)
+    a = dict(snapshot_id=s["snapshot_id"], action="ENTER", instrument="NIFTY", expiry="2026-12-15", strike=26050,
+             side="CE", lots=1, breakout_level_key="prev_high", stop_level_key="swing_low_0955",
+             target_level_key="call_wall_26200", rationale=RAT)
     a.update(kw)
     return T.draft(a, now)
 
@@ -111,18 +112,20 @@ def test_snapshot_is_computed_from_files(mkt):
 def test_clean_entry_is_recorded_with_computed_stop_and_trail(mkt):
     s = snap()
     d = enter(s)
-    assert d["stop"] == 138.0 and all(d["checklist"].values())
+    # chart stop: 09:55 swing low 25,971 - buffer 3 = 25,968 (44 pts); premium backstop 125 - 1.15 x delta x 44
+    assert d["stop"] == 103.8 and d["t1"] == 203.55 and all(d["checklist"].values())
     ok, rec = T.decide(d, LATER)
     assert ok, rec
-    assert rec["action"] == "open" and rec["stop_px"] == 138.0 and rec["time_exit"] == "15:15"
-    assert rec["trail"] == {"after": 180.0, "gap": 45.0} and rec["targets"] == [{"px": 200.0, "qty": 65}]
+    assert rec["action"] == "open" and rec["stop_px"] == 103.8 and rec["time_exit"] == "15:15"
+    assert rec["idx_stop"] == {"level": 25968.0, "dir": "below"}
+    assert rec["trail"] == {"after": 203.55, "gap": 37.5} and rec["targets"] == []
     assert rec["trader_b"]["snapshot_id"] == s["snapshot_id"] and claude.verify()[0]
 
 
 def test_chosen_stop_is_rejected_then_cooldown_blocks_rephrasing(mkt):
     s = snap()
     d = enter(s)
-    d["stop"] = 141.0
+    d["stop"] = 118.0                                   # a stop typed by hand, not from the chart level
     ok, rec = T.decide(d, LATER)
     assert not ok and any(e.startswith("K1") for e in rec["errors"])
     ok2, rec2 = T.decide(enter(s), LATER)
@@ -147,7 +150,7 @@ def test_stale_snapshot_blocks_entry(mkt):
 
 def test_arguing_with_the_tape_is_rejected(mkt):
     s = snap()
-    d = enter(s, strike=26000, side="PE", t1=180.0, t2=0)
+    d = enter(s, strike=26000, side="PE", stop_level_key="swing_high_0950", target_level_key="prev_low")
     d["checklist"] = {str(i): True for i in range(1, 8)}
     ok, rec = T.decide(d, LATER)
     assert not ok and any(e.startswith("T2") for e in rec["errors"])
@@ -163,14 +166,14 @@ def test_pnl_in_reasoning_is_rejected(mkt):
 
 def test_wall_closer_than_t1_and_override_once_a_day(mkt):
     s = snap()
-    d = enter(s, t1=260.0, t2=0)                        # ~200 index pts > the 26,200 wall 188 pts away
+    d = enter(s, target_level_key="call_wall_26250")    # 238 pts, beyond the 26,200 wall 188 pts away
     assert d["checklist"]["3"] is False
     d["checklist"]["3"] = True
     ok, rec = T.decide(d, LATER)
     assert not ok and any(e.startswith("E2") for e in rec["errors"])
     s2 = snap(datetime(2026, 12, 14, 10, 27, 30))
     t = datetime(2026, 12, 14, 10, 28, 0)
-    d = enter(s2, now=t, t1=260.0, t2=0, override=dict(check_id="E2", reason="26,200 writers covering",
+    d = enter(s2, now=t, target_level_key="call_wall_26250", override=dict(check_id="E2", reason="26,200 writers covering",
                                                        expected_cost="~₹840 at the stop"))
     d["checklist"]["3"] = True
     ok, rec = T.decide(d, t)
@@ -227,16 +230,16 @@ def test_adjust_before_half_t1_refused(mkt):
     ok, rec = T.decide(enter(s), LATER)
     assert ok
     (C.OUT / "claude" / "book.json").write_text(json.dumps(dict(cash=20000, open=[dict(
-        id=rec["id"], symbol=SYM, qty=65, entry_px=150.05, stop_px=138.0, best_bid=158.0, opened=f"{DAY} 10:17:02")])))
+        id=rec["id"], symbol=SYM, qty=65, entry_px=125.05, stop_px=103.8, best_bid=130.0, opened=f"{DAY} 10:17:02")])))
     pd.DataFrame([dict(id=rec["id"], opened=f"{DAY} 10:17:02", closed=None, exit_reason=None, net=None,
                        symbol=SYM, index="NIFTY", type="CE")]).iloc[0:0].to_csv(C.OUT / "ledger_CLAUDE.csv", index=False)
     t = datetime(2026, 12, 14, 10, 31, 0)
     s2 = snap(datetime(2026, 12, 14, 10, 30, 40))
-    a = dict(snapshot_id=s2["snapshot_id"], action="ADJUST", stop=150.0, rationale="Move to breakeven on the 5m higher low.",
+    a = dict(snapshot_id=s2["snapshot_id"], action="ADJUST", stop=125.0, rationale="Move to breakeven on the 5m higher low.",
              override=dict(check_id="A1", reason="higher low", expected_cost="none"))
     ok, rej = T.decide(T.draft(a, t), t)
     assert not ok and any(e.startswith("A4") for e in rej["errors"])
-    h = T.draft(dict(snapshot_id=s2["snapshot_id"], action="HOLD", rationale="Holding: bias up, stop 138 and T1 180."), t)
+    h = T.draft(dict(snapshot_id=s2["snapshot_id"], action="HOLD", rationale="Holding: bias up, stop 103.8 and T1 203.55."), t)
     ok, rec = T.decide(h, t)
     assert ok and rec["action"] == "note"
 
@@ -260,3 +263,23 @@ def test_feed_keeps_20_minutes_of_option_quotes(tmp_path, monkeypatch):
     feed.write_opt_recent(keep)
     df = pd.read_csv(tmp_path / "opt_1m_recent.csv")
     assert list(df.columns) == ["minute", "symbol", "bid", "ask", "last_price"] and len(df) == 21
+
+
+def test_noise_stop_and_no_room_are_rejected(mkt):
+    s = snap()
+    d = enter(s, stop_level_key="prev_high")            # 26,000 - 3 = 15 index pts under spot: inside the noise
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("K2") for e in rec["errors"])
+    s2 = snap(datetime(2026, 12, 14, 10, 27, 30))
+    t = datetime(2026, 12, 14, 10, 28, 0)
+    d = enter(s2, now=t, stop_level_key="or_high", target_level_key="round_above")  # 88 pts of room, 56-pt stop
+    ok, rec = T.decide(d, t)
+    assert not ok and any(e.startswith("K5") for e in rec["errors"])
+
+
+def test_stop_key_must_be_a_chart_level(mkt):
+    s = snap()
+    d = enter(s, stop_level_key="my_guess")
+    d["checklist"] = {str(i): True for i in range(1, 8)}
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("K1") and "stop_level_key" in e for e in rec["errors"])

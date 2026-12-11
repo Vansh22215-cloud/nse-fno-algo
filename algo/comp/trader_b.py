@@ -23,7 +23,14 @@ Interpretations (where the prompt leaves a number or a definition open; all in o
   minute; no intraminute high/low exists), from market/opt_1m_recent.csv. Fewer than 10 changes -> missing.
 - VWAP: the indices have no volume, so VWAP is NOT available; the snapshot reports a TWAP (mean of completed 1-min
   closes) and says so. Nothing is called VWAP that is not one.
-- "points" in "trigger to computed stop >= 9 points" = premium points (entry_limit - stop).
+- STOP FROM THE CHART (owner amendment, 11 Dec, prompt Section 9): the stop is chosen after analysis as a chart
+  level from the snapshot's `chart_levels` (day/prev/week levels, opening range, round numbers, 5-min swing highs/lows,
+  OI wall strikes) or the breakout candle's low (CE) / high (PE). Code adds a buffer (25% of the average 5-min range,
+  min 3 NIFTY / 10 SENSEX pts) and turns it into the index stop (primary exit). The premium stop is only a backstop:
+  entry - 1.15 x |delta| x index distance, so it sits below the option's value at the index stop. The index stop must
+  be at least max(average 5-min range, 30 NIFTY / 100 SENSEX) away (no noise stops). T1 (and optional T2) are chart
+  levels too, and T1 must give room >= 2 x the stop distance. If the risk at the chart stop is too big, the answer is
+  fewer lots or no trade, never a nearer stop.
 - T1 as an index distance (wall check) = (T1 - entry) / |delta|, delta from Black-Scholes with the chain IV.
 - OI walls = the 5 strikes with the largest OI per type on the nearest expiry. "Nearest 3" = closest to spot.
   A call wall is cleared/supportive for a CE long when spot is above it or its writers are covering (OI change < 0);
@@ -67,7 +74,10 @@ MAX_SPREAD_PCT = 2.0
 MIN_VOL_LOTS = 500
 MAX_CANDLES_SINCE_BREAK = 2
 BREAK_TF_MIN = 5
-MIN_STOP_PTS = 9.0
+MIN_STOP_IDX = {"NIFTY": 30.0, "SENSEX": 100.0}   # index points from spot to the chart stop (with buffer)
+MIN_BUFFER = {"NIFTY": 3.0, "SENSEX": 10.0}
+STOP_SLIP = 1.15                   # premium backstop = entry - 1.15 x |delta| x index stop distance
+MIN_ROOM_R = 2.0                   # T1 index distance >= 2 x stop index distance
 STALE_S = 300
 ENTRY_FROM, ENTRY_TO, ENTRY_TO_FRI = "09:15", "14:45", "13:30"
 SQUARE_OFF = "15:15"
@@ -215,6 +225,30 @@ def _contracts(ch, q1, spot, atm, t, step):
     return rows
 
 
+def _swings(c5, keep=4):
+    """5-min swing lows/highs today (a candle whose low/high is beyond both neighbours; needs a completed candle after)."""
+    out = {}
+    if len(c5) < 3:
+        return out
+    t = [f"{i:%H%M}" for i in c5.index]
+    h, l = c5.high.values, c5.low.values
+    lows = [(t[i], float(l[i])) for i in range(1, len(c5) - 1) if l[i] < l[i - 1] and l[i] <= l[i + 1]]
+    highs = [(t[i], float(h[i])) for i in range(1, len(c5) - 1) if h[i] > h[i - 1] and h[i] >= h[i + 1]]
+    out.update({f"swing_low_{k}": round(v, 2) for k, v in lows[-keep:]})
+    out.update({f"swing_high_{k}": round(v, 2) for k, v in highs[-keep:]})
+    return out
+
+
+def chart_levels(I):
+    lv = dict(I.get("levels") or {})
+    lv.update(I.get("swings") or {})
+    for w in (I.get("oi") or {}).get("call_walls") or []:
+        lv[f"call_wall_{int(w['strike'])}"] = w["strike"]
+    for w in (I.get("oi") or {}).get("put_walls") or []:
+        lv[f"put_wall_{int(w['strike'])}"] = w["strike"]
+    return lv
+
+
 def _read_csv(name, **kw):
     f = C.MARKET / name
     return pd.read_csv(f, **kw) if f.exists() else None
@@ -274,7 +308,11 @@ def build_snapshot(now=None):
                         for i, r in c5.iterrows()],
             trend_5m=tr, trend_score=sc, tape_bias=bias, tape_state=state,
             levels=_levels(ix, m1, dh, n) if dh is not None else {},
+            atr_5m=round(float((c5.high - c5.low).tail(12).mean()), 2) if len(c5) else None,
+            swings=_swings(c5),
             oi=oi, contracts=_contracts(ch, q1, spot, atm, t_mkt, step) if ch is not None and spot and atm else [])
+    for I in snap["indices"].values():
+        I["chart_levels"] = chart_levels(I)
     snap["book"] = book_state(now)
     snap["snapshot_id"] = hashlib.sha256(canon(snap).encode()).hexdigest()[:16]
     return snap
@@ -381,20 +419,47 @@ def breakout(c5, level, up):
     return len(beyond) - 1 - idx, bool(beyond[-1])
 
 
-def entry_numbers(snap, ix, sym, entry_limit, t1):
-    """Computed stop, trail gap, T1 index distance for a contract at a limit (or None + reason)."""
-    con = next((c for c in snap["indices"][ix]["contracts"] if c["symbol"] == sym), None)
+def breakout_candle(c5, level, up):
+    """[time, open, high, low, close] of the latest crossing candle, or None."""
+    since, _ = breakout(c5, level, up)
+    return c5[len(c5) - 1 - since] if since is not None else None
+
+
+def entry_numbers(snap, ix, sym, side, entry_limit, stop_key, t1_key, t2_key=None, bc=None):
+    """Chart stop -> index stop (+buffer) -> premium backstop; chart T1/T2 -> premium targets; trail gap.
+    -> (dict, None) or (None, reason). bc = the breakout candle (for stop_key 'breakout_candle')."""
+    I = snap["indices"][ix]
+    con = next((c for c in I["contracts"] if c["symbol"] == sym), None)
     if con is None:
         return None, "contract not in the snapshot (ATM +-3 strikes)"
     if con["atr_1m"] is None:
         return None, "ATR(1m) of premium missing (needs >= 10 one-minute quotes in market/opt_1m_recent.csv)"
     if not con["delta"]:
         return None, "delta missing (no IV)"
-    stop = tick_down(entry_limit - max(2 * con["atr_1m"], 0.08 * entry_limit))
+    if not I.get("atr_5m") or not I.get("spot"):
+        return None, "average 5-min range or spot missing"
+    up = side == "CE"
+    lv = dict(I.get("chart_levels") or {})
+    if bc is not None:
+        lv["breakout_candle"] = bc[3] if up else bc[2]
+    if stop_key not in lv:
+        return None, f"stop_level_key must be one of {sorted(lv)}"
+    if t1_key not in lv or (t2_key and t2_key not in lv):
+        return None, f"target_level_key / t2_level_key must be one of {sorted(lv)}"
+    spot, dl = I["spot"], abs(con["delta"])
+    buf = round(max(0.25 * I["atr_5m"], MIN_BUFFER[ix]), 2)
+    idx_stop = round(lv[stop_key] - buf if up else lv[stop_key] + buf, 2)
+    d_stop = round(spot - idx_stop if up else idx_stop - spot, 2)
+    d_t1 = round(lv[t1_key] - spot if up else spot - lv[t1_key], 2)
+    d_t2 = round(lv[t2_key] - spot if up else spot - lv[t2_key], 2) if t2_key else None
+    stop = tick_down(entry_limit - STOP_SLIP * dl * d_stop)
+    t1 = tick_down(entry_limit + dl * d_t1)
+    t2 = tick_down(entry_limit + dl * d_t2) if d_t2 else 0.0
     gap = tick_up(max(1.5 * con["atr_1m"], 0.30 * entry_limit))
-    return dict(con=con, stop=stop, trail_gap=gap,
-                trail_rule=f"trail after T1 {t1} with gap {gap} (max(1.5 x ATR {con['atr_1m']}, 30% of {entry_limit}))",
-                t1_index_pts=round((t1 - entry_limit) / abs(con["delta"]), 1) if t1 else None), None
+    return dict(con=con, stop=stop, idx_stop=idx_stop, idx_stop_dir="below" if up else "above", stop_level=lv[stop_key],
+                buffer=buf, d_stop=d_stop, t1=t1, d_t1=d_t1, t1_level=lv[t1_key], t2=t2, d_t2=d_t2,
+                t2_level=lv[t2_key] if t2_key else None, trail_gap=gap,
+                trail_rule=f"trail after T1 {t1} with gap {gap} (max(1.5 x ATR {con['atr_1m']}, 30% of {entry_limit}))"), None
 
 
 def _sym(snap, ix, expiry, strike, side):
@@ -485,24 +550,44 @@ def _check_enter(d, snap, bk, now, fresh, comp):
     lot = int(I["lot"])
     if lots < 1:
         E.append(("F6", "lots >= 1"))
-    entry, t1, t2 = _f(d["entry_limit"]), _f(d["t1"]), _f(d["t2"])
-    if not entry or not t1 or t1 <= entry:
-        return E + [("K3", "entry_limit and a T1 above it are required")]
-    if t2 is not None and t2 and t2 < t1:
-        E.append(("K3", "t2 must be >= t1 (or 0 for none)"))
-    num, why = entry_numbers(snap, ix, sym, entry, t1)
+    entry = _f(d["entry_limit"])
+    if not entry:
+        return E + [("K3", "entry_limit required")]
+    key = d.get("breakout_level_key")
+    lvl = I["levels"].get(key) if key else None
+    bc = breakout_candle(I["candles_5m"], lvl, side == "CE") if lvl is not None else None
+    num, why = entry_numbers(snap, ix, sym, side, entry, d.get("stop_level_key"), d.get("target_level_key"),
+                             d.get("t2_level_key"), bc)
     if num is None:
-        return E + [("D3", why)]
+        return E + [("K1" if "stop_level" in why else "K3" if "target" in why else "D3", why)]
     con = num["con"]
-    comp.update(symbol=sym, computed_stop=num["stop"], trail_gap=num["trail_gap"], trail_rule=num["trail_rule"],
-                t1_index_pts=num["t1_index_pts"])
+    comp.update(symbol=sym, computed_stop=num["stop"], idx_stop=num["idx_stop"], idx_stop_dir=num["idx_stop_dir"],
+                t1=num["t1"], t2=num["t2"], t2_level=num["t2_level"], d_stop=num["d_stop"], d_t1=num["d_t1"],
+                trail_gap=num["trail_gap"], trail_rule=num["trail_rule"], t1_index_pts=num["d_t1"])
+    # stop and targets from the chart
+    if num["d_stop"] <= 0:
+        E.append(("K1", f"chart stop {num['idx_stop']} is not on the protective side of spot {I['spot']}"))
+    elif num["d_stop"] < max(I["atr_5m"], MIN_STOP_IDX[ix]):
+        E.append(("K2", f"chart stop only {num['d_stop']} index pts away (< max(avg 5-min range {I['atr_5m']}, "
+                        f"{MIN_STOP_IDX[ix]:.0f})): a noise stop - pick a deeper structural level or no trade"))
+    st = _f(d["stop"])
+    if st is None or abs(st - num["stop"]) > 0.051:
+        E.append(("K1", f"stop must be the premium backstop {num['stop']} derived from the chart stop {num['idx_stop']}"))
+    if num["stop"] <= 0:
+        E.append(("K1", "premium backstop <= 0: the chart stop is too far for this option"))
+    if num["d_t1"] <= 0:
+        E.append(("K3", f"T1 level {num['t1_level']} is not beyond spot in the trade direction"))
+    elif num["d_stop"] > 0 and num["d_t1"] < MIN_ROOM_R * num["d_stop"]:
+        E.append(("K5", f"room to T1 {num['d_t1']} pts < {MIN_ROOM_R:.0f} x stop distance {num['d_stop']}"))
+    if _f(d["t1"]) is None or abs(_f(d["t1"]) - num["t1"]) > 0.051:
+        E.append(("K3", f"t1 must be the premium {num['t1']} derived from the T1 level {num['t1_level']}"))
+    if num["d_t2"] is not None and num["d_t2"] < num["d_t1"]:
+        E.append(("K3", "T2 level must be beyond T1"))
     # data fields needed
     if con["ask"] is None or con["bid"] is None or con["spread_pct"] is None or con["volume_lots"] is None:
         E.append(("D3", "bid/ask/volume missing for the contract"))
         return E
     # breakout
-    key = d.get("breakout_level_key")
-    lvl = I["levels"].get(key) if key else None
     idea = f"{ix}-{side}-{key}"
     comp["idea"] = idea
     if lvl is None:
@@ -524,8 +609,8 @@ def _check_enter(d, snap, bk, now, fresh, comp):
               [spot - w["strike"] for w in walls if w["strike"] < spot]
         dw = min(opp) if opp else None
         comp["opposing_wall_pts"] = dw
-        if dw is not None and num["t1_index_pts"] is not None and dw < num["t1_index_pts"]:
-            E.append(("E2", f"next opposing wall {dw:.0f} pts away, closer than T1 ({num['t1_index_pts']} index pts)"))
+        if dw is not None and dw < num["d_t1"]:
+            E.append(("E2", f"next opposing wall {dw:.0f} pts away, closer than T1 ({num['d_t1']} index pts)"))
         near = sorted(walls, key=lambda w: abs(w["strike"] - spot))[:3]
         ok = sum(1 for w in near if (w["strike"] <= spot if side == "CE" else w["strike"] >= spot)
                  or (w["oi_chg_day"] is not None and w["oi_chg_day"] < 0))
@@ -539,12 +624,6 @@ def _check_enter(d, snap, bk, now, fresh, comp):
         E.append(("E3", f"volume {con['volume_lots']} lots < {MIN_VOL_LOTS}"))
     if not con["ask"] <= entry <= tick_up(con["ask"] * (1 + LIMIT_HEADROOM)):
         E.append(("O1", f"entry_limit {entry} must be between the ask {con['ask']} and {tick_up(con['ask'] * (1 + LIMIT_HEADROOM))}"))
-    # stop / trail (computed, never chosen)
-    st = _f(d["stop"])
-    if st is None or abs(st - num["stop"]) > 0.051:
-        E.append(("K1", f"stop must be the computed {num['stop']} = entry - max(2 x ATR {con['atr_1m']}, 8% of entry)"))
-    if num["stop"] <= 0 or entry - num["stop"] < MIN_STOP_PTS:
-        E.append(("K2", f"computed stop {num['stop']} leaves < {MIN_STOP_PTS} points of room"))
     if d["trail_rule"] != num["trail_rule"]:
         E.append(("K4", f"trail_rule must be the computed: {num['trail_rule']}"))
     qty = lots * lot
@@ -576,7 +655,7 @@ def _check_enter(d, snap, bk, now, fresh, comp):
     return E
 
 
-ITEM = {"1": {"D1", "D2", "T1"}, "2": {"E0", "E1"}, "3": {"E2", "E4"}, "4": {"E3", "O1"}, "5": {"K1", "K2", "K3", "K4"},
+ITEM = {"1": {"D1", "D2", "T1"}, "2": {"E0", "E1"}, "3": {"E2", "E4"}, "4": {"E3", "O1"}, "5": {"K1", "K2", "K3", "K4", "K5"},
         "6": {"C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "S1", "S2"}, "7": {"T2", "T3"}}
 
 
@@ -696,17 +775,25 @@ def translate(d, comp):
         lots, ix = int(d["lots"]), d["instrument"]
         lot = int(load_snapshot(comp["snapshot_id"])["indices"][ix]["lot"])
         qty = lots * lot
-        t1, t2 = float(d["t1"]), _f(d["t2"]) or 0
-        tg = ([dict(px=t1, qty=(lots // 2) * lot), dict(px=t2, qty=qty - (lots // 2) * lot)] if lots >= 2 and t2
-              else [dict(px=t1, qty=(lots // 2) * lot)] if lots >= 2 else [dict(px=t2, qty=qty)] if t2 else [])
+        t1, t2 = comp["t1"], comp["t2"] or 0
+        tg = [dict(px=t1, qty=(lots // 2) * lot)] if lots >= 2 else []
+        up = d["side"] == "CE"
         tb.update(t1=t1, t2=t2, trail_gap=comp["trail_gap"], trail_rule=comp["trail_rule"], symbol=comp["symbol"],
-                  computed_stop=comp["computed_stop"], planned_loss=comp["planned_loss"])
-        return dict(action="open", symbol=comp["symbol"], qty=qty, limit=float(d["entry_limit"]),
-                    stop_px=comp["computed_stop"], targets=tg, trail=dict(after=t1, gap=comp["trail_gap"]),
-                    time_exit=SQUARE_OFF, direction="up" if d["side"] == "CE" else "down", thesis=reason,
-                    observations=d["tape_state"], invalidation=f"computed premium stop {comp['computed_stop']}",
-                    wrong_if=f"premium bid <= {comp['computed_stop']}",
-                    exit_plan=f"{comp['trail_rule']}; targets {tg}; time exit {SQUARE_OFF}", trader_b=tb)
+                  computed_stop=comp["computed_stop"], idx_stop=comp["idx_stop"], planned_loss=comp["planned_loss"],
+                  stop_level_key=d.get("stop_level_key"), target_level_key=d.get("target_level_key"),
+                  t2_level_key=d.get("t2_level_key"))
+        o = dict(action="open", symbol=comp["symbol"], qty=qty, limit=float(d["entry_limit"]),
+                 stop_px=comp["computed_stop"], idx_stop=dict(level=comp["idx_stop"], dir=comp["idx_stop_dir"]),
+                 targets=tg, trail=dict(after=t1, gap=comp["trail_gap"]),
+                 time_exit=SQUARE_OFF, direction="up" if up else "down", thesis=reason,
+                 observations=d["tape_state"],
+                 invalidation=f"index {'below' if up else 'above'} {comp['idx_stop']} ({d.get('stop_level_key')} + buffer)",
+                 wrong_if=f"index stop {comp['idx_stop']}; premium backstop {comp['computed_stop']}",
+                 exit_plan=f"T1 {t1} ({d.get('target_level_key')}); {comp['trail_rule']}; "
+                           f"T2 {d.get('t2_level_key') or 'none'}; time exit {SQUARE_OFF}", trader_b=tb)
+        if comp.get("t2_level"):
+            o["idx_target"] = dict(level=comp["t2_level"], dir="above" if up else "below")
+        return o
     pid = comp["id"]
     if a == "EXIT":
         p = comp["book"]["open_positions"][0]
@@ -738,7 +825,8 @@ def decide(d, now=None):
 
 # ============================================================================== draft (values copied by code)
 def draft(a, now=None):
-    """a: {snapshot_id, action, [instrument, expiry, strike, side, lots, t1, t2, breakout_level_key, stop (ADJUST),
+    """a: {snapshot_id, action, [instrument, expiry, strike, side, lots, breakout_level_key, stop_level_key,
+    target_level_key, t2_level_key, stop (ADJUST),
     override, flip_assessment], rationale}. Fills every snapshot-derived field so nothing is typed by hand."""
     snap = load_snapshot(a["snapshot_id"])
     if snap is None:
@@ -753,14 +841,21 @@ def draft(a, now=None):
     if act == "ENTER":
         ix = a["instrument"]
         d.update(instrument=ix, expiry=a["expiry"], strike=float(a["strike"]), side=a["side"], lots=int(a["lots"]),
-                 t1=float(a["t1"]), t2=float(a.get("t2") or 0), tape_state=snap["indices"][ix]["tape_state"])
+                 tape_state=snap["indices"][ix]["tape_state"])
+        for k in ("stop_level_key", "target_level_key", "t2_level_key"):
+            if a.get(k):
+                d[k] = a[k]
         sym = _sym(snap, ix, a["expiry"], a["strike"], a["side"])
         con = next((c for c in snap["indices"][ix]["contracts"] if c["symbol"] == sym), None)
         if con and con["ask"]:
             d["entry_limit"] = float(a.get("entry_limit") or con["ask"])
-            num, _ = entry_numbers(snap, ix, sym, d["entry_limit"], d["t1"])
+            I = snap["indices"][ix]
+            lvl = I["levels"].get(a.get("breakout_level_key") or "")
+            bc = breakout_candle(I["candles_5m"], lvl, a["side"] == "CE") if lvl is not None else None
+            num, _ = entry_numbers(snap, ix, sym, a["side"], d["entry_limit"], a.get("stop_level_key"),
+                                   a.get("target_level_key"), a.get("t2_level_key"), bc)
             if num:
-                d.update(stop=num["stop"], trail_rule=num["trail_rule"])
+                d.update(stop=num["stop"], t1=num["t1"], t2=num["t2"], trail_rule=num["trail_rule"])
         errs, _ = check(dict(d, checklist={str(i): True for i in range(1, 8)}), now)
         ids = {e[0] for e in errs}
         d["checklist"] = {k: not (ids & need) for k, need in ITEM.items()}

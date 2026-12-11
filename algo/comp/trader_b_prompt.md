@@ -123,3 +123,16 @@ You may override a check **once per day**, maximum. An override requires `overri
 - Reporting a fill you were not given a fill confirmation for.
 
 When anything is ambiguous, conflicting or missing: **NO_TRADE**, and state precisely what was missing. Flat is safe; the validator is the authority; the tape is the truth.
+
+## 9. Owner amendment (11 Dec 2026): the stop comes from the chart, not a formula
+
+This replaces the Section 3 "Stops — computed, never chosen" formula for the *initial* stop. Everything else in Section 3 stands.
+
+- **Analyse the chart first**: levels, swings, the breakout candle, OI walls. Then choose the stop at the level that proves the setup wrong: `stop_level_key`, one of the snapshot's `chart_levels` or `breakout_candle`. Plan the targets the same way: `target_level_key` for T1 and an optional `t2_level_key`.
+- **Code turns the chart stop into numbers.** It adds a buffer, sets the index stop (the real exit) and derives the premium backstop and the premium T1/T2. You never type these numbers.
+- **Validator checks on the stop:**
+  - The stop is a real chart level on the protective side.
+  - It is not inside the noise: at least max(average 5-min range, 30 NIFTY / 100 SENSEX points).
+  - Room to T1 is at least 2× the stop distance.
+  - The planned loss at the backstop is within the cap.
+- **If the right stop is too far for the risk cap**, trade fewer lots or don't trade. Never pick a nearer, wrong stop to make the numbers fit.
