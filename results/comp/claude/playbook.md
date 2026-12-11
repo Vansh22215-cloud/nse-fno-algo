@@ -31,3 +31,5 @@
    - Move to breakeven at +1R; book at the planned target; never widen a stop.
    - No breakout entries INTO an OI wall (largest CE/PE strike within ~0.15% of the trigger). Only after a 5-min close beyond the wall, or a pullback that holds after the break. No new entries after 13:30 on Fridays/expiry-eve unless the trade is already confirmed.
 15. **Working balance ₹25,271.35** (owner order 11 Dec): size every trade off it. Risk ≤ ₹760 (3%), day stop ₹1,260 (5%). Every entry passes the 7-point checklist in recovery_plan_2027-01-01.md. If any point fails: no trade.
+
+16. Never tighten a structural stop into noise (C-14, 11 Dec: 84,360 tightened to 84,435; the low was 84,384 and the trade then went on). The stop is chosen from the chart first. If the rupee risk at that stop is above the cap, the answer is a smaller size or no trade, never a nearer stop. Only move it to breakeven at +1R, or trail it behind a new higher low/lower high that has formed on 5-min closes.
