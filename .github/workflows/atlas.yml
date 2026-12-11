@@ -113,10 +113,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/gitcrypt.py setup && python -m algo.atlas.research.h015
-      - name: H018 SMC market structure (BOS / CHOCH) on index futures (pre-registered; research only)
+      - name: H018 SMC market structure - v0 raw entries + H018a/b/c (pre-registered; research only; needs stock backup + EOD assets)
         if: steps.t.outputs.mode == 'h018'
-        timeout-minutes: 60
-        run: python3 tools/gitcrypt.py setup && python -m algo.atlas.research.smc
+        timeout-minutes: 300
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 tools/gitcrypt.py setup
+          P=$(python3 tools/relstore.py ls | grep -o 'stocks_5m_[0-9]*_stocks\.part\.[0-9]*\.bin' | sort -u)
+          D=$(echo "$P" | sed 's/_stocks\.part.*//' | sort -u | tail -1)
+          for f in $(echo "$P" | grep "^$D"); do python3 tools/relstore.py get "$f" "/tmp/$f"; done
+          cat /tmp/${D}_stocks.part.*.bin | tar -xf - -C data
+          ls data/stocks | wc -l
+          timeout 30m python -m algo.atlas.research.smc || echo "::error::H018-v0 failed or timed out"
+          timeout 270m python -m algo.atlas.research.h018 || { echo "::error::H018a/b/c failed or timed out"; exit 1; }
       - name: H014 live trend rule as options (pre-registered; semi-synthetic; needs the EOD Release assets)
         if: steps.t.outputs.mode == 'h014'
         env:
