@@ -13,7 +13,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 958
+  "tape_snapshots": 961
  },
  "metrics": {
   "ATLAS": {
@@ -42,12 +42,12 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 28839.67,
+   "capital_now": 29093.17,
    "realised": -3461.64,
-   "unrealised_gross": 1329.25,
+   "unrealised_gross": 1582.75,
    "net_pnl_realised": -3461.64,
    "return_pct": -11.17,
-   "equity_return_pct": -6.97,
+   "equity_return_pct": -6.15,
    "trades": 8,
    "open_positions": 1,
    "gross_pnl": -2867.0,
@@ -96,9 +96,9 @@
    "charges_incl_open": 622.56,
    "max_drawdown_pct": -14.11,
    "max_drawdown_rs": -4374.63,
-   "capital_utilisation_avg_pct": 39.4,
+   "capital_utilisation_avg_pct": 39.3,
    "capital_utilisation_max_pct": 70.6,
-   "share_of_snapshots_in_position_pct": 20.8
+   "share_of_snapshots_in_position_pct": 21.0
   }
  },
  "open": {
@@ -141,8 +141,8 @@
     "thesis": "Same breakout thesis as C-09, which went unfilled because NIFTY left the retest at once (25,746 \u2192 25,784). It is now making higher highs and higher lows on 5-min (25,746 \u2192 25,775 lows) with SENSEX at a new high 84,062. Ride the move into the 25,830-25,900 daily resistance.",
     "invalidation": "NIFTY below 25,757 (under the 12:25 higher low 25,775 minus noise, back into the breakout zone).",
     "sold": [],
-    "mark": 168.35,
-    "mark_t": "2026-12-11 12:42:02",
+    "mark": 172.25,
+    "mark_t": "2026-12-11 12:45:02",
     "best_bid": 177.7
    }
   ]
