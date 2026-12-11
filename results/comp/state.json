@@ -13,7 +13,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 961
+  "tape_snapshots": 964
  },
  "metrics": {
   "ATLAS": {
@@ -42,35 +42,35 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 29093.17,
-   "realised": -3461.64,
-   "unrealised_gross": 1582.75,
-   "net_pnl_realised": -3461.64,
-   "return_pct": -11.17,
-   "equity_return_pct": -6.15,
-   "trades": 8,
-   "open_positions": 1,
-   "gross_pnl": -2867.0,
-   "charges": 594.64,
-   "gross_profit": 2840.82,
+   "capital_now": 29878.47,
+   "realised": -1121.52,
+   "unrealised_gross": 0.0,
+   "net_pnl_realised": -1121.52,
+   "return_pct": -3.62,
+   "equity_return_pct": -3.62,
+   "trades": 9,
+   "open_positions": 0,
+   "gross_pnl": -452.25,
+   "charges": 669.27,
+   "gross_profit": 5180.94,
    "gross_loss": -6302.46,
-   "wins": 2,
+   "wins": 3,
    "losses": 6,
-   "win_rate": 25.0,
-   "avg_win": 1420.41,
+   "win_rate": 33.3,
+   "avg_win": 1726.98,
    "avg_loss": -1050.41,
-   "largest_win": 1978.2,
+   "largest_win": 2340.12,
    "largest_loss": -1569.0,
-   "profit_factor": 0.45,
-   "avg_return_per_trade_pct": -1.396,
-   "avg_planned_loss": 859.35,
+   "profit_factor": 0.82,
+   "avg_return_per_trade_pct": -0.402,
+   "avg_planned_loss": 886.26,
    "max_consecutive_wins": 1,
    "max_consecutive_losses": 3,
-   "avg_minutes_in_trade": 24.0,
+   "avg_minutes_in_trade": 22.8,
    "by_underlying": {
     "NIFTY": {
-     "trades": 5,
-     "net": -760.65
+     "trades": 6,
+     "net": 1579.47
     },
     "SENSEX": {
      "trades": 3,
@@ -79,8 +79,8 @@
    },
    "by_CE_PE": {
     "CE": {
-     "trades": 2,
-     "net": -2453.42
+     "trades": 3,
+     "net": -113.3
     },
     "PE": {
      "trades": 6,
@@ -89,66 +89,24 @@
    },
    "by_expiry": {
     "3-7 days": {
-     "trades": 8,
-     "net": -3461.64
+     "trades": 9,
+     "net": -1121.52
     }
    },
-   "charges_incl_open": 622.56,
+   "charges_incl_open": 669.26,
    "max_drawdown_pct": -14.11,
    "max_drawdown_rs": -4374.63,
    "capital_utilisation_avg_pct": 39.3,
    "capital_utilisation_max_pct": 70.6,
-   "share_of_snapshots_in_position_pct": 21.0
+   "share_of_snapshots_in_position_pct": 21.2
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": [
-   {
-    "id": "C-20261211-10",
-    "strategy": "discretionary",
-    "symbol": "NFO:NIFTY26D1525800CE",
-    "index": "NIFTY",
-    "type": "CE",
-    "expiry": "2026-12-15",
-    "strike": 25800.0,
-    "lot": 65.0,
-    "exch": "NFO",
-    "qty": 65,
-    "entry_px": 147.9,
-    "buy_charges": 27.930247259,
-    "decided": "2026-12-11 12:34:46",
-    "opened": "2026-12-11 12:35:02",
-    "stop_px": 163.7,
-    "planned_loss": 1101.51,
-    "targets": [],
-    "idx_stop": {
-     "dir": "below",
-     "level": 25757
-    },
-    "idx_target": {
-     "dir": "above",
-     "level": 25845
-    },
-    "time_exit": "15:00",
-    "trail": {
-     "after": 168,
-     "gap": 14
-    },
-    "check_times": null,
-    "max_bars": null,
-    "bar": null,
-    "thesis": "Same breakout thesis as C-09, which went unfilled because NIFTY left the retest at once (25,746 \u2192 25,784). It is now making higher highs and higher lows on 5-min (25,746 \u2192 25,775 lows) with SENSEX at a new high 84,062. Ride the move into the 25,830-25,900 daily resistance.",
-    "invalidation": "NIFTY below 25,757 (under the 12:25 higher low 25,775 minus noise, back into the breakout zone).",
-    "sold": [],
-    "mark": 172.25,
-    "mark_t": "2026-12-11 12:45:02",
-    "best_bid": 177.7
-   }
-  ]
+  "CLAUDE": []
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 17896.92
+  "CLAUDE": 29878.47
  }
 }
