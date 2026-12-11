@@ -704,3 +704,16 @@ P(day high already in) 21% · P(day low already in) 58% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-11 10:37** 🔻 SELL <b>PIIND</b> | Gap & Go (10:25)
+
+📈 Stock Entry: ₹1,552.00
+
+🏦 <b>INTRADAY (MIS): SELL (short) 16 shares</b>
+- Position: ₹24,832 · margin ~₹4,966
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> BUY 16 · trigger ₹1,563.50
+💰 Risk: ~₹225 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if PIIND rises above ₹1,563.50
+⏰ Exit by 3:15 PM

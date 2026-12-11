@@ -368,6 +368,24 @@
    "mis_margin": 5184,
    "mis_fits": true,
    "mis_risk": 247
+  },
+  "PIIND": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 1552.0,
+   "stop": 1563.5,
+   "t_in": "2026-12-11 10:25:00",
+   "exited": false,
+   "alerted": "2026-12-11 10:36:10.406692",
+   "opt": "PIIND26DEC1580PE",
+   "opt_invested": 10474,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 4966,
+   "mis_qty": 16,
+   "mis_margin": 4966,
+   "mis_fits": true,
+   "mis_risk": 225
   }
  }
 }
