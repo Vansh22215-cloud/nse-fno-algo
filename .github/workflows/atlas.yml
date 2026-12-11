@@ -1,6 +1,7 @@
 # ATLAS v2 data foundation (algo/atlas): READ-ONLY Kite data, never orders.
 #   archive : daily Kite instrument dumps (NFO, BFO, NSE EQ) -> contract registry (expired tokens are lost otherwise)
 #   capture : the day's real 1-minute option candles + OI (NIFTY/SENSEX 2 expiries ATM+-15, stock list ATM+-5)
+#   quotes  : 10:30 / 12:30 / 14:30 IST bid-ask-depth snapshot of every F&O stock's ATM+-3 options (+ indices)
 #   eod     : exchange bhavcopy (every index + stock option/future, NSE 2019+, BSE 2024+) -> monthly parquet,
 #             encrypted, in Release assets (tools/relstore.py). daily mode refreshes the current month (no login needed).
 # Runs 15:45 IST after the close (own concurrency group - cannot delay live alerts or the competition feed).
@@ -10,10 +11,13 @@ on:
   schedule:
     - cron: "15 10 * * 1-5"     # 15:45 IST
     - cron: "45 12 * * 1-5"     # 18:15 IST backup (idempotent: a finished day is just re-merged)
+    - cron: "0 5 * * 1-5"       # 10:30 IST quote snapshot (stock + index option spreads / depth)
+    - cron: "0 7 * * 1-5"       # 12:30 IST quote snapshot
+    - cron: "0 9 * * 1-5"       # 14:30 IST quote snapshot
   workflow_dispatch:
     inputs:
       mode:
-        description: "daily | archive | capture | eod"
+        description: "daily | archive | capture | eod | quotes"
         required: true
         default: daily
       day:
@@ -28,8 +32,8 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: atlas
+concurrency:                     # separate queues: a long EOD backfill must not hold up a quote snapshot
+  group: atlas-${{ github.event.schedule || github.event.inputs.mode }}
   cancel-in-progress: false
 
 jobs:
@@ -44,8 +48,9 @@ jobs:
           MODE: ${{ github.event.inputs.mode }}
           DAY: ${{ github.event.inputs.day }}
         run: |
+          case "${{ github.event.schedule }}" in "0 5 * * 1-5"|"0 7 * * 1-5"|"0 9 * * 1-5") MODE=quotes ;; esac
           [ -z "$MODE" ] && MODE=daily
-          case "$MODE" in daily|archive|capture|eod) ;; *) echo "bad mode"; exit 1 ;; esac
+          case "$MODE" in daily|archive|capture|eod|quotes) ;; *) echo "bad mode"; exit 1 ;; esac
           [ -z "$DAY" ] && DAY=$(TZ=Asia/Kolkata date +%F)
           [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day"; exit 1; }
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"; echo "day=$DAY" >> "$GITHUB_OUTPUT"
@@ -96,6 +101,7 @@ jobs:
           export KITE_ACCESS_TOKEN="$(openssl enc -d -aes-256-cbc -pbkdf2 -in .kite/token.enc -pass env:KITE_API_SECRET)"
           echo "::add-mask::$KITE_ACCESS_TOKEN"
           rc=0
+          if [ "$MODE" = quotes ]; then python -m algo.atlas.data.quotes || { echo "::error::quote snapshot failed"; rc=1; }; echo "rc=$rc" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MODE" != capture ]; then python -m algo.atlas.data.instruments "$DAY" || { echo "::error::instrument archive failed"; rc=1; }; fi
           if [ "$MODE" != archive ]; then python -m algo.atlas.data.capture "$DAY" || { echo "::error::option capture failed"; rc=1; }; fi
           echo "rc=$rc" >> "$GITHUB_ENV"

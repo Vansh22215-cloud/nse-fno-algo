@@ -154,3 +154,35 @@ def test_atlas_package_has_no_order_code():
     pkg = Path(__file__).resolve().parents[1] / "algo" / "atlas"
     hits = [f"{p}: {m.group(0)}" for p in pkg.rglob("*.py") for m in pat.finditer(p.read_text())]
     assert hits == []
+
+
+def test_quote_snapshot_flatten_and_spread(tmp_path):
+    from datetime import datetime
+    from algo.atlas.data import quotes as Q
+    nfo = pd.concat([dump(), dump(name="SBIN", expiries=("2026-12-29",), spot=800, step=10, n=5, token0=9000)])
+    nfo = pd.concat([nfo, pd.DataFrame([dict(instrument_token=1, exchange_token=1, tradingsymbol="SBINFUT",
+                                             name="SBIN", last_price=0, expiry="2026-12-29", strike=0.0,
+                                             tick_size=0.05, lot_size=750, instrument_type="FUT", segment="NFO-FUT",
+                                             exchange="NFO")])])
+    bfo = dump("BFO", "SENSEX", ("2026-12-17",), 84700, 100, 10, 20, token0=20000)
+    inst = {"NFO": I.clean(nfo, "NFO"), "BFO": I.clean(bfo, "BFO")}
+
+    class K:
+        def _get(self, path, params):
+            if path == "/quote/ltp":
+                px = {"NSE:SBIN": 803.0, "NSE:NIFTY 50": 25912.0, "BSE:SENSEX": 84700.0}
+                return {s: {"last_price": px[s]} for s in params["i"] if s in px}
+            out = {}
+            for i, s in enumerate(params["i"]):
+                bid = 0 if i == 0 else 10.0                                   # first one: no bid
+                out[s] = dict(last_price=10.1, volume=5, oi=50, timestamp="t",
+                              depth=dict(buy=[dict(price=bid, quantity=100)] * 5,
+                                         sell=[dict(price=10.2, quantity=50)] * 5))
+            return out
+
+    r = Q.snapshot(K(), inst, datetime(2026, 12, 11, 10, 30), out=tmp_path / "q", log=tmp_path / "l.csv")
+    df = pd.read_parquet(tmp_path / "q" / "2026-12-11" / "1030.parquet")
+    assert r["underlyings"] == 3 and set(df.underlying) == {"SBIN", "NIFTY", "SENSEX"}
+    assert len(df[df.underlying == "SBIN"]) == 14 and len(df[df.underlying == "NIFTY"]) == 22
+    assert df.bid.isna().sum() == 1 and df.spread_pct.dropna().round(2).eq(1.98).all()
+    assert (df.bid_depth5.dropna() >= 0).all() and r["two_sided_pct"] < 100
