@@ -88,3 +88,4 @@
 
 ## 2026-12-11
 - 09:20 — Gap-down: NIFTY O 25,590 (prev 25,719, below the 7 Dec low), L 25,550, back to 25,595; SENSEX L 83,317. VIX 14.5 → 15.2. 25,600 CE writers +3.2M cap the bounce. Plan scenario 1 on BOTH indices (playbook 11): C-01 NIFTY 25550 PE if < 25,540 (limit 162/stop 143, idx stop 25,578, risk ₹1,305) and C-02 SENSEX 83400 PE if < 83,300 (limit 725/stop 667, idx stop 83,420, risk ₹1,238), both till 10:30. Combined ₹2,543 < ₹3,100. Watching for a failed drop into the 25,500 put wall (rule 13 mirror → calls) if the low holds with a higher low.
+- 09:34 — Gap-down fully bought back: NIFTY 25,550 → 25,717 (prev close 25,719), SENSEX 83,317 → 83,850, both with clean higher lows; huge put writing at 25,500/25,600 (+7M/+8.9M). Cancelled C-01/C-02 (breakdown dead). No chase at the prev close into the 25,700-25,800 call walls. Waiting for either a failed push (puts, rule 13) or a higher-low pullback (calls) on both indices.
