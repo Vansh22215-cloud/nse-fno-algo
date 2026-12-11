@@ -50,11 +50,38 @@ def signal(b5: pd.DataFrame):
     return dict(side=side, c=c, vwap=vwap, move=mv, idx_stop=stop)
 
 
+def features(b5: pd.DataFrame, prev5: pd.DataFrame | None, side: int) -> dict:
+    """H015 trend-quality features from the 5-minute bars stamped <= 13:25 (what is known at 13:30) only."""
+    b = b5[b5.index.time <= time(13, 25)]
+    o0, c = float(b["open"].iloc[0]), float(b["close"].iloc[-1])
+    path = np.r_[o0, b["close"].to_numpy(float)]
+    er = abs(c - o0) / max(np.abs(np.diff(path)).sum(), 1e-9)
+    tp = ((b["high"] + b["low"] + b["close"]) / 3).to_numpy(float)
+    vw = np.cumsum(tp) / np.arange(1, len(tp) + 1)                        # running VWAP, bar by bar
+    sgn = np.sign(b["close"].to_numpy(float) - vw)
+    sgn = sgn[sgn != 0]
+    crosses = int((sgn[1:] != sgn[:-1]).sum()) if len(sgn) > 1 else 0
+    hi, lo = float(b["high"].max()), float(b["low"].min())
+    hold = ((c - lo) if side > 0 else (hi - c)) / max(hi - lo, 1e-9)
+    orb = b[b.index.time < time(9, 45)]
+    orb_ok = bool(c > orb["high"].max()) if side > 0 else bool(c < orb["low"].min())
+    pd_ok = None
+    if prev5 is not None and len(prev5):
+        pd_ok = bool(c > prev5["high"].max()) if side > 0 else bool(c < prev5["low"].min())
+    return dict(er=er, vwap_x=crosses, hold=hold, prior_brk=pd_ok, orb_brk=orb_ok)
+
+
+def exp_type(exps_listed, exp: str) -> str:
+    """monthly = the last listed expiry of its calendar month; weekly otherwise."""
+    same = [x for x in exps_listed if x[:7] == exp[:7]]
+    return "monthly" if exp == max(same) else "weekly"
+
+
 def trade(ix: str, day, m1: pd.DataFrame, sig: dict, pr: DayPricer, exp: str, eod_row, spread=SPREAD,
-          cost_mult=1.0) -> dict:
+          cost_mult=1.0, strike=None) -> dict:
     side = sig["side"]
     typ = "CE" if side > 0 else "PE"
-    strike = round(sig["c"] / STEP[ix]) * STEP[ix] - side * STEP[ix]
+    strike = strike if strike is not None else round(sig["c"] / STEP[ix]) * STEP[ix] - side * STEP[ix]
     lot, est = lot_of(eod_row._asdict() if hasattr(eod_row, "_asdict") else eod_row)
     path = m1[(m1.index >= pd.Timestamp(f"{day} 13:30")) & (m1.index <= pd.Timestamp(f"{day} 15:14"))]
     if path.empty or not lot or not np.isfinite(lot):
@@ -100,7 +127,10 @@ def _eod_index(months, ix):
     return get
 
 
-def run(spread=SPREAD, cost_mult=1.0, months=eod_month, indices=("NIFTY", "BANKNIFTY", "SENSEX"), data=None):
+def run(spread=SPREAD, cost_mult=1.0, months=eod_month, indices=("NIFTY", "BANKNIFTY", "SENSEX"), data=None,
+        itm=1, scope="live", feats=False):
+    """itm: strikes in the money (1 = live, 0 = ATM, -1 = 1 OTM). scope: "live" = expiry day or the day before
+    (the live rule); "all" = every day (research only; nearest expiry). feats: add H015 features."""
     r = load("kite")["risk_free"]
     rows = []
     for ix in indices:
@@ -124,11 +154,17 @@ def run(spread=SPREAD, cost_mult=1.0, months=eod_month, indices=("NIFTY", "BANKN
                 continue
             nxt = str(days[i + 1]) if i + 1 < len(days) else None
             exps = sorted(x for x in e_day["expiry"].unique() if x >= str(day))
-            if not exps or exps[0] not in (str(day), nxt):
+            if not exps:
+                continue
+            live_day = exps[0] in (str(day), nxt)
+            if scope == "live" and not live_day:
                 continue
             dte = (pd.Timestamp(exps[0]) - pd.Timestamp(day)).days
             base = dict(index=ix, day=str(day), year=day.year, side=sig["side"], move=sig["move"], dte=dte,
-                        anchor="prev_day" if dte == 0 else "same_day")
+                        anchor="prev_day" if dte == 0 else "same_day", live_day=live_day, itm=itm)
+            if feats:
+                base.update(features(g5[day], g5.get(days[i - 1]) if i else None, sig["side"]),
+                            exp_type=exp_type(exps, exps[0]))
             if dte == 0:        # expiry-day close is ~intrinsic (no IV in it): anchor on the previous trading day
                 pday = days[i - 1] if i else None
                 p1 = g1.get(pday) if pday else None
@@ -140,12 +176,12 @@ def run(spread=SPREAD, cost_mult=1.0, months=eod_month, indices=("NIFTY", "BANKN
             else:
                 pr = DayPricer(e_day, ix, float(d1["close"].iloc[-1]), d1.index[-1], r)
             typ = "CE" if sig["side"] > 0 else "PE"
-            strike = round(sig["c"] / STEP[ix]) * STEP[ix] - sig["side"] * STEP[ix]
+            strike = round(sig["c"] / STEP[ix]) * STEP[ix] - itm * sig["side"] * STEP[ix]
             row = pr.contract(exps[0], strike, typ)
             if row is None:
                 rows.append(dict(base, skip="strike not in bhavcopy"))
                 continue
-            rows.append(dict(base, **trade(ix, day, d1, sig, pr, exps[0], row._asdict(), spread, cost_mult)))
+            rows.append(dict(base, **trade(ix, day, d1, sig, pr, exps[0], row._asdict(), spread, cost_mult, strike)))
     return pd.DataFrame(rows)
 
 

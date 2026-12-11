@@ -111,7 +111,8 @@ def run(frames: dict, sig: pd.DataFrame, spread=SPREAD, cost_mult=1.0, months=eo
             rows.append(dict(sym=s.sym, day=day, skip="no EOD month"))
             continue
         leg = option_leg(frames[s.sym], s, m[m["day"] == day], r, spread, cost_mult)
-        rows.append(dict(sym=s.sym, day=day, year=pd.Timestamp(day).year, side=int(s.side),
+        stop_pct = abs(float(s.px_in) - float(s.stop)) / float(s.px_in) if hasattr(s, "stop") else np.nan
+        rows.append(dict(sym=s.sym, day=day, year=pd.Timestamp(day).year, side=int(s.side), stop_pct=stop_pct,
                          cash_net=cash.get((s.sym, str(s.day)), np.nan), **leg))
     return pd.DataFrame(rows)
 
