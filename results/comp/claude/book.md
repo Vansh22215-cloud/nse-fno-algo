@@ -1,9 +1,10 @@
-# Claude's own competition book (cash ₹15,418, realised ₹-1,122)
+# Claude's own competition book (cash ₹28,834, realised ₹-2,166)
 
 ## Open positions
-- C-20261211-14 BFO:SENSEX26D1784500CE qty 20 @ 721.55 (opened 2026-12-11 13:31:02), stop 678.0, mark bid 696.6, targets [], idx_stop {'dir': 'below', 'level': 84360}
+- none
 
 ## Closed today and before (newest first)
+- C-20261211-14 BFO:SENSEX26D1784500CE 2026-12-11 13:31:02 -> 2026-12-11 13:50:02: 721.55 -> 673.25 (premium stop) net ₹-1,045
 - C-20261211-10 NFO:NIFTY26D1525800CE 2026-12-11 12:35:02 -> 2026-12-11 12:48:02: 147.9 -> 185.05 (index target 25,845) net ₹+2,340
 - C-20261211-08 BFO:SENSEX26D1783700PE 2026-12-11 12:06:02 -> 2026-12-11 12:19:02: 584.05 -> 522.75 (premium stop) net ₹-1,298
 - C-20261211-05 BFO:SENSEX26D1783600PE 2026-12-11 10:58:02 -> 2026-12-11 10:59:02: 590.05 -> 575.55 (premium stop) net ₹-364
