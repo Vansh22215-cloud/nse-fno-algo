@@ -357,7 +357,7 @@
    "px_in": 82.55,
    "stop": 83.2,
    "t_in": "2026-12-11 10:15:00",
-   "exited": false,
+   "exited": true,
    "alerted": "2026-12-11 10:22:16.623874",
    "opt": "VMM26DEC84PE",
    "opt_invested": 16150,

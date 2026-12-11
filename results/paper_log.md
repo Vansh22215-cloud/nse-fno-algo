@@ -781,3 +781,6 @@ P(day high already in) 11% · P(day low already in) 91% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-11 12:38** 🔴 <b>EXIT VMM</b> - stock hit its stop (₹83.20)
+👉 Square off now: BUY 314 VMM (MIS) at market
