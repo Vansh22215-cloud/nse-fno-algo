@@ -28,7 +28,7 @@ sent every earlier signal of the day as if it were new, at prices that had since
     the delay and the price move since the signal, and says to treat it as information, not a fresh entry.
   - Each alert record stores lag_min / late. Paper rows store alert_lag_min / late.
   - The P&L definitions are unchanged. The option and MIS legs already enter after the alert.
-- **Pending owner approval:** login watchdogs at 09:04 and 09:34 IST. If there is no login yet, they re-send the
+- **Done (owner approved 11 Dec):** a login watchdog at 09:04 IST (a 09:34 second check is not set up). If there is no login yet, they re-send the
   link (telegram.yml task=morning).
 - **Optional (owner, Settings):** enable this repository for new cloud sessions (the environment's Repositories
   list). Then the time-critical jobs can run in their own fresh sessions and never wait behind a busy one.
