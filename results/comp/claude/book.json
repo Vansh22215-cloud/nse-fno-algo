@@ -1,16 +1,16 @@
 {
- "cash": 27538.35,
+ "cash": 17896.92,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 27538.35,
+  "capital_now": 28976.17,
   "realised": -3461.64,
-  "unrealised_gross": 0.0,
+  "unrealised_gross": 1465.75,
   "net_pnl_realised": -3461.64,
   "return_pct": -11.17,
-  "equity_return_pct": -11.17,
+  "equity_return_pct": -6.53,
   "trades": 8,
-  "open_positions": 0,
+  "open_positions": 1,
   "gross_pnl": -2867.0,
   "charges": 594.64,
   "gross_profit": 2840.82,
@@ -54,14 +54,56 @@
     "net": -3461.64
    }
   },
-  "charges_incl_open": 594.63,
+  "charges_incl_open": 622.56,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 39.7,
+  "capital_utilisation_avg_pct": 39.5,
   "capital_utilisation_max_pct": 70.6,
-  "share_of_snapshots_in_position_pct": 20.1
+  "share_of_snapshots_in_position_pct": 20.5
  },
- "open": [],
+ "open": [
+  {
+   "id": "C-20261211-10",
+   "strategy": "discretionary",
+   "symbol": "NFO:NIFTY26D1525800CE",
+   "index": "NIFTY",
+   "type": "CE",
+   "expiry": "2026-12-15",
+   "strike": 25800.0,
+   "lot": 65.0,
+   "exch": "NFO",
+   "qty": 65,
+   "entry_px": 147.9,
+   "buy_charges": 27.930247259,
+   "decided": "2026-12-11 12:34:46",
+   "opened": "2026-12-11 12:35:02",
+   "stop_px": 161.0,
+   "planned_loss": 1101.51,
+   "targets": [],
+   "idx_stop": {
+    "dir": "below",
+    "level": 25757
+   },
+   "idx_target": {
+    "dir": "above",
+    "level": 25845
+   },
+   "time_exit": "15:00",
+   "trail": {
+    "after": 168,
+    "gap": 14
+   },
+   "check_times": null,
+   "max_bars": null,
+   "bar": null,
+   "thesis": "Same breakout thesis as C-09, which went unfilled because NIFTY left the retest at once (25,746 \u2192 25,784). It is now making higher highs and higher lows on 5-min (25,746 \u2192 25,775 lows) with SENSEX at a new high 84,062. Ride the move into the 25,830-25,900 daily resistance.",
+   "invalidation": "NIFTY below 25,757 (under the 12:25 higher low 25,775 minus noise, back into the breakout zone).",
+   "sold": [],
+   "mark": 170.45,
+   "mark_t": "2026-12-11 12:39:02",
+   "best_bid": 175.0
+  }
+ ],
  "as_of": {
   "status": "active",
   "start": "2026-12-09",
@@ -76,6 +118,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 952
+  "tape_snapshots": 955
  }
 }
