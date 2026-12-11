@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x | opp | gapgo_lock | backup"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x | opp | gapgo_lock | backup | h012"
         required: true
         default: download+test
 
@@ -114,6 +114,9 @@ jobs:
           split -b 900M -d /tmp/stocks.tar /tmp/stocks.part.
           for f in /tmp/stocks.part.*; do python3 tools/relstore.py put "$f" "stocks_5m_$(TZ=Asia/Kolkata date +%Y%m%d)_$(basename $f).bin"; done
           python3 tools/relstore.py ls
+      - name: H012 trade-management A/B on gapgo_v1 (ATLAS v2, pre-registered)
+        if: github.event.inputs.step == 'h012'
+        run: python -m algo.atlas.research.mgmt_ab
       - name: Save results
         if: always()
         run: |

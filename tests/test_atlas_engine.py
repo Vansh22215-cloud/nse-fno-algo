@@ -122,3 +122,13 @@ def test_short_side_symmetry():
         step(tr, b, PROFILES["machine"])
     assert [f[3] for f in tr.fills][:2] == ["partial_1R", "partial_2R"] and tr.stop < 100
     assert r["gross"] > 0
+
+
+def test_eod_profile_and_stress_params():
+    path = [(100, 106, 99, 105.5), (105.5, 111, 105, 110.5), (110.5, 111, 108, 109, )]
+    r = simulate(1, 100, 95, 9, bars(path) + [Bar(3, 109, 109.5, 108.5, 109, 1.0, session_end=True)],
+                 PROFILES["eod"], product="equity_intraday")
+    assert r["exit"] == "session_end" and r["tranches"] == 1 and r["R"] == pytest.approx(9 / 5)
+    a = simulate(1, 100, 95, 9, bars(path), PROFILES["eod"], product="equity_intraday")
+    b = simulate(1, 100, 95, 9, bars(path), PROFILES["eod"], product="equity_intraday", slip=0.001, cost_mult=1.5)
+    assert b["net"] < a["net"] and b["charges"] > a["charges"]

@@ -1,6 +1,7 @@
 """THE shared trade-management engine (master prompt §10). Deterministic, evaluated once per closed bar, works on
 any instrument price path (option premium, future, stock). Three profiles share one simulator so they can be compared
 on identical entries:
+  eod     : the stop and the session close only (= how the live gapgo_v1 exits today: stop or 15:15)
   bracket : fixed stop at -1R, target at +2R
   trail   : initial stop, then a pure trailing stop (k x ATR of the traded price) from entry
   machine : INITIAL_RISK -> BREAKEVEN (book 1/3 at +1R, stop to entry + costs) -> TRAIL (structure first, ATR fallback,
@@ -60,6 +61,8 @@ class Trade:
     product: str = "options"
     exch: str = "NSE"
     budget_bars: int = 60
+    slip: float = 0.0                               # per side, fraction of price (stress: x2, x3)
+    cost_mult: float = 1.0                          # charges stress (x1.5)
     state: str = "INITIAL_RISK"
     open_qty: float = 0.0
     fills: list = field(default_factory=list)       # (t, price, qty, reason, state)
@@ -108,7 +111,9 @@ def step(tr: Trade, b: Bar, p: Profile) -> bool:
         px = tr.stop if tr.side * (b.o - tr.stop) > 0 else b.o
         tr._exit(b.t, px, tr.open_qty, "stop")
         return False
-    if p.name == "bracket":
+    if p.name == "eod":
+        pass
+    elif p.name == "bracket":
         tgt = tr.entry + tr.side * p.target_r * tr.risk
         if tr.side * ((b.h if tr.side > 0 else b.l) - tgt) >= 0:
             tr._exit(b.t, tgt, tr.open_qty, "target")
@@ -169,10 +174,12 @@ def step(tr: Trade, b: Bar, p: Profile) -> bool:
 def result(tr: Trade) -> dict:
     """Net rupees over all tranches (charges per tranche from the config stack)."""
     net = gross = ch = 0.0
+    e = tr.entry * (1 + tr.side * tr.slip)
     for t, px, q, why, st in tr.fills:
-        g = tr.side * (px - tr.entry) * q
-        buy, sell = (tr.entry * q, px * q) if tr.side > 0 else (px * q, tr.entry * q)
-        c = costs.charges(tr.product, buy, sell, 2, tr.exch)
+        x = px * (1 - tr.side * tr.slip)
+        g = tr.side * (x - e) * q
+        buy, sell = (e * q, x * q) if tr.side > 0 else (x * q, e * q)
+        c = costs.charges(tr.product, buy, sell, 2, tr.exch) * tr.cost_mult
         gross, ch, net = gross + g, ch + c, net + g - c
     exit_ = tr.fills[-1][3] if tr.fills else "open"
     return dict(gross=gross, charges=ch, net=net, R=gross / (tr.risk * tr.qty), exit=exit_, bars=tr.bars,
@@ -190,4 +197,4 @@ def simulate(side, entry, stop, qty, bars: list[Bar], profile: Profile, **kw) ->
     return result(tr)
 
 
-PROFILES = {"bracket": Profile("bracket"), "trail": Profile("trail"), "machine": Profile("machine")}
+PROFILES = {"eod": Profile("eod"), "bracket": Profile("bracket"), "trail": Profile("trail"), "machine": Profile("machine")}
