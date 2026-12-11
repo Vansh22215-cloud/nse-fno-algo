@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29456.9,
+  "capital_now": 29762.4,
   "realised": -2662.72,
-  "unrealised_gross": 1147.25,
+  "unrealised_gross": 1452.75,
   "net_pnl_realised": -2662.72,
   "return_pct": -8.59,
-  "equity_return_pct": -4.98,
+  "equity_return_pct": -3.99,
   "trades": 5,
   "open_positions": 1,
   "gross_pnl": -2283.75,
@@ -57,9 +57,9 @@
   "charges_incl_open": 406.6,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 40.7,
+  "capital_utilisation_avg_pct": 40.5,
   "capital_utilisation_max_pct": 50.1,
-  "share_of_snapshots_in_position_pct": 18.8
+  "share_of_snapshots_in_position_pct": 19.0
  },
  "open": [
   {
@@ -77,27 +77,31 @@
    "buy_charges": 27.6155065015,
    "decided": "2026-12-11 10:20:50",
    "opened": "2026-12-11 10:21:02",
-   "stop_px": 136.0,
+   "stop_px": 137.0,
    "planned_loss": 142.94,
    "targets": [],
    "idx_stop": {
     "dir": "above",
-    "level": 25722
+    "level": 25714
    },
    "idx_target": {
     "dir": "below",
     "level": 25605
    },
    "time_exit": "14:30",
-   "trail": null,
+   "trail": {
+    "after": 178,
+    "gap": 22
+   },
    "check_times": null,
    "max_bars": null,
    "bar": null,
    "thesis": "Rule 13: failed push into the 25,750 call wall. Double top 25,754 (09:56) / 25,752 (10:06), then a break back under the prev close 25,719 and under the 09:38 higher low 25,684. The gap-fill rally is exhausted; target the gap-fill midpoint/25,600 put strike.",
    "invalidation": "NIFTY back above 25,722 (reclaims the prev close).",
    "sold": [],
-   "mark": 154.8,
-   "mark_t": "2026-12-11 10:36:02"
+   "mark": 159.5,
+   "mark_t": "2026-12-11 10:39:02",
+   "best_bid": 159.5
   }
  ],
  "as_of": {
@@ -114,6 +118,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 832
+  "tape_snapshots": 835
  }
 }
