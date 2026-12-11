@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 28567.66,
+  "capital_now": 28060.66,
   "realised": -2163.89,
-  "unrealised_gross": -240.0,
+  "unrealised_gross": -747.0,
   "net_pnl_realised": -2163.89,
   "return_pct": -6.98,
-  "equity_return_pct": -7.85,
+  "equity_return_pct": -9.48,
   "trades": 7,
   "open_positions": 1,
   "gross_pnl": -1641.0,
@@ -57,9 +57,9 @@
   "charges_incl_open": 551.33,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 39.6,
+  "capital_utilisation_avg_pct": 39.7,
   "capital_utilisation_max_pct": 70.6,
-  "share_of_snapshots_in_position_pct": 20.2
+  "share_of_snapshots_in_position_pct": 20.4
  },
  "open": [
   {
@@ -96,8 +96,8 @@
    "thesis": "Sell-the-rally setup completed: SENSEX rallied into the 83,800-83,890 resistance (prev close 83,840, 15m EMA ~83,860, 10:15 breakdown) and printed a double top at 83,791 / 83,791, now 83,737. NIFTY did the same at 25,711 inside its 25,710-25,730 zone. Hourly and daily trend down (lower highs). Target the 83,560 shelf, then 83,430.",
    "invalidation": "SENSEX above 83,830: the double top is broken.",
    "sold": [],
-   "mark": 572.05,
-   "mark_t": "2026-12-11 12:15:02"
+   "mark": 546.7,
+   "mark_t": "2026-12-11 12:18:02"
   }
  ],
  "as_of": {
@@ -114,6 +114,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 931
+  "tape_snapshots": 934
  }
 }
