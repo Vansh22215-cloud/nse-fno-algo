@@ -156,3 +156,59 @@ so the d trade on that signal is already ahead when e enters. On pure noise it r
 (-1,520/trade, CI excluding 0).
 - **Primary test is now unpaired:** all H018e trades vs all H018d trades, mean difference with bootstrap CI and both halves.
 - The paired number is still reported, labelled as biased. Nothing else changed.
+
+---
+
+# H018f / H018g / H018h - the same standalone SMC rules on 1m, 5m and 15m - pre-registration addendum
+
+Frozen 12 Dec 2026 (IST) while the H018a/b/c run was in progress and before any H018 result had been seen.
+Code: `algo/atlas/research/h018fgh.py`.
+
+| ID | Setup timeframe | Instruments |
+|---|---|---|
+| H018f | 1m | index only (there is no 1m stock history) |
+| H018g | 5m | stocks + index |
+| H018h | 15m | stocks + index |
+
+## Identical rules on every timeframe (scale-free: counted in bars of that timeframe)
+- Structure: N = 3, k = 1.0 x ATR(14) of that timeframe, built causally (pivot + N).
+- Two forms:
+  - **BOS continuation** = the H018a rule (12-bar window, half-leg pullback zone, rejection close);
+  - **CHOCH follow-through** = the H018b rule (26-bar window, first confirming BOS).
+- Stop = invalidation -/+ 0.1 ATR; target 2R; risk > 0 and <= 1.5% of price; one open trade per symbol per form.
+- Entry at the first execution bar at or after the signal bar's END. Signal bar must end by 14:30, so every timeframe has the same entry cut-off.
+
+## Identical execution
+- One path per instrument: 1m for the index, 5m for stocks.
+- Exits:
+  - stop (first);
+  - 2R target;
+  - an opposing structure event on the SETUP timeframe (exit at the first execution bar at or after that bar's end);
+  - 15:15;
+  - day end.
+- So 15m signals on stocks are executed on 5m bars, unlike H018a/b, which executed on 15m bars. H018h is reported separately and does not change H018a/b.
+
+## Pricing (kept separate)
+- **Actual prices:**
+  - stocks: cash MIS; H012 sizing; equity_intraday charges + 0.03% slippage per side;
+  - index futures-equivalent: 1 lot, index spot used as the futures price; futures charges + 0.01% slippage per side.
+- **Semi-synthetic:** index 1-ITM options. Capped at PARK-INCONCLUSIVE.
+
+## Metrics per timeframe x form x instrument
+- trades, with a flag when < 30 -> INCONCLUSIVE;
+- net Rs/trade and net % of notional, with 95% CI; gross Rs/trade before costs (shows where costs kill an edge);
+- cost drag (charges + slippage as % of gross winning P&L);
+- win rate, average win / average loss in Rs and in R, max drawdown;
+- 2019-22 vs 2023 to Jun 2026; lockbox from Jul 2026;
+- ±20% sensitivity: N 2 / 4 and k 0.8 / 1.2;
+- stress (slippage x2, charges x1.5);
+- random-direction control.
+
+## Verdict and confidence
+- **KEEP / KILL / PARK:** the H018a/b standalone rules (`h018.standalone_verdict`).
+- **Confidence:**
+  - KILL is **high** if the CI upper bound is < 0, both halves are < 0 and all four sensitivity variants are < 0; otherwise medium.
+  - KEEP is at most **medium**, because 2-3 timeframes x 2 forms x 2-3 instruments is many tests.
+  - PARK is **low**.
+- **Timeframe ranking:** by development mean net Rs/trade within each instrument and form. A difference counts only if the bootstrap CI of the difference excludes 0.
+- **Falsifier for any KEEP:** the next 30 paper trades average < 0 after costs, or the lockbox mean is < 0.
