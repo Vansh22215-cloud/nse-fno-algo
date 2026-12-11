@@ -834,3 +834,8 @@ P(day high already in) 17% · P(day low already in) 99% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-11 15:38** F&O stock futures (paper) 2026-12-11: 3 trade(s), Rs +39,920 today, Rs +88,335 since start (218 stocks scanned)
+gap & go: SHORT VMM26DECFUT x4850 in 82.55 @ 10:15, stop 83.2, out 83.2 (stop) -> Rs -3,473
+gap & go: SHORT PIIND26DECFUT x175 in 1552.0 @ 10:25, stop 1563.5, out 1356.3 (15:15) -> Rs +34,030
+S3 institutional: LONG SWIGGY26DECFUT x1825 in 211.7 @ 11:20, stop 208.1, out 217.0 (15:15) -> Rs +9,363
