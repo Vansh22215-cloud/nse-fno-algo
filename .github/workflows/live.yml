@@ -76,9 +76,9 @@ jobs:
                       python -m algo.dashboard || echo 'dashboard failed'; python -m algo.live capture
                       python -m algo.pattern_paper || echo 'pattern paper failed'
                       python -m algo.claude_trader || echo 'claude trader failed' ;;
-            demandstocks) python -m algo.live demand || echo 'demand failed'; python -m algo.fnostocks live || echo 'stocks failed'
+            demandstocks) timeout 900 python -m algo.live demand || echo "::error::demand scan failed or timed out (15 min)"; timeout 900 python -m algo.fnostocks live || echo "::error::stock scan failed or timed out (15 min)"
                           python -m algo.live reader || echo 'reader failed' ;;
-            stockslive) python -m algo.fnostocks live ;;
+            stockslive) timeout 900 python -m algo.fnostocks live || { echo "::error::stock scan failed or timed out (15 min)"; exit 1; } ;;
             dashboard) python -m algo.dashboard ;;
             replaydump) python -m algo.fnostocks dump ;;
             stocks) python -m algo.fnostocks paper ;;

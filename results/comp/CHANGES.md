@@ -41,3 +41,10 @@
 - Cause of the 2.5-4 h late alerts (30 Nov, 1 Dec, 7 Dec): late Kite login. Details: results/atlas_v2/late_alerts_fix.md.
 - algo/fnostocks.py: alerts sent > 20 min after the signal are labelled LATE, with the price move since the signal
   (information only; no rule, size or P&L change). Lag is recorded on alerts and paper rows.
+
+## 2026-12-11 (night) - freshness policy + stale-signal guardrail (owner prompt: late alerts & stale-signal guardrail)
+- config/atlas/freshness.yaml: warn 20 min, stale 45 min, entry window 09:20-15:00. algo/atlas/live/freshness.py classifies ON_TIME / LATE_FILLED_AT_ALERT / STALE_SKIPPED.
+- Telegram: "LATE ALERT" or "STALE - NO ENTRY" header; stale alerts say "Not for your account - skip". No change to the Gap & Go signal rule.
+- Paper ledger: alert_timestamp, lag_seconds, price_at_alert, execution_status. Option/MIS legs are booked only for ON_TIME/LATE, at the price at alert; STALE and unalerted rows are never booked. The signal-price futures figure is labelled theoretical.
+- Workflows: stock scans have a 15-min timeout with ::error:: annotations; telegram login runs warn when no token is saved.
+- Breakdown of all 28 alerts: results/atlas_v2/alert_lag_breakdown.md (9 would be STALE_SKIPPED, 19 ON_TIME).

@@ -156,26 +156,8 @@ def _frames(k, today, cutoff=None):
 
 
 ALERT_F = RESULTS / "stock_alerts.json"
-LATE_MIN = 20   # 11 Dec audit: alerts 2.5-4 h late on 30 Nov, 1 Dec, 7 Dec (late Kite login); the tested edge assumes
-                # entry about 5 min after the signal bar closes. A later alert is labelled LATE (information only).
-
-
-def alert_lag(t_in, t_now) -> float:
-    """Minutes between the signal bar's close (t_in + 5 min) and the alert."""
-    return (pd.Timestamp(t_now) - (pd.Timestamp(t_in) + timedelta(minutes=5))).total_seconds() / 60
-
-
-def late_note(t_in, t_now, side, px_in, px_now) -> str:
-    """Header for an alert sent more than LATE_MIN after its signal; '' when on time."""
-    lag = alert_lag(t_in, t_now)
-    if lag <= LATE_MIN:
-        return ""
-    mv = side * (px_now - px_in) / px_in * 100 if px_now else float("nan")
-    moved = (f"Price now ₹{px_now:,.2f}, {abs(mv):.2f}% {'in the trade direction' if mv >= 0 else 'against the trade'} "
-             f"since the signal." if px_now else "Current price unavailable.")
-    return (f"⏰ <b>LATE ALERT - {lag:.0f} min after the signal</b> (signal {pd.Timestamp(t_in):%H:%M}, now "
-            f"{pd.Timestamp(t_now):%H:%M}). {moved} The tested edge assumes entry within ~5 min: treat this as "
-            f"information, not a fresh entry.\n\n")
+# Alert freshness (owner order 12 Dec, after the late-alert audit): algo/atlas/live/freshness.py + config/atlas/freshness.yaml
+from .atlas.live import freshness as FR  # noqa: E402
 
 
 def ban_list():
@@ -242,8 +224,15 @@ def live():
             rec = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False,
                        alerted=str(t_now))
             px_now = float(frames[r.sym]["close"].iloc[-1]) if r.sym in frames and len(frames[r.sym]) else None
-            late = late_note(r.t_in, t_now, int(r.side), float(r.px_in), px_now)
-            rec.update(lag_min=round(alert_lag(r.t_in, t_now)), late=bool(late))
+            status = FR.classify(r.t_in, t_now)
+            late = FR.header(status, r.t_in, t_now, int(r.side), float(r.px_in), px_now)
+            rec.update(alert_timestamp=str(t_now), lag_seconds=round(FR.lag_seconds(r.t_in, t_now)),
+                       price_at_alert=px_now, execution_status=status)
+            if status == FR.STALE:                 # information only: no sizing, nothing for the account, no paper entry
+                leg, mis_on_here = None, False
+                rec.update(opt_fits=False, real_fits=False, mis_fits=False)
+            else:
+                mis_on_here = mis_on
             if leg:
                 osym, _, olot = leg
                 try:
@@ -275,8 +264,10 @@ def live():
                     rec.update(real_fits=rfits, real_invested=round(rinv))
                     opt_line = (f"\n\n💹 <b>OPTION: {strike:g} {typ} · {exp:%d %b}</b>\n\n"
                                 f"- Entry: ₹{ltp:,.2f}\n- Qty: {olot}\n- Investment: ₹{inv:,.0f}" + rl)
-            if mis_on:
+            if mis_on_here:
                 opt_line = mis_alert(r, rec, day, tgt)
+            if status == FR.STALE:
+                opt_line = "\n\n❌ <b>Not for your account</b> - stale signal (too late to enter). Skip."
             day[r.sym] = rec
             name = {"gap & go": "Gap & Go", "S3 institutional": "Institutional Momentum"}.get(r.strat, r.strat)
             tell(late + f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
@@ -329,6 +320,9 @@ def mis_legs(rows, frames, alerts, today):
     open_ = []
     day_closed = []
     for r in sorted(rows, key=lambda x: x["t_in"]):
+        if not taken(r):
+            r["mis"] = dict(note=f"{r['execution_status']} - not taken", fits=False)
+            continue
         a = alerts.get(r["sym"], {})
         side = 1 if r["side"] == "LONG" else -1
         t_alert = pd.Timestamp(a.get("alerted") or (pd.Timestamp(r["t_in"]) + timedelta(minutes=5)))
@@ -382,6 +376,9 @@ def option_legs(k, nfo, rows, today, alerts):
     fund0 = fund_now(before=today)
     open_legs = []
     for r in sorted(rows, key=lambda x: x["t_in"]):
+        if not taken(r):
+            r["opt"] = dict(note=f"{r['execution_status']} - not taken", fits=False)
+            continue
         a = alerts.get(r["sym"], {})
         t_alert = pd.Timestamp(a.get("alerted") or (pd.Timestamp(r["t_in"]) + timedelta(minutes=5)))
         t_exit = pd.Timestamp(r["t_out"])
@@ -456,6 +453,31 @@ def capture_stock_options(k, nfo, rows, today, width=3):
             pd.concat(frames).to_parquet(out_dir / f"{today}_{r['sym']}.parquet")
 
 
+def execution(rows, alerts, frames, replay=False):
+    """Alert timing + execution status on each paper row. `rupees` stays the SIGNAL-PRICE figure (theoretical, 1 futures
+    lot at px_in: rupees_basis says so); realistic P&L lives only in the MIS / option legs, which fill at the first bar
+    AFTER the alert and are not taken for STALE_SKIPPED or NO_ALERT rows."""
+    for x in rows:
+        x["rupees_basis"] = "signal price, 1 futures lot (theoretical - not a fill)"
+        a = alerts.get(x["sym"], {})
+        sent = a.get("alerted")
+        if not sent:
+            x.update(alert_timestamp=None, lag_seconds=None, price_at_alert=None,
+                     execution_status=FR.ON_TIME if replay else "NO_ALERT")
+            continue
+        st = a.get("execution_status") or FR.classify(x["t_in"], sent)
+        c = frames.get(x["sym"])
+        after = c[c.index >= pd.Timestamp(sent)] if c is not None else None
+        px = float(after["open"].iloc[0]) if after is not None and len(after) else a.get("price_at_alert")
+        x.update(alert_timestamp=str(sent), lag_seconds=round(FR.lag_seconds(x["t_in"], sent)), price_at_alert=px,
+                 execution_status=st)
+    return rows
+
+
+def taken(r) -> bool:
+    return r.get("execution_status", FR.ON_TIME) in (FR.ON_TIME, FR.LATE)
+
+
 def paper(day=None):
     """day (YYYY-MM-DD) replays a past day - for checks; the record is only written for real days."""
     from datetime import date
@@ -480,11 +502,7 @@ def paper(day=None):
         alerts = json.loads(ALERT_F.read_text()).get(str(today), {})
     except Exception:
         alerts = {}
-    for x in rows:                          # alert timing next to each signal (the P&L definitions are unchanged)
-        a = alerts.get(x["sym"], {})
-        if a.get("alerted"):
-            x["alert_lag_min"] = round(alert_lag(x["t_in"], a["alerted"]))
-            x["late"] = x["alert_lag_min"] > LATE_MIN
+    rows = execution(rows, alerts, frames, replay)
     rows = option_legs(k, nfo, rows, today, alerts)
     rows = mis_legs(rows, frames, alerts, today)
     try:
@@ -522,7 +540,8 @@ def paper(day=None):
     lines = [f"{x['strat']}: {x['side']} {x['contract']} x{x['lot']} in {x['px_in']} @ {x['t_in'][11:16]}, "
              f"stop {x['stop']}, out {x['px_out']} ({x['exit']}) -> Rs {x['rupees']:+,}" for x in rows]
     alltime = sum(x["rupees"] for x in old)
-    tell(chat=False, text=f"F&O stock futures (paper) {today}: {len(rows)} trade(s), Rs {tot:+,} today, Rs {alltime:+,} since start "
+    tell(chat=False, text=f"F&O stock signals {today}, SIGNAL-PRICE figure (1 futures lot at the signal price - theoretical, "
+         f"not fills; realistic P&L = the MIS/option legs): {len(rows)} signal(s), Rs {tot:+,} today, Rs {alltime:+,} since start "
          f"({len(frames)} stocks scanned)\n" + ("\n".join(lines) if lines else "no signal today"))
 
 

@@ -92,7 +92,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m algo.tg "${{ steps.t.outputs.task }}"
-          if [ -f .kite/token.enc ]; then echo "LOGGED=1" >> "$GITHUB_ENV"; fi
+          if [ -f .kite/token.enc ]; then echo "LOGGED=1" >> "$GITHUB_ENV"; else echo "::warning::No Kite token saved by this run - the owner is NOT logged in yet; scans will not run until login."; fi
       - uses: actions/cache/save@v5
         if: env.LOGGED == '1'
         with:

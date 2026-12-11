@@ -115,7 +115,7 @@ def build(today):
         L += ["", "<b>Signals not taken with your fund</b>"]
         L += [f"  • {x.get('sym', x.get('contract'))} {x['side']}: {counted(x)[1].get('note') or 'no option'}" for x in skipped]
     if st:
-        L += ["", f"<i>Tracking only - 1 futures lot each (needs ~₹1-2.5 lakh margin per lot): "
+        L += ["", f"<i>Tracking only - 1 futures lot each at the SIGNAL price (theoretical, not fills; ~₹1-2.5 lakh margin per lot): "
                   f"₹{sum(x['rupees'] for x in st):+,.0f} today</i>"]
     allst = [x for x in stock_rows() if x.get("px_out") is not None]
     if allst:
