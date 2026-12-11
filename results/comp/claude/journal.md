@@ -96,3 +96,11 @@
 - 10:49 — Downtrend intact on both indices (5-min LH/LL since 10:05; NIFTY 25,636, SENSEX 83,585). C-04 bid 175 (+₹2,440): idx stop trailed to 25,677, premium stop 152 (locks ~₹950). Second leg: C-05 SENSEX 83600 PE, buy only on a bounce above 83,640 (limit 622, idx stop 83,705, target 83,330, till 11:35), so I don't chase the low.
 - 11:04 — Short-covering spike at 10:55-11:00 (NIFTY +56 pts in 10 min). C-04 trailed out at 151.5: **+₹863**. C-05 SENSEX put triggered at 83,696, not near the 83,640 level, because the spike went through it in one snapshot. Filled 590, stopped 575.55 a minute later: **−₹364**. Lesson: a bounce-entry trigger needs ≥ 100 SENSEX pts / 30 NIFTY pts between the trigger and the idx stop, and the premium stop must be set from the idx-stop value, not from the limit (the fill came 30 cheaper than the limit, so the 585 stop was only 5 below the fill). Day: −₹540. Range day now (NIFTY 25,550-25,754), mid-range: no trade.
 - 11:20 — The short-covering bounce failed at 25,692 (lower high). NIFTY is back at the 25,633 shelf; SENSEX made a new low at 83,559. C-06: NIFTY 25600 PE if < 25,625 (limit 128/stop 106, idx stop 25,668, target 25,560, till 12:30), ~₹1,490 risk. One leg: day −₹540, room ₹2,560.
+- 11:22 — Multi-timeframe review (owner request).
+  - Daily: 2-week range NIFTY 25,457-26,150 / SENSEX 82,962-85,231, at the lower-middle; daily demand 25,457-25,550.
+  - Hourly: lower highs since 10 Dec.
+  - 15m: below EMA20 all day, base 25,633 / 83,560.
+  - Conclusion: sell rallies into resistance; don't short breaks into daily demand.
+  - Cancelled C-06 (break of 25,630 had only ~75 pts of room to the daily zone).
+  - C-07: SENSEX 83700 PE on a rally above 83,800 (limit 575/stop 503, idx stop 83,930, target 83,560 → 83,420, till 13:30).
+  - Watch for a long: a failed drop into 25,457-25,550 that makes a higher low.
