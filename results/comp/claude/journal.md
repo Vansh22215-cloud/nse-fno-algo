@@ -118,3 +118,4 @@
   - Both valid till 14:00. Both at target ≈ +₹5,000. Both stopped ≈ −₹2,840 (day would be about −₹2,340, inside the limit).
   - If there's no pullback, there's no trade.
 - 13:04 — No dip: NIFTY ran to 25,891 and SENSEX to 84,467 (just under the walls), now easing (25,855 / 84,337). C-11/C-12 dip-buy orders unfilled and still armed; cancel if lower highs form first.
+- 13:20 — No dip came; both indices are in a tight bull flag under the walls (NIFTY 25,853-25,891, SENSEX 84,337-84,467) with rising lows, and 25,850 CE writers are covering. Cancelled C-11/C-12 (dip buys). New: C-13 NIFTY 25950 CE above 25,905 (idx stop 25,866, target 25,985) and C-14 SENSEX 84500 CE above 84,480 (idx stop 84,360, target 84,720), both till 14:30.
