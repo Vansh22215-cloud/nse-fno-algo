@@ -13,7 +13,6 @@
 - C-20261209-01 NFO:NIFTY26D1526050CE 2026-12-09 09:50:02 -> 2026-12-09 09:56:02: 217.95 -> 197.4 (premium stop) net ₹-1,414
 
 ## Unfilled / rejected / modified (last 10)
-- 2026-12-10 13:58:02 C-20261210-07 trail: stop 205.4 -> 206.7 (best bid 218.7)
 - 2026-12-10 13:59:02 C-20261210-07 trail: stop 206.7 -> 208.45 (best bid 220.45)
 - 2026-12-10 14:02:02 C-20261210-07 trail: stop 208.45 -> 216.3 (best bid 228.3)
 - 2026-12-10 14:05:02 C-20261210-07 modify_ignored: no open position with this id
@@ -23,3 +22,4 @@
 - 2026-12-11 10:35:02 C-20261211-04 modified: stop_px: 136.0 -> 137.0; idx_stop: {'dir': 'above', 'level': 25722} -> {'dir': 'above', 'level': 25714}; trail: None -> {'after': 178, 'gap': 22}
 - 2026-12-11 10:50:02 C-20261211-04 modified: stop_px: 137.0 -> 152.0; idx_stop: {'dir': 'above', 'level': 25714} -> {'dir': 'above', 'level': 25677}
 - 2026-12-11 10:58:02 C-20261211-05 triggered: SENSEX 83,695.63 above 83,640.00
+- 2026-12-11 11:23:02 C-20261211-06 cancelled: pending order withdrawn
