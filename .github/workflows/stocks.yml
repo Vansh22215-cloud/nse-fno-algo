@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x | opp"
+        description: "download+test | test | check | lag | demand | extgap | odta | itb | xsec | breadth | breadth5m | breadth5x | opp | gapgo_lock"
         required: true
         default: download+test
 
@@ -96,6 +96,13 @@ jobs:
         run: |
           python -m algo.stocks test
           python -m algo.stockscan
+      - name: gapgo_v1 real-data lock (ATLAS v2; writes the golden file once, then checks against it)
+        if: github.event.inputs.step == 'gapgo_lock'
+        run: |
+          ls data/stocks/*_5minute.parquet >/dev/null 2>&1 || { echo "::warning::stock cache empty - run download+test first"; exit 0; }
+          [ -f tests/golden/gapgo_v1_real.csv ] || python -m tests.test_gapgo_v1 real
+          python -m pytest -q tests/test_gapgo_v1.py
+          git add tests/golden/gapgo_v1_real.csv || true
       - name: Save results
         if: always()
         run: |

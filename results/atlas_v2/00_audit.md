@@ -53,3 +53,7 @@ Rejected alternatives:
 
 ## Not changed by this audit
 Live alerts, ATLAS rules, the competition, the funds.
+
+## Addendum (11 Dec, during Phase 1)
+- **Stock 5-minute history lives only in the Actions cache.** It is not in git, and GitHub evicts a cache after 7 days without use. If it is evicted, the data can be re-downloaded from Kite for listed names (about 18 h of Actions), but not for delisted names. Phase 1b copies it into the encrypted lake.
+- **Storage decided (owner left it to me):** in the repo, encrypted. Option capture is about 4 MB a day. The repo pack is 507 MB today, and I will move to release assets if data/ passes 1.5 GB.
