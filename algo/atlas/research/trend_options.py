@@ -174,7 +174,7 @@ def report(t: pd.DataFrame, s: pd.DataFrame, gate: str) -> str:
     smean = sok["net"].mean() if len(sok) else float("nan")
     full = M.boot(x)
     keep = gate.startswith("PASS") and all(ci[h][0] > 0 for h in ci) and smean > 0 and all(v >= 30 for v in n.values())
-    v = "KEEP" if keep else ("KILL" if full[2] < 0 else "PARK-INCONCLUSIVE")
+    v = "KEEP" if keep else ("KILL" if full[2] < 0 and len(x) >= 30 else "PARK-INCONCLUSIVE")
     g, c = ok["gross"].sum(), ok["charges"].sum()
     L = ["# H014 - live afternoon-trend rule traded as its option (SEMI-SYNTHETIC prices)", "",
          f"**1. Verdict: {v}**  (pricer gate, index expiry/pre-expiry: {gate})", "",

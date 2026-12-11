@@ -128,7 +128,7 @@ def report(t: pd.DataFrame, stress: pd.DataFrame, gate: str) -> str:
     full = M.boot(d)
     passed = gate.startswith("PASS")
     keep = passed and all(ci[h][0] > 0 for h in ci) and smean > 0 and all(v >= 30 for v in n.values())
-    v = "KEEP" if keep else ("KILL" if full[2] < 0 else "PARK-INCONCLUSIVE")
+    v = "KEEP" if keep else ("KILL" if full[2] < 0 and len(d) >= 30 else "PARK-INCONCLUSIVE")
     L = ["# H013 - gapgo_v1 as the live 1-ITM option vs cash MIS (SEMI-SYNTHETIC option prices)", "",
          f"**1. Verdict: {v}**  (repricer gate: {gate})", "",
          f"**2. Number that matters:** option - cash = Rs {d.mean():+,.0f} per trade on {len(fit)} fitting trades "
