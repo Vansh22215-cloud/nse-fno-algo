@@ -795,7 +795,7 @@ def main():
         print(json.dumps(s, indent=1, default=str))
     elif cmd == "draft":
         arg = sys.argv[2]
-        a = json.loads(Path(arg).read_text() if Path(arg).exists() else arg)
+        a = json.loads(arg if arg.lstrip().startswith("{") else Path(arg).read_text())
         out = Path(a.get("out") or (Path("/tmp") / f"trader_b_{a['snapshot_id']}.json"))
         out.write_text(json.dumps(draft(a), indent=1, default=str))
         print(out)
