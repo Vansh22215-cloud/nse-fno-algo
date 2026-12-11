@@ -156,6 +156,26 @@ def _frames(k, today, cutoff=None):
 
 
 ALERT_F = RESULTS / "stock_alerts.json"
+LATE_MIN = 20   # 11 Dec audit: alerts 2.5-4 h late on 30 Nov, 1 Dec, 7 Dec (late Kite login); the tested edge assumes
+                # entry about 5 min after the signal bar closes. A later alert is labelled LATE (information only).
+
+
+def alert_lag(t_in, t_now) -> float:
+    """Minutes between the signal bar's close (t_in + 5 min) and the alert."""
+    return (pd.Timestamp(t_now) - (pd.Timestamp(t_in) + timedelta(minutes=5))).total_seconds() / 60
+
+
+def late_note(t_in, t_now, side, px_in, px_now) -> str:
+    """Header for an alert sent more than LATE_MIN after its signal; '' when on time."""
+    lag = alert_lag(t_in, t_now)
+    if lag <= LATE_MIN:
+        return ""
+    mv = side * (px_now - px_in) / px_in * 100 if px_now else float("nan")
+    moved = (f"Price now ₹{px_now:,.2f}, {abs(mv):.2f}% {'in the trade direction' if mv >= 0 else 'against the trade'} "
+             f"since the signal." if px_now else "Current price unavailable.")
+    return (f"⏰ <b>LATE ALERT - {lag:.0f} min after the signal</b> (signal {pd.Timestamp(t_in):%H:%M}, now "
+            f"{pd.Timestamp(t_now):%H:%M}). {moved} The tested edge assumes entry within ~5 min: treat this as "
+            f"information, not a fresh entry.\n\n")
 
 
 def ban_list():
@@ -221,6 +241,9 @@ def live():
             free = fund_now(before=today) - used - _used_by_index_trades(pd.Timestamp(t_now))
             rec = dict(strat=r.strat, side=int(r.side), px_in=r.px_in, stop=r.stop, t_in=str(r.t_in), exited=False,
                        alerted=str(t_now))
+            px_now = float(frames[r.sym]["close"].iloc[-1]) if r.sym in frames and len(frames[r.sym]) else None
+            late = late_note(r.t_in, t_now, int(r.side), float(r.px_in), px_now)
+            rec.update(lag_min=round(alert_lag(r.t_in, t_now)), late=bool(late))
             if leg:
                 osym, _, olot = leg
                 try:
@@ -256,7 +279,7 @@ def live():
                 opt_line = mis_alert(r, rec, day, tgt)
             day[r.sym] = rec
             name = {"gap & go": "Gap & Go", "S3 institutional": "Institutional Momentum"}.get(r.strat, r.strat)
-            tell(f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
+            tell(late + f"{'🟢 BUY' if r.side > 0 else '🔻 SELL'} <b>{r.sym}</b> | {name} ({pd.Timestamp(r.t_in):%H:%M})\n\n"
                  f"📈 Stock Entry: ₹{r.px_in:,.2f}"
                  + (opt_line or "\n\n(no option listed for this stock)")
                  + f"\n\n📉 Also exit if {r.sym} {'falls below' if r.side > 0 else 'rises above'} ₹{r.stop:,.2f}"
@@ -457,6 +480,11 @@ def paper(day=None):
         alerts = json.loads(ALERT_F.read_text()).get(str(today), {})
     except Exception:
         alerts = {}
+    for x in rows:                          # alert timing next to each signal (the P&L definitions are unchanged)
+        a = alerts.get(x["sym"], {})
+        if a.get("alerted"):
+            x["alert_lag_min"] = round(alert_lag(x["t_in"], a["alerted"]))
+            x["late"] = x["alert_lag_min"] > LATE_MIN
     rows = option_legs(k, nfo, rows, today, alerts)
     rows = mis_legs(rows, frames, alerts, today)
     try:
