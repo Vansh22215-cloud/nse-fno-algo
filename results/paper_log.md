@@ -666,3 +666,41 @@ P(day high already in) 96% · P(day low already in) 18% (model, out-of-sample AU
 
 **2026-12-10 15:38** F&O stock futures (paper) 2026-12-10: 1 trade(s), Rs +525 today, Rs +48,415 since start (218 stocks scanned)
 gap & go: SHORT TECHM26DECFUT x1200 in 953.5 @ 10:45, stop 960.5, out 952.3 (15:15) -> Rs +525
+
+**2026-12-11 10:23** 🔻 SELL <b>VMM</b> | Gap & Go (10:15)
+
+📈 Stock Entry: ₹82.55
+
+🏦 <b>INTRADAY (MIS): SELL (short) 314 shares</b>
+- Position: ₹25,921 · margin ~₹5,184
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> BUY 314 · trigger ₹83.20
+💰 Risk: ~₹247 with costs (max 5% of your ₹31,155)
+
+📉 Also exit if VMM rises above ₹83.20
+⏰ Exit by 3:15 PM
+
+**2026-12-11 10:23** 📊 <b>NIFTY read 10:25</b> - 25,688.8 (+0.38% / +0.27 ATR from open)
+State: <b>no clear state</b> since 09:30 (before: no-trade window)
+Range used 0.55 of a normal day (ATR 371 pts) · -0.02 ATR from TWAP 25,698 · at 68% of today's range
+Levels:
+  last week's high 26,151 (+462) - untouched
+  yesterday's high 26,008 (+319) - untouched
+  30-min opening-range high 25,729 (+40) - sweep
+  round 100 above the open 25,600 (-89) - break
+  yesterday's close 25,719 (+31) - sweep
+  round 100 below the open 25,500 (-189) - untouched
+  30-min opening-range low 25,550 (-139) - untouched
+  yesterday's low 25,704 (+16) - sweep
+  last week's low 25,457 (-232) - untouched
+Today's events (tested history, futures, after costs):
+  09:35 PDL_SWEEP SELL - n 73, reached 1R 34%, net 2023-26 -1.29R (-27 pts) → no tested edge
+  09:35 PDC_SWEEP SELL - n 164, reached 1R 47%, net 2023-26 -1.21R (-30 pts) → no tested edge
+  09:35 OR15H_BREAK BUY - n 1,068, reached 1R 48%, net 2023-26 -0.33R (-13 pts) → no tested edge
+  09:40 OR15H_RETEST BUY - n 334, reached 1R 60%, net 2023-26 -0.77R (-14 pts) → no tested edge
+  09:50 OR30H_SWEEP SELL - n 558, reached 1R 42%, net 2023-26 -0.87R (-17 pts) → no tested edge
+  10:30 INSIDE15 SELL - n 1,650, reached 1R 37%, net 2023-26 -0.29R (-15 pts) → no tested edge
+P(day high already in) 21% · P(day low already in) 58% (model, out-of-sample AUC .85 - context, not a signal)
+<b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
+  Afternoon trend: not active today (only on expiry day / the day before).
+<b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).

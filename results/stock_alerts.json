@@ -350,5 +350,24 @@
    "mis_risk": 232
   }
  },
- "2026-12-11": {}
+ "2026-12-11": {
+  "VMM": {
+   "strat": "gap & go",
+   "side": -1,
+   "px_in": 82.55,
+   "stop": 83.2,
+   "t_in": "2026-12-11 10:15:00",
+   "exited": false,
+   "alerted": "2026-12-11 10:22:16.623874",
+   "opt": "VMM26DEC84PE",
+   "opt_invested": 16150,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 5184,
+   "mis_qty": 314,
+   "mis_margin": 5184,
+   "mis_fits": true,
+   "mis_risk": 247
+  }
+ }
 }
