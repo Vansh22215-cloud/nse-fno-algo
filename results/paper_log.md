@@ -742,3 +742,17 @@ P(day high already in) 41% · P(day low already in) 54% (model, out-of-sample AU
 <b>Tested rules</b> (afternoon trend = best available, NOT independently validated: in-sample threshold, futures walk-forward 2023-26 t 2.2 on 34 trades, option prices model-based - results/trend_audit.md):
   Afternoon trend: not active today (only on expiry day / the day before).
 <b>Decision: NO TRADE now</b> - nothing else in the engine has a tested edge after costs (results/nifty_engine.md).
+
+**2026-12-11 11:37** 🟢 BUY <b>SWIGGY</b> | Institutional Momentum (11:20)
+
+📈 Stock Entry: ₹211.70
+
+🏦 <b>INTRADAY (MIS): BUY 122 shares</b>
+- Position: ₹25,827 · margin ~₹5,165
+
+🛑 <b>Stop-loss (Kite SL-M, MIS):</b> SELL 122 · trigger ₹208.10
+💰 Risk: ~₹482 with costs (max 5% of your ₹31,155)
+🎯 Target: ₹222.50
+
+📉 Also exit if SWIGGY falls below ₹208.10 · target ₹222.50
+⏰ Exit by 3:15 PM

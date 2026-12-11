@@ -386,6 +386,24 @@
    "mis_margin": 4966,
    "mis_fits": true,
    "mis_risk": 225
+  },
+  "SWIGGY": {
+   "strat": "S3 institutional",
+   "side": 1,
+   "px_in": 211.7,
+   "stop": 208.1,
+   "t_in": "2026-12-11 11:20:00",
+   "exited": false,
+   "alerted": "2026-12-11 11:36:08.566636",
+   "opt": "SWIGGY26DEC210CE",
+   "opt_invested": 20130,
+   "opt_fits": true,
+   "real_fits": true,
+   "real_invested": 5165,
+   "mis_qty": 122,
+   "mis_margin": 5165,
+   "mis_fits": true,
+   "mis_risk": 482
   }
  }
 }
