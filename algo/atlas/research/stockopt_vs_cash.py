@@ -31,6 +31,8 @@ def pick_option(eod_day: pd.DataFrame, sym: str, side: int, spot: float, day: st
     """Live rule: CE for long / PE for short, nearest expiry >= day + 3 calendar days, ATM by spot shifted 1 ITM."""
     typ = "CE" if side > 0 else "PE"
     o = eod_day[(eod_day["symbol"] == sym) & (eod_day["type"] == typ)]
+    if "exch" in o:                     # from 2024 the archive also holds BSE's thin stock options: NSE only
+        o = o[o["exch"] == "NSE"]
     o = o[o["expiry"] >= str((pd.Timestamp(day) + timedelta(days=3)).date())]
     if o.empty:
         return None

@@ -25,7 +25,12 @@ LAST_MONTHS = 6
 
 
 def atm_rows(m: pd.DataFrame) -> pd.DataFrame:
-    """For each day x underlying: the ATM CE/PE rows of the nearest expiry >= 3 days."""
+    """For each day x underlying: the ATM CE/PE rows of the nearest expiry >= 3 days. Each underlying is scored on
+    its home exchange: NSE, or BSE only for symbols NSE does not list (SENSEX, BANKEX...) - BSE's thin copies of
+    NSE stock options (RELIANCE, HDFCBANK... from 2024) must not be mixed in."""
+    if "exch" in m:
+        nse = set(m.loc[m["exch"] == "NSE", "symbol"])
+        m = m[(m["exch"] == "NSE") | ~m["symbol"].isin(nse)]
     fut = m[m["type"] == "FUT"].sort_values("expiry").groupby(["day", "symbol"], as_index=False).first()
     ref = fut.set_index(["day", "symbol"])["close"]
     o = m[m["type"].isin(["CE", "PE"])].copy()

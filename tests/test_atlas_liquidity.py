@@ -28,3 +28,22 @@ def test_scoreboard_rules():
     assert w.loc["THIN", "verdict"] == "NOT TRADEABLE (EOD)" and w.loc["DEAD", "verdict"] == "NOT TRADEABLE (EOD)"
     w2 = L.score(stats, sp.assign(snap_days=3)).set_index("symbol")
     assert w2.loc["LIQ", "verdict"] == "EOD OK - spread pending"
+
+
+def test_bse_copies_of_nse_stocks_are_not_mixed_in():
+    import pandas as pd
+    from algo.atlas.research import liquidity as L
+    rows = []
+    for x, q in (("NSE", 1000.0), ("BSE", 0.0)):
+        rows.append(dict(day="2025-01-02", exch=x, symbol="RELIANCE", expiry="2025-01-30", strike=0.0, type="FUT",
+                         close=1211.0, qty=q, contracts=q, value=q, oi=1.0))
+        for t in ("CE", "PE"):
+            rows.append(dict(day="2025-01-02", exch=x, symbol="RELIANCE", expiry="2025-01-30", strike=1210.0, type=t,
+                             close=10.0, qty=q, contracts=q, value=q * 10, oi=1.0))
+    rows.append(dict(day="2025-01-02", exch="BSE", symbol="SENSEX", expiry="2025-01-30", strike=0.0, type="FUT",
+                     close=78000.0, qty=5.0, contracts=5.0, value=1.0, oi=1.0))
+    rows.append(dict(day="2025-01-02", exch="BSE", symbol="SENSEX", expiry="2025-01-30", strike=78000.0, type="CE",
+                     close=500.0, qty=5.0, contracts=5.0, value=1.0, oi=1.0))
+    a = L.atm_rows(pd.DataFrame(rows))
+    assert set(a[a.symbol == "RELIANCE"].exch) == {"NSE"} and a[a.symbol == "RELIANCE"].traded.all()
+    assert "SENSEX" in set(a.symbol)

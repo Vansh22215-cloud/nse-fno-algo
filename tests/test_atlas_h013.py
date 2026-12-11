@@ -52,3 +52,10 @@ def test_pick_option_live_rule():
     assert r["expiry"] == "2026-12-29" and r["strike"] == 90 and r["type"] == "CE"      # >=3 days, 1 ITM
     r = H.pick_option(e, "X", -1, 101, "2026-12-11")
     assert r["strike"] == 110 and r["type"] == "PE"
+
+
+def test_pick_option_ignores_bse_copy_of_nse_stock():
+    rows = [dict(day="2025-01-02", exch=x, symbol="RELIANCE", expiry=e, strike=k, type="CE", close=c)
+            for x, e, c in (("NSE", "2025-01-30", 10.0), ("BSE", "2025-01-09", 99.0)) for k in (1200.0, 1210.0, 1220.0)]
+    r = H.pick_option(pd.DataFrame(rows), "RELIANCE", 1, 1211.0, "2025-01-02")
+    assert r["exch"] == "NSE" and r["expiry"] == "2025-01-30" and r["strike"] == 1200.0

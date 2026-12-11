@@ -94,6 +94,7 @@ def _eod_index(months, ix):
         if ym not in cache:
             e = months(ym)
             e = e[(e["symbol"] == ix) & e["type"].isin(["CE", "PE"])] if len(e) else e
+            e = e[e["exch"] == EXCH[ix]] if len(e) and "exch" in e else e
             cache[ym] = {d: g for d, g in e.groupby("day")} if len(e) else {}
         return cache[ym].get(day, pd.DataFrame())
     return get
