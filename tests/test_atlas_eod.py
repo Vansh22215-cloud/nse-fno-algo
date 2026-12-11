@@ -114,3 +114,18 @@ def test_busy_server_html_is_retried_not_a_holiday(monkeypatch):
     assert eod._get("u") == (200, b"PK..")
     monkeypatch.setattr(eod.requests, "get", lambda *a, **k: R(200, b"<html></html>"))
     assert eod._get("u", tries=2)[0] is None
+
+
+def test_weekend_special_session_is_fetched_and_known_absent_is_accepted(tmp_path, monkeypatch):
+    cal = {date(2020, 11, 13), date(2020, 11, 14)}                       # Sat 14 Nov 2020 = Muhurat session
+    asked = []
+
+    def fake(d, sleep=0.6, must=False):
+        asked.append(d)
+        return pd.DataFrame([dict(day=str(d), exch="NSE", instrument="OPTIDX", symbol="NIFTY", expiry="2020-11-26",
+                                  strike=12000.0, type="CE", close=1.0)])
+    monkeypatch.setattr(eod, "fetch_day", fake)
+    r = eod.build_month("2020-11", tmp_path / "a.parquet", today=date(2020, 11, 14), cal=cal)
+    assert date(2020, 11, 14) in asked and r["missing_trading_days"] == []
+    r = eod.build_month("2021-03", tmp_path / "b.parquet", today=date(2021, 3, 31), cal={date(2021, 3, 30)})
+    assert r["missing_trading_days"] == [] and date(2021, 3, 30) not in asked

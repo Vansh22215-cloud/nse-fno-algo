@@ -34,6 +34,10 @@ NSE_HOSTS = ("archives.nseindia.com", "nsearchives.nseindia.com")
 CALENDAR = Path(__file__).resolve().parents[3] / "data" / "NIFTY_day.parquet"
 
 
+# Trading days for which the exchange itself publishes no F&O bhavcopy (checked: 404 on both NSE hosts, 11 Dec 2026).
+KNOWN_ABSENT = {"2021-03-30"}
+
+
 class MissingFile(RuntimeError):
     pass
 
@@ -188,8 +192,12 @@ def build_month(ym: str, out: Path, today: date | None = None, cal: set | None =
     end = min(pd.Timestamp(y, m, 1) + pd.offsets.MonthEnd(0), pd.Timestamp(today or date.today()))
     cal_end = max(cal) if cal else None
     new, empty = [], []
-    for d in pd.bdate_range(pd.Timestamp(y, m, 1), end):
-        dd = d.date()
+    first = pd.Timestamp(y, m, 1)
+    weekdays = set(pd.bdate_range(first, end).date)
+    extra = {x for x in (cal or ()) if first.date() <= x <= end.date()}   # weekend special sessions (Muhurat, Budget)
+    for dd in sorted(weekdays | extra):
+        if str(dd) in KNOWN_ABSENT:
+            continue
         if str(dd) in have:
             continue
         known = cal is not None and dd <= cal_end
@@ -206,7 +214,7 @@ def build_month(ym: str, out: Path, today: date | None = None, cal: set | None =
         compact(allf).to_parquet(out, index=False, compression="zstd")
     days = set(allf["day"].astype(str)) if len(allf) else set()
     missing = sorted(str(x) for x in (cal or ()) if x.year == y and x.month == m and str(x) not in days
-                     and x <= end.date())
+                     and x <= end.date() and str(x) not in KNOWN_ABSENT)
     return dict(month=ym, days=len(days), added_days=len(new), no_file_days=empty, missing_trading_days=missing,
                 rows=len(allf))
 
