@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29738.89,
+  "capital_now": 29662.89,
   "realised": -1121.52,
-  "unrealised_gross": -110.0,
+  "unrealised_gross": -186.0,
   "net_pnl_realised": -1121.52,
   "return_pct": -3.62,
-  "equity_return_pct": -4.07,
+  "equity_return_pct": -4.31,
   "trades": 9,
   "open_positions": 1,
   "gross_pnl": -452.25,
@@ -57,9 +57,9 @@
   "charges_incl_open": 698.84,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 39.5,
+  "capital_utilisation_avg_pct": 39.7,
   "capital_utilisation_max_pct": 70.6,
-  "share_of_snapshots_in_position_pct": 20.8
+  "share_of_snapshots_in_position_pct": 21.0
  },
  "open": [
   {
@@ -99,8 +99,8 @@
    "thesis": "SENSEX version of the same flag: 84,337-84,467 range with rising lows under the 84,500 call wall. A break above 84,480 targets 84,700+ (the 10 Dec high was 84,805).",
    "invalidation": "SENSEX below 84,360 after the trigger.",
    "sold": [],
-   "mark": 716.05,
-   "mark_t": "2026-12-11 13:36:02",
+   "mark": 712.25,
+   "mark_t": "2026-12-11 13:39:02",
    "best_bid": 716.05
   }
  ],
@@ -118,6 +118,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 1012
+  "tape_snapshots": 1015
  }
 }
