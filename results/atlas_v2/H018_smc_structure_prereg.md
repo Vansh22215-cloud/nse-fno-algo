@@ -99,3 +99,52 @@ Instruments:
 ## 5. Falsifiers
 - KEEP standalone: next 30 paper trades average < 0 after costs, or the lockbox mean < 0.
 - KEEP overlay: on the next 60 live signals, kept - dropped (filter) or X - baseline (trail) < 0.
+
+---
+
+# H018d / H018e - multi-timeframe SMC (15m bias, 5m setup, 1m confirmation) - pre-registration addendum
+
+Frozen 12 Dec 2026 (IST) while the H018a/b/c run was still in progress and before any H018 result had been seen.
+Code: `algo/atlas/research/h018de.py`; MTF helpers in `algo/atlas/features/smc_structure.py`.
+
+## Timeframe roles (no lookahead)
+- **15m: bias.** `trend_state` from 15m bars that have ENDED at the decision time.
+- **5m: setup.** Swings, pullback zone, BOS / CHOCH. Same rules as H018a / H018b (N = 3, k = 1.0 ATR, windows 12 / 26 bars, zone = half the HL-to-broken-level leg, stop = invalidation -/+ 0.1 ATR(5m), target 2R). Signal bar stamped <= 14:25.
+- **1m: micro-confirmation** (H018e only). It may only use 1m bars ended by the decision time.
+- Index: 1m, 5m and 15m all built from the same 1m candles. Stocks: 5m native, 15m resampled.
+- There is no 1m stock history, so H018e is index-only.
+
+## Variants (each has a BOS-continuation and a CHOCH-follow-through form)
+| ID | Rule |
+|---|---|
+| H018a5 / H018b5 | 5m-only: every 5m H018a / H018b signal (comparator) |
+| H018d | the same 5m signals, kept only if the 15m trend_state at the 5m signal bar's end = trade side |
+| H018e | H018d signals, then a 1m confirmation (below) |
+
+**H018e confirmation:**
+- Within the 15 one-minute bars after the 5m signal bar ends, a 1m BOS or CHOCH in the trade direction must close.
+- Entry is at the next 1m open, which must be <= 14:44.
+- No trade if the 5m stop is touched first or no confirmation arrives.
+- The stop stays the 5m structural stop; the target is 2R from the new entry.
+
+## Mechanics
+- **Exits:** stop (first), target, an opposing 5m structure event (exit at the first bar at or after that 5m bar's end), 15:15, day end.
+- Risk > 0 and <= 1.5% of price. One open trade per symbol per variant.
+- **Stocks** (H018a5 / b5 / d):
+  - simulated on 5m bars;
+  - cash MIS sizing and costs as H018a.
+- **Index** (a5 / b5 / d / e):
+  - every variant is simulated on the 1m path, so the entry is the only difference;
+  - 1 lot futures-equivalent, plus a 1-ITM semi-synthetic option (capped at PARK).
+
+## Verdicts (development 2019 - Jun 2026; lockbox Jul 2026+)
+- **Standalone verdict per variant:** same rules as H018a/b. These are n >= 30, CI, both halves, stress, ±20% (N 2/4, k 0.8/1.2, applied to all three timeframes), the random-direction control and the lockbox.
+- **"Does the 15m bias add value?"**
+  - Within the 5m-only trades, aligned - not-aligned mean with bootstrap CI.
+  - KEEP-worthy only if the CI is > 0 and both halves are > 0.
+- **"Does 1m confirmation add value?"**
+  - Paired on the same 5m signals: e trade - d trade.
+  - KEEP-worthy only if the CI is > 0 and both halves are > 0.
+- A variant whose filtering leaves < 30 development trades is flagged and stays PARK-INCONCLUSIVE.
+- **Baselines reported alongside:** gapgo_v1 (cash MIS) and H014 (index options), from the H018c run, same cost code.
+- **Multiple testing:** 2 forms x (3 stock + 8 index) variants. A single marginal pass is not a KEEP on its own.
