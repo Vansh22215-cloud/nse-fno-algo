@@ -13,7 +13,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 853
+  "tape_snapshots": 856
  },
  "metrics": {
   "ATLAS": {
@@ -42,39 +42,39 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 29993.15,
-   "realised": -2662.72,
-   "unrealised_gross": 1683.5,
-   "net_pnl_realised": -2662.72,
-   "return_pct": -8.59,
-   "equity_return_pct": -3.25,
-   "trades": 5,
-   "open_positions": 1,
-   "gross_pnl": -2283.75,
-   "charges": 378.97,
-   "gross_profit": 1978.2,
-   "gross_loss": -4640.92,
-   "wins": 1,
-   "losses": 4,
-   "win_rate": 20.0,
-   "avg_win": 1978.2,
-   "avg_loss": -1160.23,
+   "capital_now": 28836.1,
+   "realised": -2163.89,
+   "unrealised_gross": 0.0,
+   "net_pnl_realised": -2163.89,
+   "return_pct": -6.98,
+   "equity_return_pct": -6.98,
+   "trades": 7,
+   "open_positions": 0,
+   "gross_pnl": -1641.0,
+   "charges": 522.89,
+   "gross_profit": 2840.82,
+   "gross_loss": -5004.71,
+   "wins": 2,
+   "losses": 5,
+   "win_rate": 28.6,
+   "avg_win": 1420.41,
+   "avg_loss": -1000.94,
    "largest_win": 1978.2,
    "largest_loss": -1569.0,
-   "profit_factor": 0.43,
-   "avg_return_per_trade_pct": -1.718,
-   "avg_planned_loss": 1120.66,
+   "profit_factor": 0.57,
+   "avg_return_per_trade_pct": -0.997,
+   "avg_planned_loss": 845.91,
    "max_consecutive_wins": 1,
    "max_consecutive_losses": 3,
-   "avg_minutes_in_trade": 28.0,
+   "avg_minutes_in_trade": 25.6,
    "by_underlying": {
     "NIFTY": {
-     "trades": 4,
-     "net": -1623.27
+     "trades": 5,
+     "net": -760.65
     },
     "SENSEX": {
-     "trades": 1,
-     "net": -1039.45
+     "trades": 2,
+     "net": -1403.24
     }
    },
    "by_CE_PE": {
@@ -83,72 +83,30 @@
      "net": -2453.42
     },
     "PE": {
-     "trades": 3,
-     "net": -209.3
+     "trades": 5,
+     "net": 289.53
     }
    },
    "by_expiry": {
     "3-7 days": {
-     "trades": 5,
-     "net": -2662.72
+     "trades": 7,
+     "net": -2163.89
     }
    },
-   "charges_incl_open": 406.6,
+   "charges_incl_open": 522.89,
    "max_drawdown_pct": -14.11,
    "max_drawdown_rs": -4374.63,
-   "capital_utilisation_avg_pct": 39.4,
-   "capital_utilisation_max_pct": 50.1,
+   "capital_utilisation_avg_pct": 39.6,
+   "capital_utilisation_max_pct": 70.6,
    "share_of_snapshots_in_position_pct": 20.8
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": [
-   {
-    "id": "C-20261211-04",
-    "strategy": "discretionary",
-    "symbol": "NFO:NIFTY26D1525700PE",
-    "index": "NIFTY",
-    "type": "PE",
-    "expiry": "2026-12-15",
-    "strike": 25700.0,
-    "lot": 65.0,
-    "exch": "NFO",
-    "qty": 65,
-    "entry_px": 137.15,
-    "buy_charges": 27.6155065015,
-    "decided": "2026-12-11 10:20:50",
-    "opened": "2026-12-11 10:21:02",
-    "stop_px": 152.0,
-    "planned_loss": 142.94,
-    "targets": [],
-    "idx_stop": {
-     "dir": "above",
-     "level": 25677
-    },
-    "idx_target": {
-     "dir": "below",
-     "level": 25605
-    },
-    "time_exit": "14:30",
-    "trail": {
-     "after": 178,
-     "gap": 22
-    },
-    "check_times": null,
-    "max_bars": null,
-    "bar": null,
-    "thesis": "Rule 13: failed push into the 25,750 call wall. Double top 25,754 (09:56) / 25,752 (10:06), then a break back under the prev close 25,719 and under the 09:38 higher low 25,684. The gap-fill rally is exhausted; target the gap-fill midpoint/25,600 put strike.",
-    "invalidation": "NIFTY back above 25,722 (reclaims the prev close).",
-    "sold": [],
-    "mark": 163.05,
-    "mark_t": "2026-12-11 10:57:02",
-    "best_bid": 174.65
-   }
-  ]
+  "CLAUDE": []
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 19394.9
+  "CLAUDE": 28836.1
  }
 }
