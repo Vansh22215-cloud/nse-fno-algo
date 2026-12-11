@@ -29,8 +29,9 @@ def test_lag_audit(tmp_path, monkeypatch):
     alerts = {"2026-12-01": {"X": dict(side=1, t_in="2026-12-01 10:15:00", alerted="2026-12-01 13:01:00.5")}}
     (tmp_path / "results").mkdir()
     (tmp_path / "results" / "stock_alerts.json").write_text(json.dumps(alerts))
+    (tmp_path / "results" / "stock_paper.json").write_text("[]")
     monkeypatch.setattr(H, "ROOT", tmp_path)
     md = H.lag_audit({"X": df})
-    assert "| 2026-12-01 | X | 10:15:00 | 13:01:00 | 161 |" in md
+    assert "| 2026-12-01 | X | 10:15:00 | 13:01:00 | 161 |" in md and "stock 5-min" in md
     row = [l for l in md.splitlines() if l.startswith("| 2026-12-01")][0]
     assert float(row.split("|")[6]) > 0                       # rising price: the late entry was worse for a long

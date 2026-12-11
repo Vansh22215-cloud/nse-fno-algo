@@ -87,6 +87,23 @@ def lag_audit(frames: dict) -> str:
             rows.append(dict(day=day, sym=sym, signal_bar=str(t_in.time()), alerted=str(alerted.time())[:8],
                              lag_min=round(lag), entry_drift_pct=drift))
     x = pd.DataFrame(rows)
+    # Fallback where the stock history does not reach these days: the paper ledger's MIS leg (from 8 Dec) holds the
+    # real post-alert entry; the signal close px_in ~ the backtest's next-bar entry.
+    led = {(r["day"], r["sym"]): r for r in json.loads((ROOT / "results" / "stock_paper.json").read_text())}
+    src = []
+    for i, r in x.iterrows():
+        if np.isfinite(r.entry_drift_pct):
+            src.append("stock 5-min")
+            continue
+        q = led.get((r.day, r.sym)) or {}
+        mis = q.get("mis") or {}
+        if mis.get("entry") and q.get("px_in"):
+            side = 1 if q["side"] in ("LONG", 1) else -1
+            x.at[i, "entry_drift_pct"] = side * (float(mis["entry"]) - float(q["px_in"])) / float(q["px_in"]) * 100
+            src.append("ledger MIS entry vs signal close")
+        else:
+            src.append("not measurable")
+    x["drift_source"] = src
     late = x[x.lag_min > 30]
     L = ["# Alert-delay audit (live stock alerts vs the signal bar)", "",
          "Backtests enter at the open of the bar after the signal bar. Live, the owner can act only at the bar after the "
@@ -94,14 +111,17 @@ def lag_audit(frames: dict) -> str:
          "direction.", "",
          f"- Alerts: {len(x)}; median lag {x.lag_min.median():.0f} min; > 30 min late: {len(late)} "
          f"(days: {', '.join(sorted(late.day.unique())) or 'none'})",
-         f"- Entry drift: median {x.entry_drift_pct.median():+.2f}%, mean {x.entry_drift_pct.mean():+.2f}% "
-         f"(on-time alerts {x[x.lag_min <= 30].entry_drift_pct.mean():+.2f}%, late {late.entry_drift_pct.mean():+.2f}%)",
+         f"- Entry drift (+ = live entry worse than the backtest): median {x.entry_drift_pct.median():+.2f}%, "
+         f"mean {x.entry_drift_pct.mean():+.2f}%",
          "- Note: in results/stock_paper.json the headline futures-style P&L (`rupees`) is booked at the SIGNAL price "
          "(px_in) even when the alert came hours later (30 Nov, 1 Dec, 7 Dec). The option leg and the MIS leg (from "
          "8 Dec) are booked at the real post-alert price. Compare legs only on on-time days.", "",
-         "| Day | Stock | Signal bar | Alerted | Lag (min) | Entry drift % |", "|---|---|---|---|---|---|"]
+         f"- Drift measured on {int(x.entry_drift_pct.notna().sum())} of {len(x)} alerts (source per row below); "
+         "late days have no recorded post-alert stock price.", "",
+         "| Day | Stock | Signal bar | Alerted | Lag (min) | Entry drift % | Source |", "|---|---|---|---|---|---|---|"]
     for r in x.itertuples():
-        L.append(f"| {r.day} | {r.sym} | {r.signal_bar} | {r.alerted} | {r.lag_min} | {r.entry_drift_pct:+.2f} |")
+        L.append(f"| {r.day} | {r.sym} | {r.signal_bar} | {r.alerted} | {r.lag_min} | {r.entry_drift_pct:+.2f} | "
+                 f"{r.drift_source} |")
     return "\n".join(L)
 
 
