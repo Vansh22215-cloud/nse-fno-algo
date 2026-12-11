@@ -207,6 +207,7 @@ def index(data: dict, p: S.Params, with_control=True, options=True, months=None)
     res = {(f, v): dict(t=[], s=[], o=[]) for f in FORMS for v in ("5m", "d", "e")}
     for ix, (m1, _m5) in data.items():
         m1 = m1[m1.index >= T.START[ix]]
+        H.progress(f"index {ix} ({len(m1):,} 1m bars, options={options})")
         mtf = S.build_mtf(p, m1=m1)
         (b1, s1), (b5, s5), (_, s15) = mtf[1], mtf[5], mtf[15]
         P1 = Path1(b1, s1, s5)
@@ -336,7 +337,9 @@ def main():
             notes.append(f"{ix}: no index candles")
     frames = H.load_frames()
     notes.append(f"stocks loaded: {len(frames)}")
+    H.progress("loading done; stock jobs start")
     sj = stock_jobs(frames)
+    H.progress("stock jobs done")
     for f in FORMS:
         for v in ("5m", "d"):
             r = sj["base"][(f, v)]
@@ -348,7 +351,9 @@ def main():
             rows.append(("cash MIS stocks", f, VAR_NAME[v], verdict, m))
             out.append(r["trades"].assign(test=f"stock_{f}_{v}"))
         values.append(("cash MIS stocks", f, "15m bias (within 5m-only)", bias_value(sj["base"][(f, "5m")]["trades"])))
+    H.progress("index base run")
     ib = index(idx, H.BASE)
+    H.progress("index base done; sensitivity")
     isens = {k: index(idx, p, with_control=False, options=False) for k, p in H.SENS.items()}
     for f in FORMS:
         for v in ("5m", "d", "e"):

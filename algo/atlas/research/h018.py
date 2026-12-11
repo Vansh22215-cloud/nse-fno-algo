@@ -250,6 +250,20 @@ def opt_trade(ix, m1day, t_entry, side, idx_stop, pr, exp, eod_row, strike, idx_
                 gross=(exit_ - entry) * lot + 2 * spread * entry * lot)
 
 
+def month_nocache(ym: str) -> pd.DataFrame:
+    """One EOD month without chain.eod_month's unbounded lru_cache (a full month holds every symbol; keeping all
+    96 in memory shut the runner down). _eod_index keeps only this index's rows per day."""
+    return getattr(T.eod_month, "__wrapped__", T.eod_month)(ym)
+
+
+def progress(msg: str):
+    import resource
+    import sys
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    print(f"[progress] {pd.Timestamp.now():%H:%M:%S} {msg} | peak RSS {rss:,.0f} MB", flush=True)
+    sys.stdout.flush()
+
+
 class Pricers:
     """DayPricer per (index, day) built the H014 way (expiry day -> previous trading day's IV anchor)."""
 
@@ -257,7 +271,7 @@ class Pricers:
         self.ix, self.r = ix, load("kite")["risk_free"]
         self.g1 = {d: g for d, g in m1.groupby(m1.index.date)}
         self.days = days
-        self.eod_of = T._eod_index(months or T.eod_month, ix)
+        self.eod_of = T._eod_index(months or month_nocache, ix)
 
     def get(self, day):
         """Cached per day (same object each call: identical prices, IVs computed once)."""

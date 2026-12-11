@@ -50,7 +50,9 @@ def setups(mtf: dict, tf: int) -> dict:
 # ---------------- stocks: 5m and 15m setups, executed on 5m ----------------
 def stocks(frames: dict, p: S.Params, with_control: bool) -> dict:
     res = {(tf, f): dict(t=[], s=[]) for tf in (5, 15) for f in FORMS}
-    for sym, df5 in frames.items():
+    for n_, (sym, df5) in enumerate(frames.items()):
+        if n_ % 50 == 0:
+            H.progress(f"stocks {p} {n_}/{len(frames)}")
         mtf = S.build_mtf(p, m5=df5, tfs=(5, 15))
         b5, s5 = mtf[5]
         for tf in (5, 15):
@@ -103,6 +105,7 @@ def index(data: dict, p: S.Params, with_control=True, options=True, months=None)
     res = {(tf, f): dict(t=[], s=[], o=[]) for tf in (1, 5, 15) for f in FORMS}
     for ix, (m1, _m5) in data.items():
         m1 = m1[m1.index >= T.START[ix]]
+        H.progress(f"index {ix} ({len(m1):,} 1m bars, options={options})")
         mtf = S.build_mtf(p, m1=m1)
         b1, s1 = mtf[1]
         Pr = H.Pricers(ix, m1, sorted(set(m1.index.date)), months) if options else None
@@ -215,9 +218,13 @@ def main():
             notes.append(f"{ix}: no index candles")
     frames = H.load_frames()
     notes.append(f"stocks loaded: {len(frames)}; stocks have no 1m history -> H018f is index-only")
+    H.progress("loading done; stock jobs start")
     sj = stock_jobs(frames)
+    H.progress("stock jobs done; index base run")
     ib = index(idx, H.BASE)
+    H.progress("index base done; index sensitivity")
     isens = {k: index(idx, p, with_control=False, options=False) for k, p in H.SENS.items()}
+    H.progress("index sensitivity done; report")
     blocks = [("Cash MIS stocks (actual prices)", (5, 15), sj["base"], {k: sj[k] for k in H.SENS}, "trades"),
               ("Index futures-equivalent (actual index prices)", (1, 5, 15), ib, isens, "trades"),
               ("Index 1-ITM options (SEMI-SYNTHETIC)", (1, 5, 15), ib, isens, "opt")]
