@@ -1,16 +1,16 @@
 {
- "cash": 28337.27,
+ "cash": 19394.9,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 28337.27,
+  "capital_now": 29170.9,
   "realised": -2662.72,
-  "unrealised_gross": 0.0,
+  "unrealised_gross": 861.25,
   "net_pnl_realised": -2662.72,
   "return_pct": -8.59,
-  "equity_return_pct": -8.59,
+  "equity_return_pct": -5.9,
   "trades": 5,
-  "open_positions": 0,
+  "open_positions": 1,
   "gross_pnl": -2283.75,
   "charges": 378.97,
   "gross_profit": 1978.2,
@@ -54,14 +54,52 @@
     "net": -2662.72
    }
   },
-  "charges_incl_open": 378.98,
+  "charges_incl_open": 406.6,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 41.9,
+  "capital_utilisation_avg_pct": 41.6,
   "capital_utilisation_max_pct": 50.1,
-  "share_of_snapshots_in_position_pct": 17.1
+  "share_of_snapshots_in_position_pct": 17.6
  },
- "open": [],
+ "open": [
+  {
+   "id": "C-20261211-04",
+   "strategy": "discretionary",
+   "symbol": "NFO:NIFTY26D1525700PE",
+   "index": "NIFTY",
+   "type": "PE",
+   "expiry": "2026-12-15",
+   "strike": 25700.0,
+   "lot": 65.0,
+   "exch": "NFO",
+   "qty": 65,
+   "entry_px": 137.15,
+   "buy_charges": 27.6155065015,
+   "decided": "2026-12-11 10:20:50",
+   "opened": "2026-12-11 10:21:02",
+   "stop_px": 136.0,
+   "planned_loss": 142.94,
+   "targets": [],
+   "idx_stop": {
+    "dir": "above",
+    "level": 25722
+   },
+   "idx_target": {
+    "dir": "below",
+    "level": 25605
+   },
+   "time_exit": "14:30",
+   "trail": null,
+   "check_times": null,
+   "max_bars": null,
+   "bar": null,
+   "thesis": "Rule 13: failed push into the 25,750 call wall. Double top 25,754 (09:56) / 25,752 (10:06), then a break back under the prev close 25,719 and under the 09:38 higher low 25,684. The gap-fill rally is exhausted; target the gap-fill midpoint/25,600 put strike.",
+   "invalidation": "NIFTY back above 25,722 (reclaims the prev close).",
+   "sold": [],
+   "mark": 150.4,
+   "mark_t": "2026-12-11 10:24:02"
+  }
+ ],
  "as_of": {
   "status": "active",
   "start": "2026-12-09",
@@ -76,6 +114,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 817
+  "tape_snapshots": 820
  }
 }
