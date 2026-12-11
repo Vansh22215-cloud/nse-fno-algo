@@ -26,6 +26,26 @@ import pandas as pd
 import requests
 
 UA = {"User-Agent": "Mozilla/5.0"}
+# 11 Dec 2026: nsearchives answered old files with a "Service Temporarily Unavailable" page under HTTP 200 after ~36 s,
+# which the first backfill read as "holiday" - days went missing silently. archives.nseindia.com serves the same files
+# in ~1 s. Neither server signals holidays reliably (BSE: 200 + HTML; NSE: 404 or a timeout), so the TRADING CALENDAR
+# (NIFTY daily bars) decides which days must have a file; a trading day without one is an error, never a gap.
+NSE_HOSTS = ("archives.nseindia.com", "nsearchives.nseindia.com")
+CALENDAR = Path(__file__).resolve().parents[3] / "data" / "NIFTY_day.parquet"
+
+
+class MissingFile(RuntimeError):
+    pass
+
+
+def trading_days(cal: Path = CALENDAR) -> set | None:
+    """Trading days known from the NIFTY daily history (None when it is not available, e.g. still encrypted)."""
+    try:
+        x = pd.read_parquet(cal)
+    except Exception:
+        return None
+    idx = x.index if isinstance(x.index, pd.DatetimeIndex) else pd.to_datetime(x["date"])
+    return set(pd.DatetimeIndex(idx).date)
 UDIFF = date(2024, 7, 8)
 BSE_FROM = date(2024, 1, 1)
 KINDS = {"IDO": "OPTIDX", "STO": "OPTSTK", "IDF": "FUTIDX", "STF": "FUTSTK"}
@@ -37,9 +57,9 @@ def url(d: date, exch: str) -> str:
     if exch == "BSE":
         return f"https://www.bseindia.com/download/BhavCopy/Derivative/BhavCopy_BSE_FO_0_0_0_{d:%Y%m%d}_F_0000.CSV"
     if d >= UDIFF:
-        return f"https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_{d:%Y%m%d}_F_0000.csv.zip"
+        return f"https://{NSE_HOSTS[0]}/content/fo/BhavCopy_NSE_FO_0_0_0_{d:%Y%m%d}_F_0000.csv.zip"
     mon = d.strftime("%b").upper()
-    return f"https://nsearchives.nseindia.com/content/historical/DERIVATIVES/{d.year}/{mon}/fo{d:%d}{mon}{d.year}bhav.csv.zip"
+    return f"https://{NSE_HOSTS[0]}/content/historical/DERIVATIVES/{d.year}/{mon}/fo{d:%d}{mon}{d.year}bhav.csv.zip"
 
 
 def _csv(raw: bytes) -> pd.DataFrame | None:
@@ -115,42 +135,92 @@ def compact(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def fetch_day(d: date, sleep=0.6) -> pd.DataFrame:
+def _get(u: str, tries=4, sleep=0.6):
+    """(status, body) - a 200 HTML page or a network error is retried (the server is busy), 404 is final."""
+    last = None
+    for k in range(tries):
+        try:
+            r = requests.get(u, headers=UA, timeout=45)
+            time.sleep(sleep)
+            if r.status_code == 404:
+                return 404, b""
+            r.raise_for_status()
+            if r.content.lstrip()[:1] != b"<":
+                return 200, r.content
+            last = "HTML page instead of a file"
+        except requests.RequestException as e:
+            last = type(e).__name__
+        time.sleep(2 * (k + 1))
+    return None, last
+
+
+def fetch_day(d: date, sleep=0.6, must=False) -> pd.DataFrame:
+    """must=True (a known trading day): an NSE day without a file raises MissingFile. BSE gaps are only logged."""
     frames = []
     for exch in ("NSE", "BSE") if d >= BSE_FROM else ("NSE",):
-        r = requests.get(url(d, exch), headers=UA, timeout=60)
-        time.sleep(sleep)
-        if r.status_code == 404:
+        urls = [url(d, exch)] if exch == "BSE" else [url(d, exch).replace(NSE_HOSTS[0], h) for h in NSE_HOSTS]
+        got = None
+        for u in urls:
+            st, body = _get(u, tries=4 if must or exch == "NSE" else 2, sleep=sleep)
+            if st == 200:
+                got = body
+                break
+        if got is None:
+            if must and exch == "NSE":
+                raise MissingFile(f"{d} NSE: no file from any host ({body})")
+            if must:
+                print(f"warning: {d} {exch}: no file")
             continue
-        r.raise_for_status()
-        frames.append(parse(r.content, d, exch))
+        df = parse(got, d, exch)
+        if must and exch == "NSE" and df.empty:
+            raise MissingFile(f"{d} NSE: file parsed to 0 option/future rows")
+        frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLS)
 
 
-def build_month(ym: str, out: Path, today: date | None = None) -> dict:
-    """Fill out.parquet with every weekday of month ym not already in it (holidays come back empty)."""
+def build_month(ym: str, out: Path, today: date | None = None, cal: set | None = None) -> dict:
+    """Fill out.parquet with every trading day of month ym not already in it. With a calendar, only its trading days
+    are fetched and each must yield an NSE file (else MissingFile and nothing is written); without one (days after the
+    calendar ends), weekdays are tried and an empty answer is taken as a holiday."""
     y, m = map(int, ym.split("-"))
     old = pd.read_parquet(out) if out.exists() else pd.DataFrame(columns=COLS)
     have = set(old["day"].astype(str))
     end = min(pd.Timestamp(y, m, 1) + pd.offsets.MonthEnd(0), pd.Timestamp(today or date.today()))
+    cal_end = max(cal) if cal else None
     new, empty = [], []
     for d in pd.bdate_range(pd.Timestamp(y, m, 1), end):
-        if str(d.date()) in have:
+        dd = d.date()
+        if str(dd) in have:
             continue
-        df = fetch_day(d.date())
-        (new if len(df) else empty).append(df if len(df) else str(d.date()))
+        known = cal is not None and dd <= cal_end
+        if known and dd not in cal:
+            continue                                         # holiday per the calendar
+        try:
+            df = fetch_day(dd, must=known)
+        except MissingFile as e:                             # keep the rest of the month; reported below
+            print(f"error: {e}")
+            continue
+        (new if len(df) else empty).append(df if len(df) else str(dd))
     allf = pd.concat([old, *new], ignore_index=True) if new else old
     if len(allf):
         compact(allf).to_parquet(out, index=False, compression="zstd")
-    return dict(month=ym, days=int(allf["day"].nunique()) if len(allf) else 0, added_days=len(new),
-                no_file_days=empty, rows=len(allf))
+    days = set(allf["day"].astype(str)) if len(allf) else set()
+    missing = sorted(str(x) for x in (cal or ()) if x.year == y and x.month == m and str(x) not in days
+                     and x <= end.date())
+    return dict(month=ym, days=len(days), added_days=len(new), no_file_days=empty, missing_trading_days=missing,
+                rows=len(allf))
 
 
 def main(argv=None):
     a = argv or sys.argv[1:]
     if a[0] == "month":
         out = Path(a[2]) if len(a) > 2 else Path(f"eod_{a[1]}.parquet")
-        print(build_month(a[1], out))
+        cal = trading_days()
+        print(f"calendar: {'NIFTY daily, to ' + str(max(cal)) if cal else 'NONE (weekdays; empty = holiday)'}")
+        r = build_month(a[1], out, cal=cal)
+        print(r)
+        if r["missing_trading_days"]:
+            raise SystemExit(f"{a[1]}: trading days without data: {r['missing_trading_days']}")
 
 
 if __name__ == "__main__":

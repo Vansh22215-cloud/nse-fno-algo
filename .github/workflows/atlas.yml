@@ -33,7 +33,7 @@ permissions:
   contents: write
 
 concurrency:                     # separate queues: a long EOD backfill must not hold up a quote snapshot
-  group: atlas-${{ github.event.schedule || github.event.inputs.mode }}
+  group: atlas-${{ github.event.schedule || github.event.inputs.mode }}-${{ github.event.inputs.months }}
   cancel-in-progress: false
 
 jobs:
@@ -79,14 +79,17 @@ jobs:
           set -- $MONTHS
           A=${1:-$(TZ=Asia/Kolkata date +%Y-%m)}; B=${2:-$A}
           [[ "$A" =~ ^[0-9]{4}-[0-9]{2}$ && "$B" =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "bad months"; exit 1; }
-          mkdir -p /tmp/eod; m=$A
+          set -o pipefail
+          python3 tools/gitcrypt.py setup                    # trading calendar (data/NIFTY_day.parquet)
+          mkdir -p /tmp/eod; m=$A; bad=""
           while [[ ! "$m" > "$B" ]]; do
             f=/tmp/eod/eod_$m.parquet
             python3 tools/relstore.py get "eod_$m.parquet" "$f" || echo "new month $m"
-            python -m algo.atlas.data.eod month "$m" "$f" | tee -a results/atlas_v2/eod_log.txt || { echo "::error::eod $m failed"; m=$(date -d "$m-01 +1 month" +%Y-%m); continue; }
-            [ -f "$f" ] && python3 tools/relstore.py put "$f" "eod_$m.parquet"
+            python -m algo.atlas.data.eod month "$m" "$f" 2>&1 | tee -a results/atlas_v2/eod_log.txt || { echo "::error::eod $m incomplete"; bad="$bad $m"; }
+            [ -f "$f" ] && python3 tools/relstore.py put "$f" "eod_$m.parquet"     # partial progress is kept
             m=$(date -d "$m-01 +1 month" +%Y-%m)
           done
+          echo "incomplete months:${bad:- none}" | tee -a results/atlas_v2/eod_log.txt
       - name: Liquidity scoreboard (EOD archive + quote snapshots)
         if: steps.t.outputs.mode == 'liquidity'
         env:

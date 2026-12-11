@@ -77,3 +77,40 @@ def test_urls():
     assert "UDiFF" not in eod.url(date(2024, 7, 5), "NSE") and "fo05JUL2024bhav" in eod.url(date(2024, 7, 5), "NSE")
     assert eod.url(date(2024, 7, 8), "NSE").endswith("20240708_F_0000.csv.zip")
     assert "bseindia" in eod.url(date(2026, 12, 10), "BSE")
+
+
+def test_calendar_decides_holidays_and_missing_days(tmp_path, monkeypatch):
+    """A trading day whose file cannot be fetched is reported missing (never a 'holiday'); calendar holidays are
+    not fetched; days already stored are not refetched; partial progress is written."""
+    cal = {date(2021, 3, 1), date(2021, 3, 2), date(2021, 3, 3), date(2021, 3, 5)}      # 4 Mar = holiday
+    asked = []
+
+    def fake(d, sleep=0.6, must=False):
+        asked.append((d, must))
+        if d == date(2021, 3, 3):
+            raise eod.MissingFile("busy server")
+        return pd.DataFrame([dict(day=str(d), exch="NSE", instrument="OPTIDX", symbol="NIFTY", expiry="2021-03-25",
+                                  strike=15000.0, type="CE", close=1.0)])
+    monkeypatch.setattr(eod, "fetch_day", fake)
+    out = tmp_path / "m.parquet"
+    r = eod.build_month("2021-03", out, today=date(2021, 3, 5), cal=cal)
+    assert date(2021, 3, 4) not in [d for d, _ in asked] and all(m for _, m in asked)
+    assert r["missing_trading_days"] == ["2021-03-03"] and r["days"] == 3 and out.exists()
+    asked.clear()
+    r = eod.build_month("2021-03", out, today=date(2021, 3, 5), cal=cal)
+    assert [d for d, _ in asked] == [date(2021, 3, 3)]                     # only the gap is retried
+
+
+def test_busy_server_html_is_retried_not_a_holiday(monkeypatch):
+    class R:
+        def __init__(self, code, body):
+            self.status_code, self.content = code, body
+
+        def raise_for_status(self):
+            pass
+    seq = [R(200, b"<html>Service Temporarily Unavailable</html>"), R(200, b"PK..")]
+    monkeypatch.setattr(eod.requests, "get", lambda *a, **k: seq.pop(0))
+    monkeypatch.setattr(eod.time, "sleep", lambda s: None)
+    assert eod._get("u") == (200, b"PK..")
+    monkeypatch.setattr(eod.requests, "get", lambda *a, **k: R(200, b"<html></html>"))
+    assert eod._get("u", tries=2)[0] is None
