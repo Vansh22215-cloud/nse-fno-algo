@@ -35,7 +35,9 @@ def aligned(s15: pd.DataFrame, t_dec, side) -> bool:
 class Path1:
     """1m arrays + 5m opposing-event end times, for simulating every index variant on the same path."""
 
-    def __init__(self, b1: pd.DataFrame, s1: pd.DataFrame, s5: pd.DataFrame):
+    def __init__(self, b1: pd.DataFrame, s1: pd.DataFrame, s5: pd.DataFrame, setup_tf: int = 5):
+        """b1/s1: execution bars + their states (1m for the index; 5m works too). s5: the SETUP timeframe's
+        states (opposing events there end a trade); setup_tf: its bar size in minutes."""
         self.o, self.h, self.l, self.c = (b1[x].to_numpy(float) for x in ("open", "high", "low", "close"))
         self.idx = b1.index
         self.t = b1.index.values
@@ -43,7 +45,7 @@ class Path1:
         self.tod = b1.index.time
         self.ev1 = np.array([H.BULLISH.get(e, 0) if isinstance(e, str) else 0 for e in s1.event.to_numpy()])
         ev5 = np.array([H.BULLISH.get(e, 0) if isinstance(e, str) else 0 for e in s5.event.to_numpy()])
-        ends = S.bar_end(s5.index, 5).values
+        ends = S.bar_end(s5.index, setup_tf).values
         self.opp_end = {1: ends[ev5 == -1], -1: ends[ev5 == 1]}     # events against a long / against a short
 
     def at(self, ts) -> int:

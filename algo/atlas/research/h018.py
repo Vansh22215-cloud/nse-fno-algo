@@ -260,6 +260,16 @@ class Pricers:
         self.eod_of = T._eod_index(months or T.eod_month, ix)
 
     def get(self, day):
+        """Cached per day (same object each call: identical prices, IVs computed once)."""
+        if not hasattr(self, "_memo"):
+            self._memo = {}
+        if day not in self._memo:
+            if len(self._memo) > 64:
+                self._memo.clear()
+            self._memo[day] = self._get(day)
+        return self._memo[day]
+
+    def _get(self, day):
         i = self.days.index(day) if day in self.days else -1
         e_day = self.eod_of(str(day))
         d1 = self.g1.get(day)
