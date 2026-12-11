@@ -323,12 +323,22 @@ def option_leg(P: Pricers, ix, t, opp_exit=None, idx_tgt=None, stop_mode="touch"
 
 
 # ---------------- stats ----------------
+def _means(rng, x: np.ndarray, n: int, cell_cap: int = 20_000_000) -> np.ndarray:
+    """n bootstrap means of x, drawn in row chunks so memory stays ~cell_cap floats (a 5000 x 300k matrix at once
+    shut the runner down). Same random stream as one rng.choice(x, (n, len(x))) call."""
+    rows = max(1, cell_cap // max(len(x), 1))
+    out = []
+    for i in range(0, n, rows):
+        out.append(rng.choice(x, (min(rows, n - i), len(x))).mean(1))
+    return np.concatenate(out)
+
+
 def boot(x, n=5000, seed=18):
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
     if len(x) < 2:
         return (np.nan, np.nan)
-    m = np.random.default_rng(seed).choice(x, (n, len(x))).mean(1)
+    m = _means(np.random.default_rng(seed), x, n)
     return tuple(float(v) for v in np.percentile(m, [2.5, 97.5]))
 
 
@@ -338,7 +348,7 @@ def boot_diff(a, b, n=5000, seed=18):
     if len(a) < 2 or len(b) < 2:
         return (np.nan, np.nan)
     rng = np.random.default_rng(seed)
-    d = rng.choice(a, (n, len(a))).mean(1) - rng.choice(b, (n, len(b))).mean(1)
+    d = _means(rng, a, n) - _means(rng, b, n)
     return tuple(float(v) for v in np.percentile(d, [2.5, 97.5]))
 
 
