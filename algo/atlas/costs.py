@@ -51,3 +51,29 @@ def round_trip(product: str, entry: float, exit_: float, qty: float, side: int =
     buy, sell = (e * qty, x * qty) if side > 0 else (x * qty, e * qty)
     ch = charges(product, buy, sell, 2, exch, c)
     return dict(gross=gross, charges=ch, net=gross - ch, slippage=side * ((exit_ - entry) - (x - e)) * qty)
+
+
+def contract_note(orders: list[dict], product: str = "options", cfg=None) -> dict:
+    """Charges the way the broker's contract note computes them: per order, then summed.
+    orders: [{side: 'BUY'|'SELL', qty, price, exch: 'NSE'|'BSE'}]. Stamp duty is rounded to the rupee per order
+    (reconciled against a real Zerodha note, 11 Dec 2026); everything else is summed unrounded and rounded once."""
+    c = _cfg(cfg)
+    p = c[product]
+    brk = stt = stamp = ex = sebi = 0.0
+    for o in orders:
+        v = o["qty"] * o["price"]
+        b = p["brokerage_per_order"]
+        if "brokerage_pct_cap" in p:
+            b = min(b, p["brokerage_pct_cap"] * v)
+        brk += b
+        ex += p["exchange"][o.get("exch", "NSE")] * v
+        sebi += c["sebi"] * v
+        if o["side"] == "SELL":
+            stt += p["stt_sell"] * v
+        else:
+            stamp += round(p["stamp_buy"] * v)
+    gst = c["gst"] * (brk + ex + sebi)
+    parts = dict(brokerage=brk, stt=stt, stamp=stamp, exchange=ex, sebi=sebi, gst=gst)
+    parts = {k: round(v, 2) for k, v in parts.items()}
+    parts["total"] = round(sum(parts.values()), 2)
+    return parts

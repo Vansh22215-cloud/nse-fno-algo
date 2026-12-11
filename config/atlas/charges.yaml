@@ -8,7 +8,7 @@ options:                        # premium value
   brokerage_per_order: 20.0
   stt_sell: 0.0015              # Budget 2026, from 1 Apr 2026 (live code)
   stamp_buy: 0.00003
-  exchange: {NSE: 0.0003553, BSE: 0.000325}   # BSE (SENSEX/BANKEX) rate: VERIFY - set from BSE's Rs 3,250/crore premium
+  exchange: {NSE: 0.0003553, BSE: 0.000325}   # both RECONCILED to a real Zerodha contract note (11 Dec 2026, NFO + BFO)
 futures:                        # contract value
   brokerage_per_order: 20.0     # min(20, 0.03%) at Zerodha - flat 20 is the conservative choice for index futures
   brokerage_pct_cap: 0.0003

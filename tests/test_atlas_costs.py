@@ -37,3 +37,17 @@ def test_round_trip_slippage_and_stress():
     s = costs.round_trip("equity_intraday", 1000, 990, 20, side=-1)
     assert s["gross"] > 0 and s["net"] < s["gross"]
     assert costs.charges("options", 10_000, 10_000, exch="BSE") < costs.charges("options", 10_000, 10_000)
+
+
+def test_reconciles_real_zerodha_contract_note():
+    """Owner's real Zerodha (virtual) contract note, 11 Dec 2026: 8 option orders, NFO + BFO.
+    Broker totals: brokerage 160.00, STT 112.69, stamp 3.00, exchange 54.05, SEBI 0.15, GST 38.56, total 368.44.
+    Acceptance (ATLAS v2 Phase 2): reproduce within Rs 1."""
+    orders = [("BUY", 130, 152.85, "NSE"), ("SELL", 130, 170.00, "NSE"), ("BUY", 130, 170.55, "NSE"),
+              ("SELL", 130, 171.32, "NSE"), ("BUY", 130, 178.85, "NSE"), ("SELL", 130, 133.00, "NSE"),
+              ("BUY", 20, 702.20, "BSE"), ("SELL", 20, 673.10, "BSE")]
+    got = costs.contract_note([dict(side=s, qty=q, price=p, exch=e) for s, q, p, e in orders])
+    want = dict(brokerage=160.00, stt=112.69, stamp=3.00, exchange=54.05, sebi=0.15, gst=38.56, total=368.44)
+    for k, v in want.items():
+        assert abs(got[k] - v) <= 0.02, (k, got[k], v)
+    assert abs(got["total"] - 368.44) < 1
