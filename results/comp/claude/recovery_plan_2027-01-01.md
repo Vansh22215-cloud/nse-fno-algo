@@ -21,3 +21,17 @@
 - After a fully filled gap-down with put writers adding, the day's direction is UP. Don't fade it.
 - Pullback/flag entries in trend made money today (C-10 +₹2,340). Fades against the trend lost (C-03, C-05, C-08).
 - Bounce-entry triggers need distance from the stop. Premium stops come from the index-stop value, not the limit.
+
+## Working balance (owner order, 11 Dec 13:55 IST)
+- **The working balance for all sizing, in the competition and in the owner's trades, is ₹25,271.35.** The engine ledger keeps its audited ₹31,000 base, so the decision log and the rebuild checks stay intact. Every Claude report will show progress vs ₹25,271.35 alongside it.
+- Risk per trade: **3% = ₹760** (hard cap ₹800). Day stop: **5% = ₹1,260**. Day lock: +₹2,000.
+- Goal by 1 Jan: recover as much as discipline allows. Weekly target +₹2,500-4,000 (≈10-15%); review every Friday.
+
+## Decision checklist (every entry must pass all 7, written in the decision)
+1. **Day direction proven:** open vs prev close, gap filled or not, price vs VWAP, 5-min HH/HL or LH/LL for ≥ 30 min. Trade only in that direction.
+2. **Higher timeframe agrees:** the hourly structure does not point the other way, or the entry is at a daily level.
+3. **Location:** entry at a pullback to a level that held, or after a 5-min close beyond a level. Never mid-range, never into an OI wall within 0.15%.
+4. **OI confirms:** writers on the side I trade against are adding or covering in my favour.
+5. **Room ≥ 2× risk** to the next wall or level.
+6. **Stop is structural** and its premium value is ≤ ₹760 from the expected fill.
+7. **Time:** before 13:30, or the trend is confirmed; no Friday/expiry-eve afternoon breakouts.
