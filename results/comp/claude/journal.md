@@ -104,3 +104,4 @@
   - Cancelled C-06 (break of 25,630 had only ~75 pts of room to the daily zone).
   - C-07: SENSEX 83700 PE on a rally above 83,800 (limit 575/stop 503, idx stop 83,930, target 83,560 → 83,420, till 13:30).
   - Watch for a long: a failed drop into 25,457-25,550 that makes a higher low.
+- 11:34 — Chop (NIFTY 25,633-25,678, SENSEX 83,560-83,678). C-07 waiting for a rally above 83,800; no other trade.
