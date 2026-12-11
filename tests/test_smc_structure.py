@@ -69,3 +69,55 @@ def test_resample_and_state_at():
     assert S.state_at(st, 60, "2024-01-02 10:14") is None                  # first 60m bar not finished
     assert S.state_at(st, 60, "2024-01-02 10:15").name == h1.index[0]
     assert S.state_at(st, 60, "2024-01-02 13:30").name.strftime("%H:%M") == "12:15"
+
+
+def _m1(n_days=6, seed=11):
+    rng = np.random.default_rng(seed)
+    days = pd.bdate_range("2024-03-04", periods=n_days)
+    idx = pd.DatetimeIndex([d + pd.Timedelta(hours=9, minutes=15) + pd.Timedelta(minutes=j) for d in days for j in range(375)])
+    c = 22000 * np.exp(np.cumsum(rng.normal(0, 0.0006, len(idx))))
+    o = np.r_[c[0], c[:-1]]
+    w = np.abs(rng.normal(0, 0.0003, len(c)))
+    return pd.DataFrame({"open": o, "high": np.maximum(o, c) * (1 + w), "low": np.minimum(o, c) * (1 - w), "close": c}, idx)
+
+
+def test_resample_from_1m_matches_bins():
+    m1 = _m1(2)
+    b5, b15 = S.resample(m1, 5), S.resample(m1, 15)
+    assert S.bar_minutes(m1) == 1 and S.bar_minutes(b5) == 5 and S.bar_minutes(b15) == 15
+    first = m1.iloc[:5]
+    assert b5.iloc[0].tolist() == [first.open.iloc[0], first.high.max(), first.low.min(), first.close.iloc[-1]]
+    assert b15.index[0].strftime("%H:%M") == "09:15" and len(b15[b15.index.date == b15.index[0].date()]) == 25
+
+
+def test_mtf_1m_5m_15m_no_lookahead():
+    """15m / 5m / 1m states at T are bit-identical when every 1m bar stamped after T is changed."""
+    m1 = _m1(6)
+    p = S.Params(n=3, k_atr=1.0)
+    full = S.build_mtf(p, m1=m1)
+    rng = np.random.default_rng(5)
+    for T in pd.to_datetime(["2024-03-05 11:07", "2024-03-06 09:16", "2024-03-07 14:59", "2024-03-11 13:30"]):
+        alt = m1.copy()
+        fut = alt.index > T
+        k = np.exp(rng.normal(0, 0.01, fut.sum()))
+        for col in ("open", "high", "low", "close"):
+            alt.loc[fut, col] = alt.loc[fut, col] * k
+        part = S.build_mtf(p, m1=alt)
+        a, b = S.mtf_at(full, T), S.mtf_at(part, T)
+        assert set(a) == {1, 5, 15}
+        for tf in a:
+            assert a[tf] is not None
+            pd.testing.assert_series_equal(a[tf], b[tf], check_exact=True)
+            ends = S.bar_end(pd.DatetimeIndex([a[tf].name]), tf)[0]
+            assert ends <= T                                         # only finished bars are used
+        # whole history up to T, not only the snapshot
+        for tf in (1, 5, 15):
+            st_a, st_b = full[tf][1], part[tf][1]
+            done = S.bar_end(st_a.index, tf) <= T
+            pd.testing.assert_frame_equal(st_a[done], st_b[S.bar_end(st_b.index, tf) <= T], check_exact=True)
+
+
+def test_mtf_stocks_without_1m():
+    m5 = S.resample(_m1(3), 5)
+    mtf = S.build_mtf(S.Params(), m5=m5)
+    assert set(mtf) == {5, 15}

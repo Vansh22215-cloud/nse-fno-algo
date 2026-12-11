@@ -148,3 +148,11 @@ Code: `algo/atlas/research/h018de.py`; MTF helpers in `algo/atlas/features/smc_s
 - A variant whose filtering leaves < 30 development trades is flagged and stays PARK-INCONCLUSIVE.
 - **Baselines reported alongside:** gapgo_v1 (cash MIS) and H014 (index options), from the H018c run, same cost code.
 - **Multiple testing:** 2 forms x (3 stock + 8 index) variants. A single marginal pass is not a KEEP on its own.
+
+### Amendment A1 (12 Dec 2026, before any real H018 result)
+A random-walk smoke test showed that the pre-registered **paired** H018e test (e - d on the same 5m signals) is
+biased toward d. A signal is only confirmed when price has already moved the trade's way without touching the stop,
+so the d trade on that signal is already ahead when e enters. On pure noise it reported "1m confirmation hurts"
+(-1,520/trade, CI excluding 0).
+- **Primary test is now unpaired:** all H018e trades vs all H018d trades, mean difference with bootstrap CI and both halves.
+- The paired number is still reported, labelled as biased. Nothing else changed.

@@ -103,14 +103,21 @@ def track(df: pd.DataFrame, p: Params = Params()) -> tuple[pd.DataFrame, pd.Data
     return state, sw
 
 
-def resample(df5: pd.DataFrame, minutes: int) -> pd.DataFrame:
-    """5m -> 15m / 60m bars anchored at 09:15, stamped at bar start, per day (no overnight bins)."""
-    if minutes == 5:
-        return df5[["open", "high", "low", "close"]]
+def bar_minutes(df: pd.DataFrame) -> int:
+    """Bar size of a frame (most common spacing inside a day), in minutes."""
+    d = pd.Series(df.index[1:] - df.index[:-1])
+    d = d[d <= pd.Timedelta(minutes=60)]
+    return int(d.mode().iloc[0] / pd.Timedelta(minutes=1)) if len(d) else 0
+
+
+def resample(df: pd.DataFrame, minutes: int) -> pd.DataFrame:
+    """Finer bars (1m or 5m) -> `minutes` bars anchored at 09:15, stamped at bar start, per day (no overnight bins).
+    A bin is complete only after it ends; callers read states through state_at (ended bars only)."""
+    x = df[["open", "high", "low", "close"]]
+    if bar_minutes(x) == minutes:
+        return x
     agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
-    r = df5[["open", "high", "low", "close"]].resample(f"{minutes}min", offset="15min", label="left",
-                                                       closed="left").agg(agg)
-    return r.dropna()
+    return x.resample(f"{minutes}min", offset="15min", label="left", closed="left").agg(agg).dropna()
 
 
 def bar_end(index: pd.DatetimeIndex, minutes: int) -> pd.DatetimeIndex:
@@ -123,3 +130,22 @@ def state_at(state: pd.DataFrame, minutes: int, t) -> pd.Series | None:
     ends = bar_end(state.index, minutes)
     k = ends.searchsorted(pd.Timestamp(t), side="right") - 1
     return None if k < 0 else state.iloc[k]
+
+
+def build_mtf(p: Params = Params(), m1: pd.DataFrame | None = None, m5: pd.DataFrame | None = None,
+              tfs=(1, 5, 15)) -> dict[int, tuple[pd.DataFrame, pd.DataFrame]]:
+    """{minutes: (bars, state)}. With m1, every timeframe is built from the 1m candles (one source of truth);
+    without it (stocks), 5m is native and 15m / 60m are resampled from it. 1m needs m1."""
+    src = m1 if m1 is not None else m5
+    out = {}
+    for tf in tfs:
+        if tf == 1 and m1 is None:
+            continue
+        b = resample(src, tf)
+        out[tf] = (b, track(b, p)[0])
+    return out
+
+
+def mtf_at(mtf: dict, t) -> dict[int, pd.Series | None]:
+    """State of every timeframe at time t, from bars that have ENDED by t."""
+    return {tf: state_at(st, tf, t) for tf, (_, st) in mtf.items()}
