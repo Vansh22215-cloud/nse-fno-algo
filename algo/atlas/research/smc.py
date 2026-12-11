@@ -290,7 +290,7 @@ def main():
     for nm, kw in {"k = 1, 15-min": dict(k=1), "k = 3, 15-min": dict(k=3), "k = 2, 5-min": dict(tf=5)}.items():
         sens[nm] = run(with_control=False, **kw)
     txt, v = report(main_run, sens)
-    out = RESULTS / "atlas_v2"
+    out = RESULTS
     (out / "H018_smc_structure.md").write_text(txt)
     pd.concat([main_run[0][s].assign(setup=s) for s in main_run[0] if len(main_run[0][s])]).to_csv(
         out / "H018_trades.csv.gz", index=False)

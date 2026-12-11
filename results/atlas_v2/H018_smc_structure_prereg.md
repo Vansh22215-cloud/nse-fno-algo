@@ -1,46 +1,101 @@
-# H018 - SMC market structure (HH/HL/LH/LL, BOS, CHOCH) - pre-registration
+# H018 - Rule-based SMC market structure - pre-registration
 
-Written 11 Dec 2026, BEFORE any H018 result exists. Owner request: "Try SMC" (Class 1: market structure).
-Rules below are fixed; nothing is tuned on the results. Engine: `algo/atlas/research/smc.py`.
+Frozen 12 Dec 2026 (IST), BEFORE any H018a/b/c result exists. No parameter below is tuned on results.
+Feature engine: `algo/atlas/features/smc_structure.py`. Experiments: `algo/atlas/research/h018.py`.
+Research only: no live alert, no order code, `gapgo_v1` and H014 untouched.
 
-## Question
-Does trading index market structure the SMC way make money after full Indian costs?
-- **S1 Trend continuation:** trade a BOS in the direction of the current structure.
-- **S2 Trend reversal:** trade a CHOCH (first break against the structure).
+| ID | Question |
+|---|---|
+| H018-v0 | Raw BOS / CHOCH entries (no pullback), index futures (earlier pre-registration, commit cdc34ae8 version of this file, kept as the "raw" baseline; `research/smc.py`, k=2 fractal, no ATR filter) |
+| H018a | BOS + pullback continuation - standalone edge? |
+| H018b | CHOCH + pullback + confirming BOS reversal - standalone edge? |
+| H018c | 15m/60m structure alignment as a filter, and structure invalidation as a trailing exit, on `gapgo_v1` and H014 |
 
-## Definitions (no lookahead)
-- Bars: 15-minute NIFTY, BANKNIFTY (2019-) and SENSEX (2024-), 09:15-15:15. Structure runs continuously across days (as on a chart).
-- **Swing high** at bar j: high[j] > highs of the 2 bars before and the 2 bars after (k = 2). Swing low mirrors it.
-  It is only *known* at the close of bar j+2. Every decision uses swings known by then.
-- **HH / LH:** a swing high above / below the previous swing high. **HL / LL:** a swing low above / below the previous swing low.
-- **Bullish break:** a bar CLOSES above the latest known, not-yet-broken swing high. Bearish break mirrors it.
-  - If structure was bullish (or not yet set) -> **BOS up** (continuation). If it was bearish -> **CHOCH up** (reversal). Structure becomes bullish.
-  - A swing level can be broken only once.
+## 1. Structure engine (zero lookahead)
+- **ATR(14):** simple 14-bar mean of true range, value at the pivot bar (closed bars only).
+- **Pivot:** swing high at bar j if high[j] > each of the N previous highs and >= each of the N next highs (swing low mirrors it). **N = 3.**
+  - Stored with `pivot_bar_idx = j` and `confirmed_at_idx = j + N`. Nothing uses a pivot before `confirmed_at_idx`.
+- **Amplitude filter:** a pivot is accepted only if |pivot price - last accepted opposite swing| >= **k x ATR(14), k = 1.0**. The first swing of each side is accepted if ATR exists.
+- **Labels:** each accepted swing high is HH / LH versus the previous accepted swing high; a swing low is HL / LL versus the previous swing low.
+- **Events (on candle close, each swing level breakable once):**
+  - close > latest unbroken swing high: `BOS_BULL` if the state was BULL or RANGE, `CHOCH_BULL` if it was BEAR. State becomes BULL.
+  - close < latest unbroken swing low: `BOS_BEAR` if BEAR or RANGE, `CHOCH_BEAR` if BULL. State becomes BEAR.
+- **State per bar:** `trend_state` (BULL / BEAR / RANGE until the first break), `last_bos`, `last_choch`,
+  `invalidation_level` (BULL: latest swing low = active HL; BEAR: latest swing high = active LH), `distance_to_invalidation_atr`.
+- **Timeframes:** 5m native; 15m and 60m resampled from 5m, anchored at 09:15, stamped at bar start. A bar is usable only after it ends. Structure runs across days.
+- **Test:** changing any bar after T leaves every output at bars <= T bit-identical.
 
-## Trade rules (both setups, same mechanics)
-- Signal bar: a break bar stamped 09:15-14:15. Entry at the NEXT bar's open (<= 14:30).
-- **Stop:** latest known swing low for a long (the protected HL/LL), latest swing high for a short.
-  Skip if the stop is on the wrong side of entry or the risk is > 1.0% of price.
-- **Target:** 2R. **Exits:** stop, target, an opposite break (exit next open), or 15:15 (time exit). Intraday only.
-- Same bar touches stop and target -> stop first (conservative). One open trade per index per setup.
-- S1 opens only on BOS; S2 opens only on CHOCH. Each setup is its own book.
+## 2. Standalone setups (primary timeframe 15m)
+Common rules:
+- Signal bar stamped <= 14:15; entry at the next bar's open.
+- **Stop:** invalidation_level -/+ 0.1 ATR. **Target:** 2R.
+- **Exits:** stop first in a bar, then target, an opposing structure event (exit next open), 15:15.
+- Risk must be > 0 and <= 1.5% of price. One open trade per symbol per setup.
 
-## P&L
-- 1 lot of index futures, spot used as the futures price (basis is near-constant intraday). Lots: NIFTY 65, BANKNIFTY 30, SENSEX 20.
-- Full charges (config/atlas/charges.yaml futures: brokerage, STT 0.05% sell, exchange, SEBI, GST, stamp) + 0.01% slippage per side.
-- Stress: slippage x2.
+**H018a, BOS + pullback:**
+- After `BOS_BULL` the setup is armed for 12 bars.
+- Zone = [HL, HL + 0.5 x (broken level - HL)].
+- Trigger bar:
+  - low <= zone top;
+  - close > open;
+  - close > HL;
+  - state still BULL.
+- A new BOS re-arms the setup with new levels. Shorts mirror all of this.
 
-## Verdict per setup (pooled across indices, k = 2, 15-min decides)
-- **KEEP:** n >= 30, mean net Rs/trade > 0 with bootstrap 95% CI lower bound > 0, positive in both halves
-  (2019-22 and 2023-26), positive under x2 slippage, AND it beats the random-direction control (same entry bars,
-  coin-flip direction, same stop distance and 2R) by a CI that excludes 0.
-- **KILL:** n >= 30 and CI upper bound < 0, OR mean net <= 0 in both halves.
-- Otherwise **PARK-INCONCLUSIVE**.
+**H018b, CHOCH + pullback + confirmation:**
+- After `CHOCH_BULL` the setup is armed for 26 bars.
+- The trigger is the first `BOS_BULL` inside the window while the state stays BULL. The pullback must hold the swing low, or the state flips and the setup is disarmed.
+- Shorts mirror this.
 
-## Reported but NOT used for the verdict
-- Sensitivity: k = 1 and k = 3; 5-minute bars.
-- Structure reading: after a BOS, how often is the next break in the same direction (continuation rate) vs after a CHOCH.
-- Per-index and per-year tables.
+Instruments:
+- **(a) Cash MIS stocks:**
+  - all stocks in the F&O 5-minute history;
+  - sizing as H012 (risk Rs 1,264, notional <= Rs 21,059);
+  - equity_intraday charges + 0.03% slippage/side;
+  - stress: slippage x2, charges x1.5.
+- **(b) Index (NIFTY, BANKNIFTY 2019-; SENSEX 2024-):**
+  - 1-ITM nearest-expiry option, semi-synthetic pricer (H014 engine, expiry-day previous-day IV anchor);
+  - the same exits read on the 1-min index path;
+  - 5%-of-fund loss cap as H014.
+  - Also 1 lot of futures-equivalent, a pricer-free read on the same signals.
 
-## Falsifier (if KEEP)
-The next 30 paper trades average < 0 after costs, or the edge disappears at k = 1 or k = 3.
+## 3. H018c overlays
+- **gapgo_v1:**
+  - Live signals (`mgmt_ab.signals`). Baseline exit = stop or 15:15 (live `eod`), simulated on 5m by the same code as the variants.
+- **H014:**
+  - Live 13:30 trend signals on expiry / pre-expiry days, priced semi-synthetically.
+  - Baseline = the H014 exit, re-simulated by the same code.
+- **Filter O (primary):** the 15m AND 60m `trend_state` both equal the trade side, using bars ended at or before the decision time (gapgo: signal bar end; H014: 13:30). O1 (15m only) and O2 (60m only) are reported but are not verdicts.
+- **Trailing exit X:** exit at the close of a 15m bar that closes beyond the 15m invalidation_level against the trade (an opposing 15m BOS/CHOCH after entry), else the baseline exit.
+
+## 4. Split and verdict rules
+- **Development:** 2019-01-01 to 2026-06-30. Halves 2019-22 and 2023 to Jun 2026.
+- **Lockbox:** 1 Jul 2026 onward. Read only after the development verdict. If the lockbox has n >= 30 and a mean < 0, KEEP becomes PARK.
+- **±20% sensitivity:** N in {2, 4} (3 ± 0.6, rounded) and k in {0.8, 1.2}, one at a time.
+- **Standalone KEEP** (each of a and futures-equivalent), all of:
+  - n >= 30;
+  - mean net > 0 with bootstrap 95% CI lower bound > 0;
+  - both halves > 0;
+  - stress > 0;
+  - all four sensitivity variants > 0;
+  - beats the random-direction control (same signal bars and risk, coin-flip side) with CI > 0.
+- **Standalone KILL:** n >= 30 and CI upper < 0, or both halves <= 0. Otherwise **PARK-INCONCLUSIVE**.
+- **Options:** capped at PARK-INCONCLUSIVE until real expiry quotes validate the pricer (leaning stated).
+- **Filter KEEP:**
+  - kept n >= 30 in each half;
+  - kept - dropped mean with bootstrap CI lower > 0;
+  - > 0 in both halves;
+  - > 0 in all four sensitivity variants.
+- **Filter KILL:** CI upper < 0.
+- **Trailing exit KEEP:**
+  - paired (X - baseline) CI lower > 0;
+  - both halves > 0;
+  - all four variants > 0.
+- **Trailing exit KILL:** CI upper < 0.
+- H014 overlays are capped at PARK (pricer).
+- Reported for every test: cost drag (charges + slippage as % of gross winning P&L), total Rs, max drawdown of the cumulative P&L, and per-half numbers.
+- Multiple testing: 2 setups x 2 instruments + 2 overlays x 2 bases = 8 primary tests. A lone marginal pass is treated with caution.
+
+## 5. Falsifiers
+- KEEP standalone: next 30 paper trades average < 0 after costs, or the lockbox mean < 0.
+- KEEP overlay: on the next 60 live signals, kept - dropped (filter) or X - baseline (trail) < 0.
