@@ -5,7 +5,7 @@ import pytest
 
 from algo.comp import claude, engine
 from algo.comp import config as C
-from tests.test_comp import DAY, SYM, _chain, order, tape
+from tests.test_comp import DAY, SYM, _chain, _legacy_fund, order, tape  # noqa: F401 (autouse fixture)
 
 TR = dict(index="NIFTY", dir="above", level=25950.0, valid_until="10:30")
 GOOD = dict(action="open", symbol=SYM, qty=65, limit=106.0, stop_px=95.0, direction="up", thesis="t",
@@ -13,6 +13,7 @@ GOOD = dict(action="open", symbol=SYM, qty=65, limit=106.0, stop_px=95.0, direct
 
 
 @pytest.fixture
+
 def log(tmp_path, monkeypatch):
     monkeypatch.setattr(claude, "chain", _chain)
     monkeypatch.setattr(claude, "free_cash", lambda *a: C.CAPITAL)

@@ -64,7 +64,7 @@ PROMPT = Path(__file__).with_name("trader_b_prompt.md")
 SNAPS = C.OUT / "claude" / "snapshots"
 REJECTS = C.OUT / "claude" / "rejections.jsonl"
 
-BASE = 31_000.0
+BASE = C.CAPITAL                   # competition fund (rules 1.6: Rs 25,271.35)
 RISK_CAP = 760.0                   # per trade (owner, 11 Dec: 3% of the ₹25,271 working balance), incl. charges, every modify
 
 DAY_LOCKOUT = 1_260.0              # realised loss today -> flat, done (owner, 11 Dec: 5% of the working balance)

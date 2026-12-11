@@ -140,3 +140,7 @@ This replaces the Section 3 "Stops — computed, never chosen" formula for the *
 ## 10. Owner amendment (11 Dec 2026): risk limits
 
 These replace the ₹1,550 numbers in Section 3. The risk cap per trade, re-run on every modification, is **₹760**. The daily loss lockout is **₹1,260**: once reached, go flat and stop for the day. Both are about 3% and 5% of the ₹25,271 working balance. Half size after 2 losses means ≤ ₹380.
+
+## 11. Owner amendment (11 Dec 2026): fund
+
+Base capital is **₹25,271.35** (replaces ₹31,000 in Section 1). It is the same fund for both traders, from the restart on 14 Dec 2026. The 40% premium cap is therefore ₹10,108.

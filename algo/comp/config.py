@@ -2,7 +2,7 @@
 that must be reported in results/comp/CHANGES.md."""
 from pathlib import Path
 
-RULES_VERSION = "1.5 (10 Dec 2026)"
+RULES_VERSION = "1.6 (11 Dec 2026)"
 ROOT = Path(__file__).resolve().parents[2]
 TAPE = ROOT / "data" / "comp" / "tape"            # encrypted in git (data/** filter)
 OUT = ROOT / "results" / "comp"                   # readable: ledgers, state, dashboard, market summaries
@@ -11,7 +11,7 @@ CLAUDE_LOG = OUT / "claude" / "decisions.jsonl"   # append-only, hash-chained
 CLAUDE_JOURNAL = OUT / "claude" / "journal.md"
 GEMINI_LOG = OUT / "gemini" / "decisions.jsonl"   # Trader C (rules 1.2): same format, written by algo.comp.gemini
 
-CAPITAL = 31_000.0
+CAPITAL = 25_271.35   # 1.6 (owner, 11 Dec): both traders restart on the working balance from 14 Dec
 ALL_TRADERS = ("ATLAS", "CLAUDE", "GEMINI")
 # 1.3 (owner, 8 Dec evening): the competition starts with ATLAS and Claude only; Gemini (Trader C) is switched off
 # until the owner adds it (its free API key allows only 20 calls a day). Turning it on later is a versioned change.

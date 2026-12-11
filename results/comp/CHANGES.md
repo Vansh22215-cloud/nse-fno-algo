@@ -23,3 +23,11 @@
 
   Added to the prompt as Section 9 (the owner's text above Section 9 is unchanged). Tests: `tests/test_trader_b.py`.
 - Claude-side gate amendment (11 Dec 2026, owner: "set it back to ₹760 and ₹1,260"): Trader B risk cap ₹760 per trade (on every modify too) and daily lockout ₹1,260 (`RISK_CAP`, `DAY_LOCKOUT` in `algo/comp/trader_b.py`; prompt Section 10). The engine's own limits and ATLAS are unchanged.
+- 1.6 (11 Dec 2026, evening, after session 3, owner's decision: "Change the atlas fund to 25,271.35 regardless of whatever it was till now. Now both the systems have same fund"): **both traders restart on ₹25,271.35 from Mon 14 Dec 2026.**
+  - `CAPITAL` = ₹25,271.35, so the 5% planned-loss cap is ₹1,264 and the 10% day limit is ₹2,527 (ATLAS's programmed 5%/10% rules on the new fund).
+  - `config/comp.json` start = 2026-12-14: results before it are not counted.
+  - Phase 1 (9–11 Dec, ₹31,000 each) is archived unchanged in `results/comp/phase1_2026-12-09_2026-12-11/`.
+  - Reviews at 20/40/60/100 sessions count from 14 Dec.
+  - Claude's own gate stays stricter (₹760 per trade, ₹1,260 day lockout).
+  - Engine logic, fills, charges and instruments are unchanged.
+  - Legacy engine tests pin the old ₹31,000 numbers they were written for.

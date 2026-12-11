@@ -13,6 +13,15 @@ DAY = "2026-12-08"
 SYM = "NFO:NIFTY26D1525900CE"
 
 
+
+@pytest.fixture(autouse=True)
+def _legacy_fund(monkeypatch):
+    """These engine tests use synthetic numbers sized for the original Rs 31,000 fund (rules <= 1.5)."""
+    from algo.comp import config as _C
+    monkeypatch.setattr(_C, "CAPITAL", 31_000.0)
+    monkeypatch.setattr(_C, "MAX_LOSS_TRADE", 1_550.0)
+    monkeypatch.setattr(_C, "MAX_LOSS_DAY", 3_100.0)
+
 def snap_rows(t, spot, bid, ask, depth=10_000, sym=SYM, ret=True):
     base = dict(t_req=t, minute=t.replace(second=0), run_id="test")
     return [dict(base, symbol="NSE:NIFTY 50", index="NIFTY", kind="IDX", exch="NFO", expiry=None, strike=float("nan"),

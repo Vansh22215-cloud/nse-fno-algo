@@ -70,7 +70,7 @@ def checks(day, tape_root=None):
     except Exception as ex:
         st_ok = sep = own = False
         print("state check failed:", ex)
-    out.append((f"All {len(C.TRADERS)} portfolios start at exactly Rs 31,000", st_ok, ""))
+    out.append((f"All {len(C.TRADERS)} portfolios start at exactly Rs {C.CAPITAL:,.2f}", st_ok, ""))
     out.append(("Separate ledgers (every fill belongs to its own trader)", sep, ""))
     out.append(("Claude's" + (" and Gemini's" if g_on else "") + " checkpoint views hold only their own books", own, ""))
     from .run import build
@@ -156,7 +156,7 @@ def main():
         nxt = pd.Timestamp(day) + pd.offsets.BDay(1)
         cfg["first_candidate_session"] = str(nxt.date())           # each validation day starts both books afresh
         cfgf.write_text(json.dumps(cfg, indent=1) + "\n")
-        L += ["", f"**Not activated** - {nxt.date()} is checked again, both books starting afresh at Rs 31,000. "
+        L += ["", f"**Not activated** - {nxt.date()} is checked again, both books starting afresh at Rs {C.CAPITAL:,.2f}. "
               "Nothing traded today counts."]
     (C.OUT / "activation.md").write_text("\n".join(L) + "\n")
     hist = C.OUT / "activation_history.md"

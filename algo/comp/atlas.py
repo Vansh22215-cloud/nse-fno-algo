@@ -9,7 +9,7 @@ Programmed rules carried over (algo/live.py, 6 Dec 2026 version):
   demand : NIFTY 60-min demand-zone call; exit on the index stop / 2R target / loss cap, checked only at the live
            hourly run times, or after 35 hourly candles. The live system holds it for days; in the competition it is
            squared off at 15:20 the same day (rules 1.1, owner 7 Dec: both traders intraday).
-  Loss cap: the programmed "5% of the fund" applied to the competition fund (Rs 1,550 of Rs 31,000), net of charges.
+  Loss cap: the programmed "5% of the fund" applied to the competition fund (5% of the competition fund C.CAPITAL; Rs 1,264 of Rs 25,271.35 from rules 1.6), net of charges.
   Lots: the programmed 1 lot per Rs 48,000 of fund, minimum 1 -> 1 lot.
 Ineligible signals (BANKNIFTY, and stock signals, which are not NIFTY/SENSEX options) are recorded, not traded.
 The live system's shadow/brake flag does not change a paper competition order; it is recorded."""
