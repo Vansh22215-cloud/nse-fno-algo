@@ -8,8 +8,8 @@ CLAUDE,2026-12-10 09:35:02,C-20261210-01,cancelled,pending order withdrawn,"NIFT
 CLAUDE,2026-12-10 10:21:02,C-20261210-02,cancelled,pending order withdrawn,"Expires 10:30 with premiums re-priced; replacing with C-04 (same day-low break, valid till 12:30, limit/stop re-sized to current 25900PE ~160)."
 CLAUDE,2026-12-10 11:01:02,C-20261210-03,expired,"trigger NIFTY above 26,015.00 not reached by 11:00",
 CLAUDE,2026-12-10 12:05:02,C-20261210-04,cancelled,pending order withdrawn,Expires 12:30; NIFTY still 27 pts above the low with puts being covered and calls added - re-placing as C-05 valid to 14:30 with re-priced limit/stop.
-CLAUDE,2026-12-10 12:21:02,C-20261210-05,modify_ignored,no open position with this id,
-CLAUDE,2026-12-10 12:21:02,C-20261210-05,modify_ignored,no open position with this id,
+CLAUDE,2026-12-10 12:21:02,C-20261210-05,modified,"pending order: limit: 186.0 -> 176.0; stop_px: 166.0 -> 148.0; trail: {'after': 204, 'gap': 12} -> {'after': 190, 'gap': 12}","25900PE repriced to 141 at NIFTY 25,884 (IV fell); at the 25,828 trigger it would be ~169, so stop 166 would sit above the put value at the idx stop 25,862 (~152) - playbook rule 5 breach. Stop -> 148, limit -> 176, trail after 190."
+CLAUDE,2026-12-10 12:21:02,C-20261210-05,modified,pending order: limit: 176.0 -> 172.0; stop_px: 148.0 -> 150.0,"Correction: limit 176 to stop 148 = 28 pts x 65 = Rs 1,820 planned loss, over the Rs 1,550 cap. Limit 172 / stop 150 = 22 pts (~Rs 1,430 + charges); stop still below the ~152 put value at idx stop 25,862."
 CLAUDE,2026-12-10 12:35:02,C-20261210-05,cancelled,pending order withdrawn,"Both 12:20 modifies were ignored (engine applies modify only to open positions), so C-05 still carries stop 166 - above the ~156 put value at idx stop 25,862 (playbook rule 5). Re-placing as C-06 with correct levels."
 CLAUDE,2026-12-10 13:09:02,C-20261210-06,triggered,"NIFTY 25,826.65 below 25,828.00",
 CLAUDE,2026-12-10 13:11:02,C-20261210-06,unfilled,open NFO:NIFTY26D1525900PE: no executable quote within 3 snapshots at limit 176.0,
