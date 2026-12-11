@@ -57,9 +57,9 @@
   "charges_incl_open": 406.6,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 39.9,
+  "capital_utilisation_avg_pct": 39.7,
   "capital_utilisation_max_pct": 50.1,
-  "share_of_snapshots_in_position_pct": 19.9
+  "share_of_snapshots_in_position_pct": 20.2
  },
  "open": [
   {
@@ -100,7 +100,7 @@
    "invalidation": "NIFTY back above 25,722 (reclaims the prev close).",
    "sold": [],
    "mark": 174.65,
-   "mark_t": "2026-12-11 10:48:02",
+   "mark_t": "2026-12-11 10:51:02",
    "best_bid": 174.65
   }
  ],
@@ -118,6 +118,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 844
+  "tape_snapshots": 847
  }
 }
