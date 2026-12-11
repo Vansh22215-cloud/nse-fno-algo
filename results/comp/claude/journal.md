@@ -117,3 +117,4 @@
   - C-12 SENSEX 84300 CE on a dip to 84,215: idx stop 84,110, target 84,480 (under the 84,500 wall).
   - Both valid till 14:00. Both at target ≈ +₹5,000. Both stopped ≈ −₹2,840 (day would be about −₹2,340, inside the limit).
   - If there's no pullback, there's no trade.
+- 13:04 — No dip: NIFTY ran to 25,891 and SENSEX to 84,467 (just under the walls), now easing (25,855 / 84,337). C-11/C-12 dip-buy orders unfilled and still armed; cancel if lower highs form first.
