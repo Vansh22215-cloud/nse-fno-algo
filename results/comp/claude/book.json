@@ -1,16 +1,16 @@
 {
- "cash": 29878.47,
+ "cash": 15417.89,
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29878.47,
+  "capital_now": 29583.89,
   "realised": -1121.52,
-  "unrealised_gross": 0.0,
+  "unrealised_gross": -265.0,
   "net_pnl_realised": -1121.52,
   "return_pct": -3.62,
-  "equity_return_pct": -3.62,
+  "equity_return_pct": -4.57,
   "trades": 9,
-  "open_positions": 0,
+  "open_positions": 1,
   "gross_pnl": -452.25,
   "charges": 669.27,
   "gross_profit": 5180.94,
@@ -54,14 +54,56 @@
     "net": -1121.52
    }
   },
-  "charges_incl_open": 669.26,
+  "charges_incl_open": 698.84,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 39.3,
+  "capital_utilisation_avg_pct": 39.4,
   "capital_utilisation_max_pct": 70.6,
-  "share_of_snapshots_in_position_pct": 20.3
+  "share_of_snapshots_in_position_pct": 20.5
  },
- "open": [],
+ "open": [
+  {
+   "id": "C-20261211-14",
+   "strategy": "discretionary",
+   "symbol": "BFO:SENSEX26D1784500CE",
+   "index": "SENSEX",
+   "type": "CE",
+   "expiry": "2026-12-17",
+   "strike": 84500.0,
+   "lot": 20.0,
+   "exch": "BFO",
+   "qty": 20,
+   "entry_px": 721.55,
+   "buy_charges": 29.584247079999997,
+   "decided": "2026-12-11 13:21:08",
+   "opened": "2026-12-11 13:31:02",
+   "stop_px": 678.0,
+   "planned_loss": 949.74,
+   "targets": [],
+   "idx_stop": {
+    "dir": "below",
+    "level": 84360
+   },
+   "idx_target": {
+    "dir": "above",
+    "level": 84720
+   },
+   "time_exit": "15:05",
+   "trail": {
+    "after": 790,
+    "gap": 28
+   },
+   "check_times": null,
+   "max_bars": null,
+   "bar": null,
+   "thesis": "SENSEX version of the same flag: 84,337-84,467 range with rising lows under the 84,500 call wall. A break above 84,480 targets 84,700+ (the 10 Dec high was 84,805).",
+   "invalidation": "SENSEX below 84,360 after the trigger.",
+   "sold": [],
+   "mark": 708.3,
+   "mark_t": "2026-12-11 13:33:02",
+   "best_bid": 715.3
+  }
+ ],
  "as_of": {
   "status": "active",
   "start": "2026-12-09",
@@ -76,6 +118,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 1006
+  "tape_snapshots": 1009
  }
 }

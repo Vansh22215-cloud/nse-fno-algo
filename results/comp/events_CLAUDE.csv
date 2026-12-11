@@ -39,3 +39,4 @@ CLAUDE,2026-12-11 12:47:02,C-20261211-10,trail,stop 163.7 -> 169.3 (best bid 183
 CLAUDE,2026-12-11 12:48:02,C-20261211-10,trail,stop 169.3 -> 171.1 (best bid 185.1),
 CLAUDE,2026-12-11 13:22:02,C-20261211-11,cancelled,pending order withdrawn,"No dip came: the trend went straight to the walls and is now a tight bull flag (NIFTY 25,853-25,891, SENSEX 84,337-84,467) with rising lows. A dip to 25,828/84,215 would now be a failed flag, not a pullback. Replaced by flag-breakout orders."
 CLAUDE,2026-12-11 13:22:02,C-20261211-12,cancelled,pending order withdrawn,"No dip came: the trend went straight to the walls and is now a tight bull flag (NIFTY 25,853-25,891, SENSEX 84,337-84,467) with rising lows. A dip to 25,828/84,215 would now be a failed flag, not a pullback. Replaced by flag-breakout orders."
+CLAUDE,2026-12-11 13:31:02,C-20261211-14,triggered,"SENSEX 84,504.12 above 84,480.00",
