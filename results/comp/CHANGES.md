@@ -31,3 +31,8 @@
   - Claude's own gate stays stricter (₹760 per trade, ₹1,260 day lockout).
   - Engine logic, fills, charges and instruments are unchanged.
   - Legacy engine tests pin the old ₹31,000 numbers they were written for.
+
+## 11 Dec 2026 evening - ATLAS live fund reset (owner)
+- Owner: "There are only two systems": ATLAS (the live system) and Claude. ATLAS's live paper fund (Rs 57,297) is reset to **Rs 25,271.35** from 14 Dec, the same as Claude's competition fund.
+- `algo/live.py`: CAPITAL 25,271.35, FUND_RESET_DAY 2026-12-14; fund_now() restarts there (older P&L kept as history). Loss caps follow the GOAL.md percentages: Rs 1,264 a trade, Rs 2,527 a day (were Rs 2,400 / Rs 4,800). Lot scaling unchanged (1 lot per Rs 48,000 -> 1 lot). Stock MIS sizing follows fund_now(), so stock positions get smaller.
+- Not changed: config/fund.json real_fund (Rs 31,155, the real Zerodha balance used for alert sizing) - owner to confirm.

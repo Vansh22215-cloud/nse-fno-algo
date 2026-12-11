@@ -83,8 +83,7 @@ def build(today):
     td = t[t.day == today]
     mtd = t[(pd.to_datetime(t.day).dt.to_period("M") == pd.Timestamp(today).to_period("M"))] if len(t) else t
     daily = t.groupby("day").pnl.sum()
-    from .live import CAPITAL
-    from .live import fund_now
+    from .live import CAPITAL, FUND_RESET_DAY, fund_now
     start_fund = fund_now(before=today)
     L = [f"📊 <b>Paper P&amp;L - {today:%a %d %b %Y}</b> (fund at the start of the day ₹{start_fund:,.0f})", ""]
     if td.empty:
@@ -99,7 +98,7 @@ def build(today):
     L += ["", f"🎯 Owner's target ₹10,000/day: today ₹{td.pnl.sum():+,.0f} ({td.pnl.sum() / 100:+.0f}% of it); "
               f"this month's average ₹{mtd.pnl.sum() / tdays:+,.0f} per trading day"]
     L += ["", f"Month so far: ₹{mtd.pnl.sum():+,.0f} ({len(mtd)} trades)",
-          f"Since start: ₹{t.pnl.sum():+,.0f} = fund ₹{CAPITAL + t.pnl.sum():,.0f} ({len(t)} trades, win rate "
+          f"Since start: ₹{t.pnl.sum():+,.0f}; ATLAS fund now ₹{fund_now():,.0f} (reset to ₹{CAPITAL:,.2f} on {FUND_RESET_DAY}) ({len(t)} trades, win rate "
           f"{100 * (t.pnl > 0).mean() if len(t) else 0:.0f}%, {int((daily > 0).sum())}/{len(daily)} green days)"]
     if len(daily):
         eq = pd.concat([pd.Series([0.0]), daily.sort_index().cumsum().reset_index(drop=True)])

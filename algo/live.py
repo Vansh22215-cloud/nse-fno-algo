@@ -29,12 +29,15 @@ LOG_F = ROOT / "results" / "paper_log.md"
 OPT_DIR = ROOT / "data" / "options"
 IST = timezone(timedelta(hours=5, minutes=30))
 QUOTE_SYM = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK", "INDIAVIX": "NSE:INDIA VIX", "SENSEX": "BSE:SENSEX"}
-CAPITAL = 48_000.0                     # the owner's fund (Nov 2026)
+START_FUND = 48_000.0                   # the paper fund ATLAS started with (Nov 2026)
+CAPITAL = 25_271.35                     # owner, 11 Dec 2026: ATLAS's paper fund is reset to Rs 25,271.35 from FUND_RESET_DAY,
+FUND_RESET_DAY = "2026-12-14"           # whatever it was before (it stood at Rs 57,297). Loss caps below follow it.
+LOT_UNIT = 48_000.0                     # lot scaling unchanged: 1 lot per Rs 48,000 of fund (so 1 lot at Rs 25,271)
 CONDOR_M, CONDOR_W = 1.2, 4                 # chosen by the real-price walk-forward for 2026
 TREND_MOVE = 0.012                          # filter (6 Dec, owner-approved): >= 1.2% move; 0.9-1.2% lost in 2023-26
                                             # (results/trendfut.md). Was 0.9% (30 Nov), 0.6% before that.
-MAX_LOSS_TRADE = 0.05 * CAPITAL            # GOAL.md: planned loss per trade <= 5% of the fund (Rs 2,400)
-MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's losses reach 10% (Rs 4,800)
+MAX_LOSS_TRADE = 0.05 * CAPITAL            # GOAL.md: planned loss per trade <= 5% of the fund (Rs 1,264 from 14 Dec)
+MAX_LOSS_DAY = 0.10 * CAPITAL              # GOAL.md: no new trades once today's losses reach 10% (Rs 2,527 from 14 Dec)
 
 
 def day_pnl(day=None):
@@ -60,9 +63,15 @@ MAX_LOTS = 3                               # scaling (30 Nov): 1 lot per Rs 48,0
 def fund_now(before=None):
     """Starting fund + every realised paper P&L (index options + stock signals that fitted the fund: options before
     MIS_FROM, intraday cash MIS from then).
-    before: only P&L booked before that date (YYYY-MM-DD) - the fund available at the start of a day."""
+    before: only P&L booked before that date (YYYY-MM-DD) - the fund available at the start of a day.
+    From FUND_RESET_DAY (owner, 11 Dec 2026) the fund restarts at CAPITAL and only P&L booked from that day counts;
+    days before it keep the old record (START_FUND + P&L)."""
+    reset = before is None or str(before)[:10] >= FUND_RESET_DAY
+    base = CAPITAL if reset else START_FUND
+
     def ok(d):
-        return before is None or str(d)[:10] < str(before)
+        d = str(d)[:10]
+        return (before is None or d < str(before)) and (not reset or d >= FUND_RESET_DAY)
     idx = sum(t.get("pnl", 0) for t in load_book()
               if t.get("status") == "closed" and not t.get("shadow") and ok(t.get("closed", "")))
     try:
@@ -71,11 +80,11 @@ def fund_now(before=None):
         st = []
     from .mis_book import counted
     stk = sum(counted(x)[1].get("pnl", 0) for x in st if counted(x)[1].get("fits") and ok(x["day"]))
-    return CAPITAL + idx + stk
+    return base + idx + stk
 
 
 def lots_now():
-    return min(MAX_LOTS, max(1, int(fund_now() // CAPITAL)))
+    return min(MAX_LOTS, max(1, int(fund_now() // LOT_UNIT)))
 
 
 def real_fund():
@@ -433,7 +442,7 @@ def close(k=None):
         tot = sum(t["pnl"] for t in day)
         allp = sum(t.get("pnl", 0) for t in book if t["status"] == "closed")
         tell(chat=False, text="📊 <b>Paper result today</b>: " + " · ".join(f"{t['index']} {t['strat']} ₹{t['pnl']:+,.0f}" for t in day)
-             + f" = <b>₹{tot:+,.0f}</b>\nAll paper trades so far: ₹{allp:+,.0f} on ₹{CAPITAL:,.0f} "
+             + f" = <b>₹{tot:+,.0f}</b>\nAll paper trades so far: ₹{allp:+,.0f} since start; fund now ₹{fund_now():,.0f} "
                f"({len([t for t in book if t['status'] == 'closed'])} trades)")
 
 

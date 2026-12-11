@@ -72,3 +72,19 @@ def test_cap_price_includes_costs():
     px = cap_price(42.5, 400, 2400)
     loss = (42.5 - px) * 400 + O.charges(42.5 * 400, px * 400, 2)
     assert abs(loss - 2400) < 1 and px > 42.5 - 2400 / 400
+
+
+def test_fund_reset_to_owner_amount(tmp_path, monkeypatch):
+    """Owner, 11 Dec 2026: ATLAS's paper fund restarts at Rs 25,271.35 on 14 Dec; older P&L keeps the old record."""
+    import json
+    from algo import live
+    f = tmp_path / "book.json"
+    monkeypatch.setattr(live, "PAPER_F", f)
+    monkeypatch.setattr(live, "ROOT", tmp_path)                     # no stock_paper.json -> index P&L only
+    f.write_text(json.dumps([dict(strat="trend", status="closed", closed="2026-11-30 15:15", pnl=9297),
+                             dict(strat="trend", status="closed", closed="2026-12-15 15:15", pnl=500)]))
+    assert live.CAPITAL == 25_271.35 and live.MAX_LOSS_TRADE == 0.05 * 25_271.35
+    assert live.fund_now(before="2026-12-11") == 48_000 + 9297         # history unchanged
+    assert live.fund_now(before="2026-12-14") == 25_271.35             # restart, old P&L not carried
+    assert abs(live.fund_now() - 25_771.35) < 1e-6                     # P&L from the reset day counts
+    assert live.lots_now() == 1
