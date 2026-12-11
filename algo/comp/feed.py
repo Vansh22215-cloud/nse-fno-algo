@@ -144,6 +144,30 @@ def write_summaries(rows, oi_open, k=None, day=None):
             print("index candles failed:", str(ex)[:200], flush=True)
 
 
+RECENT_MIN = 20          # Trader B gate: per-minute option quotes for ATR(1m) of premium (algo/comp/trader_b.py)
+RECENT_MONEYNESS = 5     # ATM +-5 listed strikes, both expiries, CE and PE
+
+
+def keep_recent(rows, now, minutes=RECENT_MIN):
+    """Option rows of the last `minutes` minutes (rolling window kept in memory by run())."""
+    lo = pd.Timestamp(now) - timedelta(minutes=minutes)
+    return [r for r in rows if r.get("kind") == "OPT" and pd.Timestamp(r["t_req"]) >= lo
+            and r.get("moneyness") == r.get("moneyness") and abs(r.get("moneyness", 99)) <= RECENT_MONEYNESS]
+
+
+def write_opt_recent(rows):
+    """results/comp/market/opt_1m_recent.csv: one quote per option per minute (bid, ask, last), the last RECENT_MIN
+    minutes only. Readable; it is the only source of the premium ATR(1m) the Trader B validator needs."""
+    if not rows:
+        return
+    df = pd.DataFrame(rows)
+    cols = ["minute", "symbol", "bid", "ask", "last_price"]
+    df = df[[c for c in cols if c in df]].copy()
+    df["minute"] = pd.to_datetime(df["minute"]).dt.strftime("%Y-%m-%d %H:%M")
+    df.sort_values(["symbol", "minute"]).drop_duplicates(["symbol", "minute"], keep="last").to_csv(
+        C.MARKET / "opt_1m_recent.csv", index=False)
+
+
 def iv_of(price, spot, strike, expiry, typ, t):
     """Simple Black-Scholes implied vol (r = 0, as algo/options.bs) from the mid; NaN when not solvable. Approximate."""
     try:
@@ -203,7 +227,7 @@ def run(until="15:31", k=None, sleep=time.sleep, after_chunk=None):
         history(k, d)
     except Exception as ex:
         print("history failed:", str(ex)[:200], flush=True)
-    spot, oi_open, buf, log, n = {}, {}, [], [], 0
+    spot, oi_open, buf, log, n, recent = {}, {}, [], [], 0, []
     last_chunk = ist_now()
     while ist_now() < end:
         now = ist_now()
@@ -227,6 +251,7 @@ def run(until="15:31", k=None, sleep=time.sleep, after_chunk=None):
                 oi_open[r["symbol"]] = r["oi"]
         if err is None:
             buf += rows
+            recent = keep_recent(recent + rows, t0)
         log.append(dict(t_req=str(t0), latency_s=(t1 - t0).total_seconds(), requested=len(meta),
                         returned=sum(r["returned"] for r in rows), ok=err is None, error=err))
         n += 1
@@ -234,6 +259,7 @@ def run(until="15:31", k=None, sleep=time.sleep, after_chunk=None):
             flush(out, buf, log, run_id)
             if buf:
                 write_summaries(buf, oi_open, k, d)
+                write_opt_recent(recent)
             buf, log, last_chunk = [], [], ist_now()
             if after_chunk:
                 after_chunk()

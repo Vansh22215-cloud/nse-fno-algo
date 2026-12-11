@@ -1,0 +1,262 @@
+"""Trader B gate (algo/comp/trader_b.py) - SYNTHETIC market files only."""
+import json
+from datetime import datetime
+
+import pandas as pd
+import pytest
+
+from algo.comp import claude, feed
+from algo.comp import config as C
+from algo.comp import trader_b as T
+
+DAY = "2026-12-14"                      # a Monday
+SYM = "NFO:NIFTY26D1526000CE"
+NOW = datetime(2026, 12, 14, 10, 16, 30)
+LATER = datetime(2026, 12, 14, 10, 17, 0)
+RAT = "Tape bias up with 5m higher highs and higher lows. Close above prev_high 26000 one candle ago. Put writers adding."
+
+
+def _m1(base, step):
+    t = pd.date_range(f"{DAY} 09:15", periods=60, freq="1min")
+    c = [base + i * step for i in range(60)]
+    return pd.DataFrame(dict(open=[x - 1 for x in c], high=[x + 2 for x in c], low=[x - 2 for x in c], close=c,
+                             volume=0), index=pd.Index(t, name="time"))
+
+
+def _chain(ix):
+    rows = []
+    if ix == "NIFTY":
+        walls = {26300: 20e6, 26200: 15e6, 25950: 12e6, 25900: 11e6, 26250: 10e6}
+        for k in range(25700, 26301, 50):
+            for typ in ("CE", "PE"):
+                px = max(5.0, 150 + ((26000 - k) if typ == "CE" else (k - 26000)) * 0.5)
+                oi = walls.get(k, 1e6) if typ == "CE" else 3e6
+                chg = (-1e6 if k == 25950 else 0.0) if typ == "CE" else 2e6
+                rows.append(dict(symbol=f"NFO:NIFTY26D15{k}{typ}", expiry="2026-12-15", strike=float(k), type=typ,
+                                 moneyness=(k - 26000) / 50, bid=px - 0.5, bid_qty=650, ask=px, ask_qty=650, spread=0.5,
+                                 last_price=px, volume=65 * 1000.0, oi=oi, oi_chg_day=chg, iv=0.12, lot=65.0,
+                                 exch_ts=f"{DAY} 10:16:01"))
+    else:
+        for k in range(83900, 84501, 100):
+            for typ in ("CE", "PE"):
+                px = max(5.0, 400 + ((84200 - k) if typ == "CE" else (k - 84200)) * 0.5)
+                rows.append(dict(symbol=f"BFO:SENSEX26D17{k}{typ}", expiry="2026-12-17", strike=float(k), type=typ,
+                                 moneyness=(k - 84200) / 100, bid=px - 1, bid_qty=100, ask=px, ask_qty=100, spread=1,
+                                 last_price=px, volume=20 * 1000.0, oi=2e5, oi_chg_day=0.0, iv=0.13, lot=20.0,
+                                 exch_ts=f"{DAY} 10:16:01"))
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture
+def mkt(tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    m = out / "market"
+    m.mkdir(parents=True)
+    (out / "claude").mkdir()
+    monkeypatch.setattr(C, "OUT", out)
+    monkeypatch.setattr(C, "MARKET", m)
+    monkeypatch.setattr(C, "CLAUDE_LOG", out / "claude" / "decisions.jsonl")
+    monkeypatch.setattr(T, "SNAPS", out / "claude" / "snapshots")
+    monkeypatch.setattr(T, "REJECTS", out / "claude" / "rejections.jsonl")
+    (m / "now.json").write_text(json.dumps({
+        "snapshot_ist": f"{DAY} 10:16:02",
+        "NIFTY": dict(ltp=26012.0, day_open=25940.0, day_high=26014.0, day_low=25936.0, prev_close=25900.0,
+                      expiries=["2026-12-15", "2026-12-22"], lot=65.0, atm=26000.0),
+        "SENSEX": dict(ltp=84180.0, day_open=84000.0, day_high=84190.0, day_low=83990.0, prev_close=84050.0,
+                       expiries=["2026-12-17", "2026-12-24"], lot=20.0, atm=84200.0)}))
+    n, s = _m1(25940.0, 1.2), _m1(84000.0, 3.0)
+    n["index"], s["index"] = "NIFTY", "SENSEX"
+    pd.concat([n, s]).to_csv(m / f"idx_1m_{DAY}.csv")
+    days = pd.date_range("2026-12-07", "2026-12-11", freq="D")
+    dh = pd.concat([pd.DataFrame(dict(open=25850.0, high=26000.0, low=25800.0, close=25900.0, volume=0, index="NIFTY"),
+                                 index=pd.Index(days, name="time")),
+                    pd.DataFrame(dict(open=84000.0, high=84400.0, low=83800.0, close=84050.0, volume=0, index="SENSEX"),
+                                 index=pd.Index(days, name="time"))])
+    dh.to_csv(m / "idx_day_hist.csv")
+    _chain("NIFTY").to_csv(m / "chain_NIFTY.csv", index=False)
+    _chain("SENSEX").to_csv(m / "chain_SENSEX.csv", index=False)
+    q = [dict(minute=f"{DAY} 10:{i:02d}" if i >= 10 else f"{DAY} 10:0{i}", symbol=SYM, bid=148.5 + 3 * (i % 2),
+              ask=149.0 + 3 * (i % 2), last_price=149.0) for i in range(0, 17)]
+    q += [dict(minute=f"{DAY} 09:{i}", symbol=SYM, bid=148.5 + 3 * (i % 2), ask=149.0 + 3 * (i % 2), last_price=149.0)
+          for i in range(57, 60)]
+    pd.DataFrame(q).to_csv(m / "opt_1m_recent.csv", index=False)
+    return out
+
+
+def snap(now=NOW):
+    f = C.MARKET / "now.json"
+    j = json.loads(f.read_text())
+    j["snapshot_ist"] = f"{now:%Y-%m-%d %H:%M}:02"
+    f.write_text(json.dumps(j))
+    return T.save_snapshot(T.build_snapshot(now))
+
+
+def enter(s, now=LATER, **kw):
+    a = dict(snapshot_id=s["snapshot_id"], action="ENTER", instrument="NIFTY", expiry="2026-12-15", strike=26000,
+             side="CE", lots=1, t1=180.0, t2=200.0, breakout_level_key="prev_high", rationale=RAT)
+    a.update(kw)
+    return T.draft(a, now)
+
+
+def test_snapshot_is_computed_from_files(mkt):
+    s = snap()
+    I = s["indices"]["NIFTY"]
+    assert I["tape_bias"] == "up" and I["trend_5m"] == "up" and I["oi"]["writers"] == "puts adding more"
+    assert I["levels"]["prev_high"] == 26000.0 and I["candles_5m"][-1][0] == "10:10"
+    con = next(c for c in I["contracts"] if c["symbol"] == SYM)
+    assert con["atr_1m"] == 3.0 and con["spread_pct"] < 1 and 0.4 < con["delta"] < 0.7
+    assert "no VWAP" in I["tape_state"] and set(s["indices"]) == {"NIFTY", "SENSEX"}
+
+
+def test_clean_entry_is_recorded_with_computed_stop_and_trail(mkt):
+    s = snap()
+    d = enter(s)
+    assert d["stop"] == 138.0 and all(d["checklist"].values())
+    ok, rec = T.decide(d, LATER)
+    assert ok, rec
+    assert rec["action"] == "open" and rec["stop_px"] == 138.0 and rec["time_exit"] == "15:15"
+    assert rec["trail"] == {"after": 180.0, "gap": 45.0} and rec["targets"] == [{"px": 200.0, "qty": 65}]
+    assert rec["trader_b"]["snapshot_id"] == s["snapshot_id"] and claude.verify()[0]
+
+
+def test_chosen_stop_is_rejected_then_cooldown_blocks_rephrasing(mkt):
+    s = snap()
+    d = enter(s)
+    d["stop"] = 141.0
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("K1") for e in rec["errors"])
+    ok2, rec2 = T.decide(enter(s), LATER)
+    assert not ok2 and any(e.startswith("C9") for e in rec2["errors"])
+    assert claude.verify(T.REJECTS)[0] and not claude.lines()
+
+
+def test_altered_snapshot_value_is_rejected(mkt):
+    s = snap()
+    d = enter(s)
+    d["context_snapshot"]["indices"]["NIFTY"]["spot"] = 26020.0
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("D1") for e in rec["errors"])
+
+
+def test_stale_snapshot_blocks_entry(mkt):
+    s = snap()
+    late = datetime(2026, 12, 14, 10, 22, 0)
+    ok, rec = T.decide(enter(s, now=late), late)
+    assert not ok and any(e.startswith("D2") for e in rec["errors"])
+
+
+def test_arguing_with_the_tape_is_rejected(mkt):
+    s = snap()
+    d = enter(s, strike=26000, side="PE", t1=180.0, t2=0)
+    d["checklist"] = {str(i): True for i in range(1, 8)}
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("T2") for e in rec["errors"])
+
+
+def test_pnl_in_reasoning_is_rejected(mkt):
+    s = snap()
+    d = enter(s, rationale="Breakout above prev_high with puts adding. Need to recover today's loss.")
+    d["checklist"] = {str(i): True for i in range(1, 8)}
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("T3") for e in rec["errors"])
+
+
+def test_wall_closer_than_t1_and_override_once_a_day(mkt):
+    s = snap()
+    d = enter(s, t1=260.0, t2=0)                        # ~200 index pts > the 26,200 wall 188 pts away
+    assert d["checklist"]["3"] is False
+    d["checklist"]["3"] = True
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("E2") for e in rec["errors"])
+    s2 = snap(datetime(2026, 12, 14, 10, 27, 30))
+    t = datetime(2026, 12, 14, 10, 28, 0)
+    d = enter(s2, now=t, t1=260.0, t2=0, override=dict(check_id="E2", reason="26,200 writers covering",
+                                                       expected_cost="~₹840 at the stop"))
+    d["checklist"]["3"] = True
+    ok, rec = T.decide(d, t)
+    assert ok, rec.get("errors")
+    assert T.book_state(t)["overrides_used"] == 1
+    errs, _ = T.evaluate(dict(d, override=dict(check_id="E1", reason="r", expected_cost="c")), t)
+    assert any(e[0] == "V2" for e in errs)
+
+
+def test_late_breakout_rejected(mkt, monkeypatch):
+    s = snap()
+    d = enter(s, breakout_level_key="round_below")      # 26,000 round_below? no: crossing 25,950 is many candles ago
+    d["checklist"] = {str(i): True for i in range(1, 8)}
+    lv = s["indices"]["NIFTY"]["levels"]
+    since, _ = T.breakout(s["indices"]["NIFTY"]["candles_5m"], lv["day_open"], True)
+    d["breakout_level_key"] = "day_open"
+    ok, rec = T.decide(d, LATER)
+    assert since > 2 and not ok and any(e.startswith("E1") for e in rec["errors"])
+
+
+def test_friday_cutoff_and_no_trade_format(mkt):
+    fri = datetime(2026, 12, 18, 13, 40)
+    errs = T._check_enter(dict(instrument="NIFTY", side="CE", expiry="2026-12-22", tape_state="", rationale="x",
+                               strike=26000, lots=1, entry_limit=150, t1=180, t2=0, stop=138, trail_rule="",
+                               checklist={}, override=None), snap(), T.book_state(fri), fri, True, {"data_age_s": 0})
+    assert any(e[0] == "S1" for e in errs)
+    s = snap()
+    d = T.draft(dict(snapshot_id=s["snapshot_id"], action="NO_TRADE", rationale="Nothing to do."), LATER)
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("F3") for e in rec["errors"])
+    d = T.draft(dict(snapshot_id=s["snapshot_id"], action="NO_TRADE",
+                     rationale="Item 2 fails: no completed close beyond a level on SENSEX or NIFTY."), LATER)
+    ok, rec = T.decide(d, LATER)
+    assert ok and rec["action"] == "skip"
+
+
+def test_flip_rule_after_a_stop_out(mkt):
+    pd.DataFrame([dict(id="C-20261214-01", symbol=SYM, index="NIFTY", type="CE", opened=f"{DAY} 09:40:02",
+                       closed=f"{DAY} 10:05:02", exit_reason="premium stop", net=-800.0)]).to_csv(
+        C.OUT / "ledger_CLAUDE.csv", index=False)
+    s = snap()
+    d = T.draft(dict(snapshot_id=s["snapshot_id"], action="NO_TRADE", rationale="Item 2 fails: no fresh break."), LATER)
+    ok, rec = T.decide(d, LATER)
+    assert not ok and any(e.startswith("R1") for e in rec["errors"])
+    d["flip_assessment"] = "PE side: tape bias up, puts adding - no PE."
+    ok, rec = T.decide(d, LATER)
+    assert ok
+    st = T.book_state(LATER)
+    assert st["flip_assessed"] and SYM in st["stopped_symbols"]
+
+
+def test_adjust_before_half_t1_refused(mkt):
+    s = snap()
+    ok, rec = T.decide(enter(s), LATER)
+    assert ok
+    (C.OUT / "claude" / "book.json").write_text(json.dumps(dict(cash=20000, open=[dict(
+        id=rec["id"], symbol=SYM, qty=65, entry_px=150.05, stop_px=138.0, best_bid=158.0, opened=f"{DAY} 10:17:02")])))
+    pd.DataFrame([dict(id=rec["id"], opened=f"{DAY} 10:17:02", closed=None, exit_reason=None, net=None,
+                       symbol=SYM, index="NIFTY", type="CE")]).iloc[0:0].to_csv(C.OUT / "ledger_CLAUDE.csv", index=False)
+    t = datetime(2026, 12, 14, 10, 31, 0)
+    s2 = snap(datetime(2026, 12, 14, 10, 30, 40))
+    a = dict(snapshot_id=s2["snapshot_id"], action="ADJUST", stop=150.0, rationale="Move to breakeven on the 5m higher low.",
+             override=dict(check_id="A1", reason="higher low", expected_cost="none"))
+    ok, rej = T.decide(T.draft(a, t), t)
+    assert not ok and any(e.startswith("A4") for e in rej["errors"])
+    h = T.draft(dict(snapshot_id=s2["snapshot_id"], action="HOLD", rationale="Holding: bias up, stop 138 and T1 180."), t)
+    ok, rec = T.decide(h, t)
+    assert ok and rec["action"] == "note"
+
+
+def test_claude_cli_gate_refuses_trade_actions(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["x", "decide", json.dumps(dict(action="open", symbol=SYM))])
+    with pytest.raises(SystemExit) as e:
+        claude.main()
+    assert "trader_b" in str(e.value)
+
+
+def test_feed_keeps_20_minutes_of_option_quotes(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "MARKET", tmp_path)
+    t0 = pd.Timestamp(f"{DAY} 10:30:02")
+    rows = [dict(kind="OPT", t_req=t0 - pd.Timedelta(minutes=m), minute=(t0 - pd.Timedelta(minutes=m)).floor("min"),
+                 symbol=SYM, moneyness=0.0, bid=100.0, ask=101.0, last_price=100.5) for m in range(0, 30)]
+    rows += [dict(kind="OPT", t_req=t0, minute=t0.floor("min"), symbol="FAR", moneyness=9.0, bid=1, ask=2, last_price=1),
+             dict(kind="IDX", t_req=t0, minute=t0.floor("min"), symbol="NSE:NIFTY 50")]
+    keep = feed.keep_recent(rows, t0)
+    assert len(keep) == 21 and {r["symbol"] for r in keep} == {SYM}
+    feed.write_opt_recent(keep)
+    df = pd.read_csv(tmp_path / "opt_1m_recent.csv")
+    assert list(df.columns) == ["minute", "symbol", "bid", "ask", "last_price"] and len(df) == 21

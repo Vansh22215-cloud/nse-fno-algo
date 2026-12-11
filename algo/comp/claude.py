@@ -108,6 +108,7 @@ def _check_trigger(tr, symbol):
     return None
 
 
+GATED = ("open", "modify", "close", "cancel", "skip")   # CLI only: Claude's trade decisions pass algo.comp.trader_b
 MODIFIABLE = ("limit", "stop_px", "trigger", "targets", "idx_stop", "idx_target", "time_exit", "trail")
 
 
@@ -267,7 +268,11 @@ def main():
     elif cmd == "verify":
         print(verify())
     elif cmd == "decide":
-        print(json.dumps(decide(json.loads(sys.argv[2])), indent=1))
+        d = json.loads(sys.argv[2])
+        if d.get("action") in GATED:
+            sys.exit("Trader B gate (owner, 11 Dec): open/modify/close/cancel/skip go through "
+                     "python -m algo.comp.trader_b decide <file> (prompt: algo/comp/trader_b_prompt.md)")
+        print(json.dumps(decide(d), indent=1))
 
 
 if __name__ == "__main__":
