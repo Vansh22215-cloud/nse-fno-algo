@@ -1,7 +1,7 @@
 # Claude's own competition book (cash ₹14,967, realised ₹-1,623)
 
 ## Open positions
-- C-20261211-03 BFO:SENSEX26D1783900CE qty 20 @ 719.0 (opened 2026-12-11 09:50:02), stop 672.0, mark bid 733.85, targets [], idx_stop {'dir': 'below', 'level': 83745}
+- C-20261211-03 BFO:SENSEX26D1783900CE qty 20 @ 719.0 (opened 2026-12-11 09:50:02), stop 680.0, mark bid 751.85, targets [], idx_stop {'dir': 'below', 'level': 83790}
 
 ## Closed today and before (newest first)
 - C-20261210-07 NFO:NIFTY26D1525900PE 2026-12-10 13:21:02 -> 2026-12-10 14:04:02: 181.05 -> 212.7 (premium stop) net ₹+1,978
@@ -10,7 +10,6 @@
 - C-20261209-01 NFO:NIFTY26D1526050CE 2026-12-09 09:50:02 -> 2026-12-09 09:56:02: 217.95 -> 197.4 (premium stop) net ₹-1,414
 
 ## Unfilled / rejected / modified (last 10)
-- 2026-12-10 13:54:02 C-20261210-07 trail: stop 178.0 -> 192.05 (best bid 204.05)
 - 2026-12-10 13:55:02 C-20261210-07 trail: stop 192.05 -> 196.75 (best bid 208.75)
 - 2026-12-10 13:56:02 C-20261210-07 trail: stop 196.75 -> 202.05 (best bid 214.05)
 - 2026-12-10 13:57:02 C-20261210-07 trail: stop 202.05 -> 205.4 (best bid 217.4)
@@ -20,3 +19,4 @@
 - 2026-12-10 14:05:02 C-20261210-07 modify_ignored: no open position with this id
 - 2026-12-11 09:35:02 C-20261211-01 cancelled: pending order withdrawn
 - 2026-12-11 09:35:02 C-20261211-02 cancelled: pending order withdrawn
+- 2026-12-11 10:05:02 C-20261211-03 modified: stop_px: 672.0 -> 680.0; idx_stop: {'dir': 'below', 'level': 83745} -> {'dir': 'below', 'level': 83790}

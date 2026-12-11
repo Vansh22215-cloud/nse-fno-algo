@@ -3,12 +3,12 @@
  "metrics": {
   "trader": "CLAUDE",
   "start": 31000.0,
-  "capital_now": 29644.16,
+  "capital_now": 30004.16,
   "realised": -1623.27,
-  "unrealised_gross": 297.0,
+  "unrealised_gross": 657.0,
   "net_pnl_realised": -1623.27,
   "return_pct": -5.24,
-  "equity_return_pct": -4.37,
+  "equity_return_pct": -3.21,
   "trades": 4,
   "open_positions": 1,
   "gross_pnl": -1322.75,
@@ -53,9 +53,9 @@
   "charges_incl_open": 330.09,
   "max_drawdown_pct": -14.11,
   "max_drawdown_rs": -4374.63,
-  "capital_utilisation_avg_pct": 41.4,
+  "capital_utilisation_avg_pct": 41.6,
   "capital_utilisation_max_pct": 50.1,
-  "share_of_snapshots_in_position_pct": 16.3
+  "share_of_snapshots_in_position_pct": 16.6
  },
  "open": [
   {
@@ -73,12 +73,12 @@
    "buy_charges": 29.563098399999998,
    "decided": "2026-12-11 09:50:01",
    "opened": "2026-12-11 09:50:02",
-   "stop_px": 672.0,
+   "stop_px": 680.0,
    "planned_loss": 1018.49,
    "targets": [],
    "idx_stop": {
     "dir": "below",
-    "level": 83745
+    "level": 83790
    },
    "idx_target": {
     "dir": "above",
@@ -92,8 +92,8 @@
    "thesis": "Gap-down rejected: SENSEX bought from 83,317 back above the prev close 83,840 and is holding there with a higher low (83,751 at 09:36). Put writers are dominant across 83,600-83,800 (+0.18-0.23M each) while call writing is modest, so dips are being sold puts into. Long toward 84,000, then 84,200+ if the 84,000 wall gives.",
    "invalidation": "SENSEX below 83,745 (under the 09:36 higher low 83,751).",
    "sold": [],
-   "mark": 733.85,
-   "mark_t": "2026-12-11 10:06:02"
+   "mark": 751.85,
+   "mark_t": "2026-12-11 10:09:02"
   }
  ],
  "as_of": {
@@ -110,6 +110,6 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 802
+  "tape_snapshots": 805
  }
 }
