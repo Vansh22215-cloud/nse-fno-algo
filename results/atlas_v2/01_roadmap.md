@@ -1,5 +1,13 @@
 # ATLAS v2 - roadmap to 1 Jan 2027 (owner's goal: the strongest options capability for NIFTY, SENSEX and stock options)
 
+
+**Owner's standing rule (11 Dec): few setups, only ones that work very well.** It applies to everything:
+- ATLAS ends up with a small number of setups. Each must have a KEEP verdict, and all attention goes to those.
+- A setup that is only "a bit positive" is dropped, not kept "just in case".
+- Research may test many ideas. Only KEEPs reach ATLAS, and a new setup must beat or clearly complement the ones already live.
+- Existing live rules get KEEP/KILL too (H013 stock options, H014 index trend). A KILL means recommending removal.
+- Nothing is perfect: the bar is a proven net edge after costs on enough trades, not perfection.
+
 **The hard fact that shapes the plan.** Intraday option backtests need real intraday option prices, and those don't exist for the past.
 - Kite keeps none for expired contracts. NSE/BSE publish only end-of-day prices.
 - Our own captures start on 30 Nov 2026.
