@@ -112,3 +112,8 @@
 - Honest review: I faded a market that had already reversed a 170-pt gap-down. Put writing at 25,600-25,700 (+10-11M) said "support" all day and I overrode it with the 2-day lower-highs read. Lesson: when the open's gap is fully filled and put writers keep adding, don't fade the rallies; trade with the reversal.
 - 12:34 — C-09 went unfilled: NIFTY left the 25,750 retest at once and is now 25,780 (higher highs and higher lows); SENSEX new high 84,062. The thesis was right, so I re-entered the same idea as C-10 NIFTY 25800 CE (limit 150 with +7 headroom, idx stop 25,757, target 25,845), risk ~₹1,230 (room ₹1,262). Last entry today.
 - 12:49 — **C-10 target hit**: 147.9 → 185.05 at 12:48 (the trail lifted the stop to 171 on the way), **+₹2,340**. Day: −₹1,838 → **+₹502** green. Since start −₹1,122. No more entries today as committed: NIFTY 25,846 sits in the 25,830-25,900 daily resistance after a 300-pt run.
+- 12:51 — Owner asked for one more, stronger trade (day target ₹5,000). Trend day up: 5-min HH/HL since 12:10 on both, put writers stacked under (NIFTY 25,700 PE +11.2M). No chase at the high. Two pullback-entry calls:
+  - C-11 NIFTY 25850 CE on a dip to 25,828: idx stop 25,795, target 25,895 (under the 25,900 wall).
+  - C-12 SENSEX 84300 CE on a dip to 84,215: idx stop 84,110, target 84,480 (under the 84,500 wall).
+  - Both valid till 14:00. Both at target ≈ +₹5,000. Both stopped ≈ −₹2,840 (day would be about −₹2,340, inside the limit).
+  - If there's no pullback, there's no trade.
