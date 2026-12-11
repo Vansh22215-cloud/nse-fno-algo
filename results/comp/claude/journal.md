@@ -107,3 +107,4 @@
 - 11:34 — Chop (NIFTY 25,633-25,678, SENSEX 83,560-83,678). C-07 waiting for a rally above 83,800; no other trade.
 - 11:49 — Rally into resistance as planned (SENSEX 83,789, NIFTY 25,703). C-07 about to arm at 83,800; unchanged.
 - 12:04 — Rally stalled at a 83,791 double top (9 pts under my 83,800 trigger) and is rolling over; NIFTY topped 25,711 in its resistance zone. Cancelled C-07, entered C-08 SENSEX 83700 PE directly (limit 595, idx stop 83,830, target 83,430), risk ~₹1,100.
+- 12:20 — C-08 −₹750 on the mark: SENSEX re-testing the 83,791-83,795 ceiling for the 4th time while the premium bleeds (IV 15.4 → 14.8, Friday theta). The premium stop 540 ≈ SENSEX 83,808, just above the ceiling. Unchanged. Lesson: on falling-VIX afternoons, long premium needs a fast move or a smaller stop distance.
