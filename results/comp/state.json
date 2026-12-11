@@ -13,7 +13,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 757
+  "tape_snapshots": 760
  },
  "metrics": {
   "ATLAS": {
@@ -94,7 +94,7 @@
    "max_drawdown_rs": -4374.63,
    "capital_utilisation_avg_pct": 40.4,
    "capital_utilisation_max_pct": 47.3,
-   "share_of_snapshots_in_position_pct": 15.1
+   "share_of_snapshots_in_position_pct": 15.0
   }
  },
  "open": {
