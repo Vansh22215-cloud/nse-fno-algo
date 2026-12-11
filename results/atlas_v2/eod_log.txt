@@ -106,27 +106,27 @@ calendar: NIFTY daily, to 2026-12-07
 {'month': '2020-11', 'days': 20, 'added_days': 1, 'no_file_days': [], 'missing_trading_days': [], 'rows': 176664}
 incomplete months: none
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-01', 'days': 20, 'added_days': 20, 'no_file_days': [], 'missing_trading_days': [], 'rows': 281592}
+{'month': '2026-01', 'days': 20, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 455189}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-02', 'days': 20, 'added_days': 20, 'no_file_days': [], 'missing_trading_days': [], 'rows': 303834}
+{'month': '2026-02', 'days': 21, 'added_days': 1, 'no_file_days': [], 'missing_trading_days': [], 'rows': 525731}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-03', 'days': 21, 'added_days': 4, 'no_file_days': [], 'missing_trading_days': [], 'rows': 342733}
+{'month': '2026-03', 'days': 19, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 515979}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-04', 'days': 19, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 296618}
+{'month': '2026-04', 'days': 20, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 496658}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-05', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 336947}
+{'month': '2026-05', 'days': 19, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 454748}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-06', 'days': 22, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 359024}
+{'month': '2026-06', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 516156}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-07', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 318858}
+{'month': '2026-07', 'days': 23, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 493800}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-08', 'days': 20, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 298639}
+{'month': '2026-08', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 402854}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-09', 'days': 22, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 335185}
+{'month': '2026-09', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 406082}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-10', 'days': 19, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 273332}
+{'month': '2026-10', 'days': 20, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 422693}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-11', 'days': 21, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 307821}
+{'month': '2026-11', 'days': 20, 'added_days': 20, 'no_file_days': [], 'missing_trading_days': [], 'rows': 468893}
 calendar: NIFTY daily, to 2026-12-07
-{'month': '2022-12', 'days': 22, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 332541}
+{'month': '2026-12', 'days': 9, 'added_days': 0, 'no_file_days': [], 'missing_trading_days': [], 'rows': 199963}
 incomplete months: none
