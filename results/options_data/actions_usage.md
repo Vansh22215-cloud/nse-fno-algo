@@ -6,24 +6,24 @@ PUBLIC REPOSITORY (since 7 Dec 2026): GitHub-hosted standard runners are free an
 
 **Status: OK**
 
-- Used this calendar month: **3,216** min.
-- Recurring live + telegram + login: 71 min per trading day (median, last 9 trading days); optsnap: 20 min per session (measured).
-- Trading days left this month: 14. Projected month end: **4,497** with optsnap, 4,210 without (225% / 210% of 2,000).
-- A normal full month (no research runs): 1,922 min = 96% of 2,000 (live system alone 1,491).
+- Used this calendar month: **3,732** min.
+- Recurring live + telegram + login: 70 min per trading day (median, last 10 trading days); optsnap: 21 min per session (measured).
+- Trading days left this month: 13. Projected month end: **4,915** with optsnap, 4,642 without (246% / 232% of 2,000).
+- A normal full month (no research runs): 1,911 min = 96% of 2,000 (live system alone 1,470).
 
 ## This month by workflow
 
 | Workflow | runs | billed minutes |
 |---|---|---|
+| compfeed | 31 | 1,715 |
 | stocks | 17 | 1,325 |
-| compfeed | 24 | 1,283 |
-| live | 113 | 368 |
-| telegram | 26 | 165 |
-| optsnap | 27 | 72 |
-| opthist | 2 | 2 |
+| live | 129 | 421 |
+| telegram | 30 | 170 |
+| optsnap | 35 | 95 |
+| opthist | 5 | 5 |
 | encrypt-data | 1 | 1 |
 
-Largest one-off research runs this month: stocks 04 Dec 19:09 UTC 1,102 min, compfeed 10 Dec 03:02 UTC 341 min, compfeed 08 Dec 04:28 UTC 333 min, compfeed 09 Dec 02:33 UTC 273 min, compfeed 09 Dec 06:56 UTC 176 min.
+Largest one-off research runs this month: stocks 04 Dec 19:09 UTC 1,102 min, compfeed 11 Dec 02:55 UTC 341 min, compfeed 10 Dec 03:02 UTC 341 min, compfeed 08 Dec 04:28 UTC 333 min, compfeed 09 Dec 02:33 UTC 273 min.
 
 ## Recurring minutes per trading day
 
@@ -37,4 +37,5 @@ Largest one-off research runs this month: stocks 04 Dec 19:09 UTC 1,102 min, com
 | 2026-12-07 | 14 | 7 | 2 | 23 |
 | 2026-12-08 | 61 | 20 | 46 | 127 |
 | 2026-12-09 | 64 | 23 | 5 | 92 |
-| 2026-12-10 | 53 | 21 | 2 | 76 |
+| 2026-12-10 | 53 | 23 | 4 | 80 |
+| 2026-12-11 | 53 | 21 | 3 | 77 |
