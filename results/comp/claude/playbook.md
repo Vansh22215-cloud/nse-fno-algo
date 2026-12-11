@@ -20,3 +20,12 @@
 3. **The evening plan lists tomorrow's events with exact IST times.** For a night event, I check right after its release.
 4. **Use only numbers I've read from data or a source this turn.** No figure from memory or inference without saying so.
 5. **Scan BOTH indices every checkpoint.** Read chain_NIFTY and chain_SENSEX, and pick the better instrument for the idea (expiry, premium per point, spread). On SENSEX expiry (Thu) the SENSEX 0-DTE option is the first candidate once a break is confirmed. (10 Dec: I read only NIFTY all day and missed it.)
+14. **Recovery mode (owner, 11 Dec 13:30, until 1 Jan 2027).** The owner's capital is down from ₹51,000 to ₹25,843; the instruction is to recover with consistency and discipline, without new losses. In the competition book, from now on:
+   - One open trade at a time. A second leg only after the first is at breakeven or better.
+   - Planned loss per trade ≤ ₹1,000, and ≤ ₹800 whenever the setup allows (1 SENSEX lot with an index stop ≤ 80 pts, or 1 NIFTY lot with ≤ 25 pts).
+   - Day stop −₹1,500 realised (stricter than the ₹3,100 rule).
+   - Day profit lock: after +₹2,000 realised, stop trading or risk only house money.
+   - Max 3 entries a day. No re-entry in the same direction after 2 stop-outs.
+   - Only A-setups: trade with the day's proven direction (gap fully filled → trade the reversal side); first pullback or flag break in trend; failed push at a wall with a lower high. No mid-range trades, no fading a trend that has made a higher high in the last 30 min.
+   - Every stop is structural (index level) + premium backstop computed FROM the index-stop value; ≥ 30 NIFTY / 100 SENSEX pts from any trigger.
+   - Move to breakeven at +1R; book at the planned target; never widen a stop.
