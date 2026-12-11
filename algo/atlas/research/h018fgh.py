@@ -73,8 +73,13 @@ _FR: dict = {}
 
 
 def _stock_job(name):
+    """Sensitivity runs return only t_in + net (all the verdict needs) to keep worker memory small."""
     p = H.BASE if name == "base" else H.SENS[name]
-    return name, stocks(_FR, p, with_control=(name == "base"))
+    r = stocks(_FR, p, with_control=(name == "base"))
+    if name != "base":
+        r = {k: dict(trades=v["trades"][["t_in", "net"]] if len(v["trades"]) else v["trades"], stress=pd.DataFrame())
+             for k, v in r.items()}
+    return name, r
 
 
 def stock_jobs(frames) -> dict:
@@ -82,10 +87,11 @@ def stock_jobs(frames) -> dict:
     import os
     from concurrent.futures import ProcessPoolExecutor
     global _FR
-    _FR = frames
+    _FR = {k: v[["open", "high", "low", "close"]].astype("float64") for k, v in frames.items()}   # OHLC only (no object cols)
+    frames.clear()
     names = ["base", *H.SENS]
     try:
-        with ProcessPoolExecutor(max_workers=min(len(names), os.cpu_count() or 1), mp_context=mp.get_context("fork")) as ex:
+        with ProcessPoolExecutor(max_workers=min(3, os.cpu_count() or 1), mp_context=mp.get_context("fork")) as ex:
             return dict(ex.map(_stock_job, names))
     except Exception as e:
         print(f"::warning::parallel stock jobs failed ({e!r}); running serially")
