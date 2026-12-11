@@ -13,7 +13,7 @@
   "claude_log_bad_line": null,
   "gemini_log_intact": true,
   "gemini_log_bad_line": null,
-  "tape_snapshots": 922
+  "tape_snapshots": 925
  },
  "metrics": {
   "ATLAS": {
@@ -42,14 +42,14 @@
   "CLAUDE": {
    "trader": "CLAUDE",
    "start": 31000.0,
-   "capital_now": 28836.1,
+   "capital_now": 28209.66,
    "realised": -2163.89,
-   "unrealised_gross": 0.0,
+   "unrealised_gross": -598.0,
    "net_pnl_realised": -2163.89,
    "return_pct": -6.98,
-   "equity_return_pct": -6.98,
+   "equity_return_pct": -9.0,
    "trades": 7,
-   "open_positions": 0,
+   "open_positions": 1,
    "gross_pnl": -1641.0,
    "charges": 522.89,
    "gross_profit": 2840.82,
@@ -93,20 +93,58 @@
      "net": -2163.89
     }
    },
-   "charges_incl_open": 522.89,
+   "charges_incl_open": 551.33,
    "max_drawdown_pct": -14.11,
    "max_drawdown_rs": -4374.63,
    "capital_utilisation_avg_pct": 39.6,
    "capital_utilisation_max_pct": 70.6,
-   "share_of_snapshots_in_position_pct": 19.3
+   "share_of_snapshots_in_position_pct": 19.7
   }
  },
  "open": {
   "ATLAS": [],
-  "CLAUDE": []
+  "CLAUDE": [
+   {
+    "id": "C-20261211-08",
+    "strategy": "discretionary",
+    "symbol": "BFO:SENSEX26D1783700PE",
+    "index": "SENSEX",
+    "type": "PE",
+    "expiry": "2026-12-17",
+    "strike": 83700.0,
+    "lot": 20.0,
+    "exch": "BFO",
+    "qty": 20,
+    "entry_px": 584.05,
+    "buy_charges": 28.443877079999996,
+    "decided": "2026-12-11 12:05:03",
+    "opened": "2026-12-11 12:06:02",
+    "stop_px": 540.0,
+    "planned_loss": 953.4,
+    "targets": [],
+    "idx_stop": {
+     "dir": "above",
+     "level": 83830
+    },
+    "idx_target": {
+     "dir": "below",
+     "level": 83430
+    },
+    "time_exit": "14:45",
+    "trail": null,
+    "check_times": null,
+    "max_bars": null,
+    "bar": null,
+    "thesis": "Sell-the-rally setup completed: SENSEX rallied into the 83,800-83,890 resistance (prev close 83,840, 15m EMA ~83,860, 10:15 breakdown) and printed a double top at 83,791 / 83,791, now 83,737. NIFTY did the same at 25,711 inside its 25,710-25,730 zone. Hourly and daily trend down (lower highs). Target the 83,560 shelf, then 83,430.",
+    "invalidation": "SENSEX above 83,830: the double top is broken.",
+    "sold": [],
+    "mark": 554.15,
+    "mark_t": "2026-12-11 12:09:02"
+   }
+  ]
  },
  "cash": {
   "ATLAS": 31000.0,
-  "CLAUDE": 28836.1
+  "CLAUDE": 17126.66
  }
 }

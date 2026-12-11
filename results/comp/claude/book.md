@@ -1,7 +1,7 @@
-# Claude's own competition book (cash ₹28,836, realised ₹-2,164)
+# Claude's own competition book (cash ₹17,127, realised ₹-2,164)
 
 ## Open positions
-- none
+- C-20261211-08 BFO:SENSEX26D1783700PE qty 20 @ 584.05 (opened 2026-12-11 12:06:02), stop 540.0, mark bid 554.15, targets [], idx_stop {'dir': 'above', 'level': 83830}
 
 ## Closed today and before (newest first)
 - C-20261211-05 BFO:SENSEX26D1783600PE 2026-12-11 10:58:02 -> 2026-12-11 10:59:02: 590.05 -> 575.55 (premium stop) net ₹-364
@@ -13,7 +13,6 @@
 - C-20261209-01 NFO:NIFTY26D1526050CE 2026-12-09 09:50:02 -> 2026-12-09 09:56:02: 217.95 -> 197.4 (premium stop) net ₹-1,414
 
 ## Unfilled / rejected / modified (last 10)
-- 2026-12-10 13:59:02 C-20261210-07 trail: stop 206.7 -> 208.45 (best bid 220.45)
 - 2026-12-10 14:02:02 C-20261210-07 trail: stop 208.45 -> 216.3 (best bid 228.3)
 - 2026-12-10 14:05:02 C-20261210-07 modify_ignored: no open position with this id
 - 2026-12-11 09:35:02 C-20261211-01 cancelled: pending order withdrawn
@@ -23,3 +22,4 @@
 - 2026-12-11 10:50:02 C-20261211-04 modified: stop_px: 137.0 -> 152.0; idx_stop: {'dir': 'above', 'level': 25714} -> {'dir': 'above', 'level': 25677}
 - 2026-12-11 10:58:02 C-20261211-05 triggered: SENSEX 83,695.63 above 83,640.00
 - 2026-12-11 11:23:02 C-20261211-06 cancelled: pending order withdrawn
+- 2026-12-11 12:06:02 C-20261211-07 cancelled: pending order withdrawn
