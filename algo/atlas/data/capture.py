@@ -21,6 +21,17 @@ from .instruments import IST, clean, fetch
 OUT = DATA / "options_1m"
 LOG = RESULTS / "capture_log.csv"
 SESSION_MIN = 375
+INDEX_TOKENS = {"NIFTY": 256265, "SENSEX": 265}        # NSE:NIFTY 50, BSE:SENSEX (spot 1-minute, for repricing checks)
+
+
+def spot_token(name: str, inst: dict):
+    if name in INDEX_TOKENS:
+        return INDEX_TOKENS[name]
+    eq = inst.get("NSE")
+    if eq is None:
+        return None
+    hit = eq[eq["tradingsymbol"] == name]
+    return int(hit["instrument_token"].iloc[0]) if len(hit) else None
 
 
 def pick(opts: pd.DataFrame, spot: float, day: str, each_side: int, n_exp: int, roll_days: int | None = None):
@@ -83,6 +94,13 @@ def capture(k, day: str, dumps: dict[str, pd.DataFrame], cfg=None, out=OUT, log=
                 c = c[c["time"].dt.strftime("%Y-%m-%d") == day]
                 frames.append(c.assign(tradingsymbol=r.tradingsymbol, instrument_token=r.instrument_token,
                                        expiry=r.expiry, strike=r.strike, type=r.instrument_type))
+        tok = spot_token(name, inst)
+        if tok is not None:
+            try:
+                sp = k.candles(tok, "minute", date.fromisoformat(day), date.fromisoformat(day)).reset_index()
+                sp[sp["time"].dt.strftime("%Y-%m-%d") == day].to_parquet(out / day / f"{name}_spot.parquet", index=False)
+            except Exception:
+                errors += 1
         df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
         if len(df):
             for col in ("open", "high", "low", "close"):
@@ -105,7 +123,7 @@ def main(argv=None):
     day = argv[0] if argv else datetime.now(IST).date().isoformat()
     date.fromisoformat(day)
     k = Kite(os.environ["KITE_ACCESS_TOKEN"].strip(), rate=load("kite")["historical_rate_per_s"])
-    dumps = {e: fetch(e, k.h) for e in ("NFO", "BFO")}
+    dumps = {e: fetch(e, k.h) for e in ("NFO", "BFO", "NSE")}
     rows = capture(k, day, dumps)
     bad = [r for r in rows if r["with_data"] < r["contracts"] or r["contracts"] == 0]
     print(f"captured {sum(r['rows'] for r in rows):,} rows for {len(rows)} underlyings; "

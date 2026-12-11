@@ -126,6 +126,9 @@ def test_capture_writes_files_and_logs_missing(tmp_path):
     df = pd.read_parquet(tmp_path / "o" / "2026-12-11" / "NIFTY.parquet")
     assert len(df) == 9 * 375 and {"oi", "volume", "strike", "type", "spot_at_capture"} <= set(df.columns)
     assert df.close.notna().all()                                                       # nothing zero-filled
+    sp = pd.read_parquet(tmp_path / "o" / "2026-12-11" / "NIFTY_spot.parquet")
+    assert len(sp) == 375 and (tmp_path / "o" / "2026-12-11" / "SENSEX_spot.parquet").exists()
+    assert not (tmp_path / "o" / "2026-12-11" / "SBIN_spot.parquet").exists()            # no NSE dump given
 
 
 def test_lake_merge_resume_and_gaps(tmp_path):

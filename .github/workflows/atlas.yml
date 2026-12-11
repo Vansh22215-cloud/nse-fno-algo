@@ -104,6 +104,7 @@ jobs:
           if [ "$MODE" = quotes ]; then python -m algo.atlas.data.quotes || { echo "::error::quote snapshot failed"; rc=1; }; echo "rc=$rc" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$MODE" != capture ]; then python -m algo.atlas.data.instruments "$DAY" || { echo "::error::instrument archive failed"; rc=1; }; fi
           if [ "$MODE" != archive ]; then python -m algo.atlas.data.capture "$DAY" || { echo "::error::option capture failed"; rc=1; }; fi
+          if [ "$MODE" != archive ]; then python -m algo.atlas.options.validate > /dev/null || echo "::warning::pricer validation failed"; fi
           echo "rc=$rc" >> "$GITHUB_ENV"
       - name: Save
         if: always() && (steps.c.outputs.cache-matched-key != '' || steps.t.outputs.mode == 'eod' || steps.t.outputs.mode == 'daily')

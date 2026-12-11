@@ -12,3 +12,6 @@ max_days_per_request:             # longest from..to range per historical reques
   day: 2000
 expired_options_history: false    # Kite does not serve candles for expired option contracts -> capture daily
 session: {open: "09:15", close: "15:30", minutes: 375}
+# Pricing inputs (algo/atlas/options/pricing.py). VERIFY: risk-free ~ 91-day T-bill yield; no dividend adjustment
+# (intraday horizons; a dividend inside the option's life biases IV slightly - flagged, not modelled).
+risk_free: 0.065
