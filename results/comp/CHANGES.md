@@ -22,3 +22,4 @@
   - E2: compares the wall with the T1 level.
 
   Added to the prompt as Section 9 (the owner's text above Section 9 is unchanged). Tests: `tests/test_trader_b.py`.
+- Claude-side gate amendment (11 Dec 2026, owner: "set it back to ₹760 and ₹1,260"): Trader B risk cap ₹760 per trade (on every modify too) and daily lockout ₹1,260 (`RISK_CAP`, `DAY_LOCKOUT` in `algo/comp/trader_b.py`; prompt Section 10). The engine's own limits and ATLAS are unchanged.

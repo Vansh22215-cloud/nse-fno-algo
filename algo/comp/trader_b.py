@@ -65,8 +65,9 @@ SNAPS = C.OUT / "claude" / "snapshots"
 REJECTS = C.OUT / "claude" / "rejections.jsonl"
 
 BASE = 31_000.0
-RISK_CAP = 1_550.0                 # per trade, planned loss at the computed stop incl. charges (and on every modify)
-DAY_LOCKOUT = 1_550.0              # realised loss today -> flat, done
+RISK_CAP = 760.0                   # per trade (owner, 11 Dec: 3% of the ₹25,271 working balance), incl. charges, every modify
+
+DAY_LOCKOUT = 1_260.0              # realised loss today -> flat, done (owner, 11 Dec: 5% of the working balance)
 MAX_FILLED = 3
 MAX_ATTEMPTS_PER_IDEA = 2
 MAX_DEPLOYED = 0.40 * BASE

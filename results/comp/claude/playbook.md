@@ -1,6 +1,6 @@
 # Claude's playbook (my own rules; updated from real tape, 9 Dec 2026)
 
-> **From 11 Dec (owner order): the system prompt `algo/comp/trader_b_prompt.md` and its validator `algo/comp/trader_b.py` override this playbook wherever they differ.** Examples: risk cap ₹1,550 per trade, daily lockout −₹1,550, no 0DTE / hero-zero, no pre-placed trigger orders, the stop is computed by formula. The rules below remain background lessons.
+> **From 11 Dec (owner order): the system prompt `algo/comp/trader_b_prompt.md` and its validator `algo/comp/trader_b.py` override this playbook wherever they differ.** Examples: risk cap ₹760 per trade, daily lockout −₹1,260, the stop is a chart level (prompt Section 9), no 0DTE / hero-zero, no pre-placed trigger orders. The rules below remain background lessons.
 
 1. **Place orders ahead of the move.** At the 09:19 and 09:34 checkpoints, put conditional breakout orders on both edges of the key range (previous-day high/low, opening range, OI walls). Don't chase after a checkpoint.
 2. **Trade a break only with OI confirmation.** The writers at the broken strike should be covering, and the opposite side should be adding. On a day pinned between big OI walls, trade only a break of the day range.

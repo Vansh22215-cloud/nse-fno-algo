@@ -136,3 +136,7 @@ This replaces the Section 3 "Stops — computed, never chosen" formula for the *
   - Room to T1 is at least 2× the stop distance.
   - The planned loss at the backstop is within the cap.
 - **If the right stop is too far for the risk cap**, trade fewer lots or don't trade. Never pick a nearer, wrong stop to make the numbers fit.
+
+## 10. Owner amendment (11 Dec 2026): risk limits
+
+These replace the ₹1,550 numbers in Section 3. The risk cap per trade, re-run on every modification, is **₹760**. The daily loss lockout is **₹1,260**: once reached, go flat and stop for the day. Both are about 3% and 5% of the ₹25,271 working balance. Half size after 2 losses means ≤ ₹380.
