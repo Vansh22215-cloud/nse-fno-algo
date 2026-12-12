@@ -134,23 +134,38 @@ def _futures(k, today, nfo=None):
     return dict(zip(fut.name, fut.lot_size)), dict(zip(fut.name, fut.tradingsymbol))
 
 
-def _frames(k, today, cutoff=None):
-    """45 days of 5-minute candles per F&O stock up to today; cutoff = keep only candles complete by then."""
-    def clean(df):
-        df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
-        df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
-        df = df[df.index.date <= today]
-        return df[df.index + timedelta(minutes=5) <= cutoff] if cutoff is not None else df
+def _clean(df, today, cutoff=None):
+    df = df[(df.index.time >= pd.Timestamp("09:15").time()) & (df.index.time <= pd.Timestamp("15:25").time())]
+    df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
+    df = df[df.index.date <= today]
+    return df[df.index + timedelta(minutes=5) <= cutoff] if cutoff is not None else df
+
+
+def _frames(k, today, cutoff=None, cache=None):
+    """45 days of 5-minute candles per F&O stock up to today; cutoff = keep only candles complete by then.
+    cache (dict, used by algo/stocksloop.py): the first call stores each stock's history BEFORE today; later calls
+    fetch only today's candles and append them, so a re-scan right after a bar close is ~1 request per stock."""
     frames = {}
-    for sym, tok in universe(k).items():
+    hist = None if cache is None else cache.setdefault("hist", {})
+    if cache is not None and "uni" not in cache:
+        cache["uni"] = universe(k)
+    uni = cache["uni"] if cache is not None else universe(k)
+    for sym, tok in uni.items():
         try:
-            df = clean(k.candles(tok, "5minute", today - timedelta(days=45), today))
+            if hist is not None and sym in hist:
+                raw = pd.concat([hist[sym], k.candles(tok, "5minute", today, today)])
+                raw = raw[~raw.index.duplicated(keep="last")].sort_index()
+            else:
+                raw = k.candles(tok, "5minute", today - timedelta(days=45), today)
+                if hist is not None:
+                    hist[sym] = raw[raw.index.date < today]
+            df = _clean(raw, today, cutoff)
         except Exception as e:
             print(sym, "failed", str(e)[:60], flush=True)
             continue
         if len(df) > 300 and df.index[-1].date() == today:
             frames[sym] = df
-    nifty = clean(k.candles(256265, "5minute", today - timedelta(days=10), today))
+    nifty = _clean(k.candles(256265, "5minute", today - timedelta(days=10), today), today, cutoff)
     nifty["day"] = nifty.index.date
     return frames, nifty
 
@@ -176,16 +191,24 @@ def ban_list():
         return set()
 
 
-def live():
-    """Intraday checkpoint: alert NEW entries of the stock futures book (first 3 of the day) and exits of alerted ones."""
+def live(cache=None, k=None):
+    """Intraday checkpoint: alert NEW entries of the stock futures book (first 3 of the day) and exits of alerted ones.
+    cache/k: reused across calls by the bar-close loop (algo/stocksloop.py); the trading rules are identical."""
     from .live import kite, now, tell
-    k = kite()
+    k = k or kite()
     t_now = now()
     today = t_now.date()
-    from .live import CAPITAL
-    nfo = _nfo(k)
-    lots, contract = _futures(k, today, nfo)
-    frames, nifty = _frames(k, today, cutoff=t_now)
+    if cache is not None and cache.get("day") != today:
+        cache.clear()
+        cache["day"] = today
+    if cache is not None and "nfo" in cache:
+        nfo, (lots, contract) = cache["nfo"], cache["fut"]
+    else:
+        nfo = _nfo(k)
+        lots, contract = _futures(k, today, nfo)
+        if cache is not None:
+            cache["nfo"], cache["fut"] = nfo, (lots, contract)
+    frames, nifty = _frames(k, today, cutoff=t_now, cache=cache)
     try:                                   # market snapshot for Claude's own paper trader (algo/claude_trader.py)
         from .market_snap import write as snap_write
         snap_write(frames, nifty, pd.Timestamp(t_now), ban_list())

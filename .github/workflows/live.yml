@@ -1,12 +1,13 @@
 # Live PAPER trading of Playbook v1 + daily capture of real option prices. No real orders are ever placed.
 # Times are UTC (IST - 5:30). Needs today's Kite login (from Telegram, or the login workflow).
 name: live
+run-name: live ${{ github.event.inputs.task || 'schedule' }}
 
 on:
   workflow_dispatch:
     inputs:
       task:
-        description: "condor | trend | close | capture | history | reader | futprobe | demand | stockslive | dashboard | stocks | stocks-YYYY-MM-DD (replay)"
+        description: "condor | trend | close | capture | history | reader | futprobe | demand | stockslive | stocksloop | dashboard | stocks | stocks-YYYY-MM-DD (replay)"
         required: true
         default: capture
 
@@ -22,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CRYPT_KEY: ${{ secrets.KITE_API_SECRET }}
-    timeout-minutes: 130
+    timeout-minutes: 175   # stocksloop runs ~10:06-12:32 IST
     steps:
       - name: Pick the task
         id: t
@@ -78,6 +79,7 @@ jobs:
                       python -m algo.claude_trader || echo 'claude trader failed' ;;
             demandstocks) timeout 900 python -m algo.live demand || echo "::error::demand scan failed or timed out (15 min)"; timeout 900 python -m algo.fnostocks live || echo "::error::stock scan failed or timed out (15 min)"
                           python -m algo.live reader || echo 'reader failed' ;;
+            stocksloop) timeout 9600 python -m algo.stocksloop || { echo "::error::bar-close stock loop failed or timed out"; exit 1; } ;;
             stockslive) timeout 900 python -m algo.fnostocks live || { echo "::error::stock scan failed or timed out (15 min)"; exit 1; } ;;
             dashboard) python -m algo.dashboard ;;
             replaydump) python -m algo.fnostocks dump ;;
