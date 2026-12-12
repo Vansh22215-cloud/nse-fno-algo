@@ -316,9 +316,11 @@ def trend(k=None, until=time(15, 15)):
         stop = min(vwap, float(b["low"].tail(4).min())) if side > 0 else max(vwap, float(b["high"].tail(4).max()))
         n = lots_now()
         lot = lot * n
+        from .atlas.live.smc_tag import live_tag              # label only (owner order 12 Dec): no rule change
+        s15, al15, s15_line = live_tag(k, INDICES[ix], today, side)
         t = dict(day=str(today), strat="trend", index=ix, lots=n, lot=lot, sym=sym, side=side, entry=px[sym],
                  index_entry=px[QUOTE_SYM[ix]], index_stop=stop, status="open", opened=str(now()),
-                 shadow=brake()[0])
+                 shadow=brake()[0], smc15=s15, smc15_aligned=al15)
         book.append(t)
         save_book(book)
         active[ix] = t
@@ -326,7 +328,7 @@ def trend(k=None, until=time(15, 15)):
              f"{'above' if side > 0 else 'below'} VWAP)\nBUY {sym[4:]} @ ₹{px[sym]:.1f} (₹{px[sym] * lot:,.0f}/lot)\n"
              f"Exit if {ix} {'falls below' if side > 0 else 'rises above'} {stop:,.0f}, or if the option falls to "
              f"₹{cap_price(px[sym], lot, MAX_LOSS_TRADE * n):.1f} (paper loss cap ₹{MAX_LOSS_TRADE * n:,.0f}), else at 15:15."
-             + real_line(px[sym], O.LOT[ix])[0])
+             + real_line(px[sym], O.LOT[ix])[0] + s15_line)
     while active and now().time() < until:
         _time.sleep(30)
         q = k.ltp([QUOTE_SYM[ix] for ix in active] + [t["sym"] for t in active.values()])
